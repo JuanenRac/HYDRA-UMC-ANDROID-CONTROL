@@ -52,7 +52,8 @@ class DiscoveryPermissionsTest {
     @Test
     fun theTargetSdkIsTheCompileSdk() {
         val build = listOf("app/build.gradle.kts", "build.gradle.kts").map { File(it) }.first { it.isFile }.readText()
-        val compile = Regex("""compileSdk\s*=\s*(\d+)""").find(build)!!.groupValues[1]
+        // the level is written either as `compileSdk = 37` or as `compileSdk { version = release(37) { minorApiLevel = 1 } }`: the minor level of the API does not move the target
+        val compile = Regex("""compileSdks*(?:=s*|{s*versions*=s*release()(d+)""").find(build)!!.groupValues[1]
         val target = Regex("""targetSdk\s*=\s*(\d+)""").find(build)!!.groupValues[1]
         assertEquals(compile, target)
     }
