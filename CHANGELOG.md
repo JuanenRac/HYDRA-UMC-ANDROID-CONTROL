@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The Gradle libraries are updated (Compose BOM 2026.11, CameraX 1.7, AGP 9.5.3, Gradle 9.9.2), and the app compiles against API level 37.1, which the new Compose libraries require; `targetSdk` stays 37.
 - The server client and the recorded server answers now come from SDK 0.7.8, and the continuous integration fetches that tag.
 
 ## [0.8.0.9] - New look, QR pairing, several servers and the server's fault record

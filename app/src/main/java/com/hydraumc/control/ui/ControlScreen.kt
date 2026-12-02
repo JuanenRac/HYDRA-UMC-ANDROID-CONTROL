@@ -240,7 +240,7 @@ fun ControlScreen(viewModel: RobotViewModel, onOpenThreeD: (() -> Unit)? = null)
                         readOnly = true,
                         label = { Text(stringResource(R.string.networked_robot)) },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedRobot) },
-                        modifier = Modifier.menuAnchor(type = MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+                        modifier = Modifier.menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
                         colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
                         textStyle = LocalTextStyle.current.copy(fontWeight = FontWeight.Black, color = Color.White)
                     )

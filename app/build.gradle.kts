@@ -118,8 +118,12 @@ logger.lifecycle(if (firebaseConfiguration.isEmpty()) "PUSH_CONFIG=OFF (no Fireb
 
 android {
     namespace = "com.hydraumc.control"
-    // 37 required by androidx.core 1.19 and the other current androidx releases
-    compileSdk = 37
+    // 37.1 required by the Compose 1.13 libraries (BOM 2026.11); compiling against a newer minor level of the API does not change targetSdk.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.hydraumc.control"
