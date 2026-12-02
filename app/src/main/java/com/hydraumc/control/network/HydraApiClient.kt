@@ -473,6 +473,9 @@ class HydraApiClient(
         )
     }
 
+    /** The arm state of the URTC tools (GET /api/tool-arms). Read only: the reset route of the same service is not used by the app. */
+    suspend fun getToolArms(): ToolArmsReading = typedCall { api -> ToolArms.read(api.getToolArms()) }
+
     /** The latest lines of the history of sign-ins (GET /api/connections/events), newest first, as text for [ConnectionHistory.parseEvents]. */
     suspend fun getConnectionEventsBody(limit: Int): String = withContext(Dispatchers.IO) {
         val request = Request.Builder()

@@ -8,6 +8,7 @@
 // (slots 0 to 7); it is off until an administrator turns it on, and only operators and administrators may ask.
 package com.hydraumc.control.network
 
+import hydra.umc.client.HydraToolArmsReport
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -90,4 +91,40 @@ fun readingProblemOf(error: HydraApiException): ReadingProblem = when {
     error.httpCode == 404 -> ReadingProblem.OFF
     error.httpCode != null -> ReadingProblem.UNAVAILABLE
     else -> ReadingProblem.NETWORK
+}
+
+/**
+ * What a report of the arm state of one tool says once its age is counted. An old report is never read as safe: armed and old is
+ * a warning, disarmed and old is unknown (the rule of the panel of the server).
+ */
+enum class ToolArmState { ARMED, DISARMED, ARMED_OLD, UNKNOWN }
+
+/** One robot and tool as the safety zones service last heard it, [ageS] seconds ago. */
+data class ToolArmLine(val robot: String, val toolId: Long, val state: ToolArmState, val ageS: Long)
+
+/** The arm state of the URTC tools (GET /api/tool-arms), read only: nothing here arms, disarms or stops a tool. */
+data class ToolArmsReading(val lines: List<ToolArmLine>, val armedCount: Int, val staleCount: Int, val ttlS: Int)
+
+object ToolArms {
+    /** How many tools the app lists. */
+    const val MAX = 64
+    private const val NAME_MAX = 64
+
+    fun stateOf(armed: Boolean, stale: Boolean): ToolArmState = when {
+        !stale && armed -> ToolArmState.ARMED
+        !stale -> ToolArmState.DISARMED
+        armed -> ToolArmState.ARMED_OLD
+        else -> ToolArmState.UNKNOWN
+    }
+
+    /** The report of the server as the screen shows it: sorted by robot and tool, an age never negative, a long name cut. */
+    fun read(report: HydraToolArmsReport): ToolArmsReading = ToolArmsReading(
+        lines = report.arms
+            .map { ToolArmLine(it.robot.take(NAME_MAX), it.toolId, stateOf(it.armed, it.stale), it.ageSeconds.coerceAtLeast(0.0).toLong()) }
+            .sortedWith(compareBy({ it.robot }, { it.toolId }))
+            .take(MAX),
+        armedCount = report.armedCount.coerceIn(0, Int.MAX_VALUE.toLong()).toInt(),
+        staleCount = report.staleCount.coerceIn(0, Int.MAX_VALUE.toLong()).toInt(),
+        ttlS = report.ttlSeconds.coerceIn(0.0, 86_400.0).toInt(),
+    )
 }

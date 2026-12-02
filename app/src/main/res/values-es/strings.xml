@@ -667,6 +667,17 @@
     <string name="record_board_slot">Ranura %1$d</string>
     <string name="record_board_heard">Oída hace %1$d s</string>
     <string name="record_board_counters">Errores de envío %1$s, de recepción %2$s, paradas %3$s, encendida %4$s s</string>
+    <string name="record_tools_title">Estado de armado de las herramientas</string>
+    <string name="record_tools_off">Este servidor no informa del estado de armado de las herramientas: su servicio de zonas de seguridad no está conectado o no se arrancó con su lista de herramientas.</string>
+    <string name="record_tools_unavailable">No se pudo leer el estado de armado.</string>
+    <string name="record_tools_summary">%1$d armadas, %2$d con informe antiguo (un informe de más de %3$d s es antiguo)</string>
+    <string name="record_tools_none">Todavía ninguna herramienta ha informado.</string>
+    <string name="record_tools_stale_note">Un informe antiguo nunca se muestra como seguro: una herramienta armada con informe antiguo es un aviso y una desarmada es desconocida. Solo lectura: nada de aquí arma, desarma ni detiene una herramienta.</string>
+    <string name="record_tool_robot_line">Robot %1$s, herramienta %2$d</string>
+    <string name="record_tool_armed">Armada</string>
+    <string name="record_tool_armed_old">Armada, informe antiguo</string>
+    <string name="record_tool_unknown">Desconocido, informe antiguo</string>
+    <string name="record_tool_disarmed">Desarmada</string>
     <string name="home_notices_label">Avisos sin leer</string>
     <string name="more_connection_title">Conexión y Bluetooth</string>
     <string name="more_connection_hint">Servidor, búsqueda en la red, dispositivos cercanos</string>
@@ -698,7 +709,7 @@
     <string name="help_cameras_advanced">El interruptor cambia la cámara en el servidor, para todos.</string>
     <string name="help_cameras_technical">La imagen es un flujo MJPEG del servidor y se reconecta sola.</string>
     <string name="help_notices_basic">La lista dice qué pasó y cuándo. Marcar vistos pone a cero el contador.</string>
-    <string name="help_notices_advanced">Guarda lo que este teléfono ve mientras la app está en pantalla y los avisos push que recibe. La parte El servidor lee el registro de fallos del servidor y la salud de sus placas cuando la abres; allí no se cambia nada.</string>
+    <string name="help_notices_advanced">Guarda lo que este teléfono ve mientras la app está en pantalla y los avisos push que recibe. La parte El servidor lee el registro de fallos del servidor, la salud de sus placas y el estado de armado de sus herramientas cuando la abres; allí no se cambia nada.</string>
     <string name="help_notices_technical">Como mucho 100 entradas, guardadas en el teléfono. El push necesita que el servidor lo tenga activado y una compilación con Firebase; solo informa, desde él no se manda nada.</string>
     <string name="help_account_basic">Los ajustes y tu cuenta están en Más. La contraseña solo se guarda si pides que te recuerde.</string>
     <string name="help_account_advanced">Activa el segundo factor en Ajustes, Seguridad. La biometría se activa en tu perfil.</string>

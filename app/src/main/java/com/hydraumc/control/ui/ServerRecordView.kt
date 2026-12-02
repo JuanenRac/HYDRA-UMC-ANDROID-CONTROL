@@ -23,6 +23,8 @@ import com.hydraumc.control.R
 import com.hydraumc.control.network.BoardHealth
 import com.hydraumc.control.network.ReadingProblem
 import com.hydraumc.control.network.ServerFault
+import com.hydraumc.control.network.ToolArmLine
+import com.hydraumc.control.network.ToolArmState
 import com.hydraumc.control.ui.theme.HydraColors
 import com.hydraumc.control.ui.theme.Panel
 import com.hydraumc.control.viewmodel.ServerReading
@@ -43,6 +45,27 @@ private fun boardsProblemText(problem: ReadingProblem): Int = when (problem) {
     ReadingProblem.OFF -> R.string.record_boards_off
     ReadingProblem.UNAVAILABLE -> R.string.record_boards_unavailable
     else -> commonProblemText(problem)
+}
+
+@StringRes
+private fun toolArmsProblemText(problem: ReadingProblem): Int = when (problem) {
+    ReadingProblem.OFF -> R.string.record_tools_off
+    ReadingProblem.UNAVAILABLE -> R.string.record_tools_unavailable
+    else -> commonProblemText(problem)
+}
+
+@StringRes
+private fun toolArmStateText(state: ToolArmState): Int = when (state) {
+    ToolArmState.ARMED -> R.string.record_tool_armed
+    ToolArmState.DISARMED -> R.string.record_tool_disarmed
+    ToolArmState.ARMED_OLD -> R.string.record_tool_armed_old
+    ToolArmState.UNKNOWN -> R.string.record_tool_unknown
+}
+
+private fun toolArmStateColor(state: ToolArmState): Color = when (state) {
+    ToolArmState.ARMED -> HydraColors.Ok
+    ToolArmState.DISARMED -> HydraColors.Muted
+    else -> HydraColors.Amber
 }
 
 @StringRes
@@ -97,6 +120,18 @@ fun ServerRecordView(ui: ServerRecordUi) {
         if (silent.isNotEmpty()) {
             Text(stringResource(R.string.record_boards_silent, silent.joinToString(", ")), color = HydraColors.Muted, style = MaterialTheme.typography.bodySmall)
         }
+
+        Text(stringResource(R.string.record_tools_title), style = MaterialTheme.typography.titleMedium)
+        reading.toolArmsProblem?.let { Text(stringResource(toolArmsProblemText(it)), color = HydraColors.Muted) }
+        reading.toolArms?.let { arms ->
+            if (arms.lines.isEmpty()) {
+                Text(stringResource(R.string.record_tools_none), color = HydraColors.Muted)
+            } else {
+                Text(stringResource(R.string.record_tools_summary, arms.armedCount, arms.staleCount, arms.ttlS), fontWeight = FontWeight.Bold)
+                arms.lines.forEach { ToolArmRow(it) }
+                Text(stringResource(R.string.record_tools_stale_note), style = MaterialTheme.typography.bodySmall, color = HydraColors.Muted)
+            }
+        }
     }
 }
 
@@ -111,6 +146,18 @@ private fun FaultRow(fault: ServerFault, active: Boolean) {
             val where = listOfNotNull(fault.source, fault.robotId?.let { stringResource(R.string.record_robot, it) }).joinToString(" - ")
             val time = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(fault.atMs))
             Text("$where - $time", style = MaterialTheme.typography.bodySmall, color = HydraColors.Muted)
+        }
+    }
+}
+
+@Composable
+private fun ToolArmRow(line: ToolArmLine) {
+    val tint = toolArmStateColor(line.state)
+    Panel(Modifier.fillMaxWidth(), tint = if (line.state == ToolArmState.ARMED_OLD || line.state == ToolArmState.UNKNOWN) tint else null) {
+        Column(Modifier.padding(12.dp)) {
+            Text(stringResource(R.string.record_tool_robot_line, line.robot, line.toolId), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(toolArmStateText(line.state)), color = tint)
+            Text(stringResource(R.string.record_board_heard, line.ageS.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()), style = MaterialTheme.typography.bodySmall, color = HydraColors.Muted)
         }
     }
 }

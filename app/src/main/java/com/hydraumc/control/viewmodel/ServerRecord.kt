@@ -15,6 +15,7 @@ import com.hydraumc.control.network.HydraApiClient
 import com.hydraumc.control.network.HydraApiException
 import com.hydraumc.control.network.ReadingProblem
 import com.hydraumc.control.network.ServerFaults
+import com.hydraumc.control.network.ToolArmsReading
 import com.hydraumc.control.network.readingProblemOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -27,6 +28,8 @@ data class ServerReading(
     val faultsProblem: ReadingProblem? = null,
     val boards: List<BoardHealth> = emptyList(),
     val boardsProblem: ReadingProblem? = null,
+    val toolArms: ToolArmsReading? = null,
+    val toolArmsProblem: ReadingProblem? = null,
 )
 
 class ServerRecord(
@@ -76,6 +79,14 @@ class ServerRecord(
                     }
                 }
                 result = result.copy(boards = boards, boardsProblem = problem)
+            }
+            if (!sessionEnded) {
+                try {
+                    result = result.copy(toolArms = api.getToolArms())
+                } catch (e: HydraApiException) {
+                    result = result.copy(toolArmsProblem = readingProblemOf(e))
+                    sessionEnded = e.isSessionProblem
+                }
             }
             if (client()?.baseUrl == api.baseUrl) {
                 last.value = result

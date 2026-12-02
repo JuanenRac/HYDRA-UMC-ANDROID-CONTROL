@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- **The arm state of the tools in Notices, read only:** the server part of the Notices screen now also lists, on demand, what the safety zones service last heard of each URTC tool (`GET /api/tool-arms`): armed, disarmed, or armed or unknown with an old report, which is never shown as safe, with how long ago it was heard. Nothing is armed, disarmed or reset from the app; a server that does not report it, a service that is not connected and an account that may not read it are each told in the eight languages. The same reading as the panel of the studio.
+
 ## [0.8.1.0] - The Gradle libraries are updated
 
 - The Gradle libraries are updated (Compose BOM 2026.11, CameraX 1.7, AGP 9.5.3, Gradle 9.9.2), and the app compiles against API level 37.1, which the new Compose libraries require; `targetSdk` stays 37.

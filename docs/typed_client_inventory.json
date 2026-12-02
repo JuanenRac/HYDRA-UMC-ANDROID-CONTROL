@@ -10,6 +10,7 @@
     "/api/robot/{p}/release",
     "/api/safety-limits",
     "/api/system/metrics",
+    "/api/tool-arms",
     "/api/totp/begin",
     "/api/totp/confirm",
     "/api/totp/disable",

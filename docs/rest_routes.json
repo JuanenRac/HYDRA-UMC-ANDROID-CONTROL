@@ -25,6 +25,7 @@
   "/api/settings",
   "/api/stop-all",
   "/api/system/metrics",
+  "/api/tool-arms",
   "/api/totp/begin",
   "/api/totp/confirm",
   "/api/totp/disable",
