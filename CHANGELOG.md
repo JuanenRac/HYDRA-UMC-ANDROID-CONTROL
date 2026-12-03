@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.1.1] - The update to the new version installs again
+
+- The update from 0.8.0.9 now installs: the version code was not raised in 0.8.1.0, so Android refused it as not newer than the installed app. This version raises it; install it over either of the two.
+
 ## [0.8.1.0] - The Gradle libraries are updated
 
 - The Gradle libraries are updated (Compose BOM 2026.11, CameraX 1.7, AGP 9.5.3, Gradle 9.9.2), and the app compiles against API level 37.1, which the new Compose libraries require; `targetSdk` stays 37.
