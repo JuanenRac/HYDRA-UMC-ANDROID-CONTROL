@@ -147,6 +147,16 @@ jobs:
           grep -q "Android Debug" certs.txt || { echo "::error::the APK is not signed with the debug key only"; exit 1; }
           { echo "### HYDRA-UMC-ANDROID-CONTROL $VERSION (debug-signed, to be re-signed locally)"; cat badging.txt; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Make sure the version code is newer than the latest release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          aapt2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)"
+          python3 tools/check_version_code.py --repo "$REPO" --apk "out/HYDRA-UMC-ANDROID-CONTROL-release.apk" --aapt2 "$aapt2"
+
       - name: Upload the APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

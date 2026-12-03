@@ -1,0 +1,44 @@
+# =============================================================================
+# HYDRA-UMC-ANDROID-CONTROL - Version code guard
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
+# Android refuses to update an installed app unless the new versionCode is strictly greater than the installed one.
+# This check fails a pull request or a push when the version of the app changes without a strictly higher versionCode than
+# the latest published release has. It reads the release through the GitHub API with the read-only token of the run and holds no secret.
+
+name: Version code guard
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: version-code-guard-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  version-code:
+    name: The version code is newer than the latest release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test the rule
+        run: python3 tools/test_check_version_code.py
+
+      - name: Compare the version with the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python3 tools/check_version_code.py --repo "$REPO"

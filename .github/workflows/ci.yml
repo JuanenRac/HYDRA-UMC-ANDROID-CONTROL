@@ -64,3 +64,12 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease | tee "$RUNNER_TEMP/build.log"
           grep -q "^PUSH_CONFIG=ON" "$RUNNER_TEMP/build.log" || echo "::warning::the secret GOOGLE_SERVICES_JSON is not set: this build has push off"
+      - name: Make sure the version code of the built APK is newer than the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          aapt2="$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)"
+          python3 tools/check_version_code.py --repo "$REPO" --apk app/build/outputs/apk/release/app-release.apk --aapt2 "$aapt2"
