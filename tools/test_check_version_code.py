@@ -22,7 +22,8 @@ import check_version_code as cvc  # noqa: E402
 
 PROPS = "versionMajor=0\nversionMinor=8\nversionPatch=1\nversionBuild=0\nversionCode=79"
 GRADLE = 'android { defaultConfig { versionCode = 76; versionName = "0.8.1.4" } }'
-BADGING = "package: name='x.y' versionCode='80' versionName='0.8.1.1' platformBuildVersionName='17'\nsdkVersion:'26'\n"
+GRADLE_FROM_800 = 'val b = if (appVersionBuild != null && appVersionMajor * 10000 + appVersionMinor * 100 + appVersionPatch >= 800) ".$appVersionBuild" else ""'
+BADGING ="package: name='x.y' versionCode='80' versionName='0.8.1.1' platformBuildVersionName='17'\nsdkVersion:'26'\n"
 
 
 class ParseTests(unittest.TestCase):
@@ -32,6 +33,29 @@ class ParseTests(unittest.TestCase):
     def test_properties_with_three_components(self) -> None:
         text = "versionMajor=0\nversionMinor=3\nversionPatch=6\nversionCode=12\n"
         self.assertEqual(cvc.parse_source(text), ("0.3.6", 12))
+
+    def test_the_name_follows_the_rule_of_the_gradle_file(self) -> None:
+        def props(major: int, minor: int, patch: int, build: int) -> str:
+            return f"versionMajor={major}\nversionMinor={minor}\nversionPatch={patch}\nversionBuild={build}\nversionCode=30\n"
+
+        # HYDRA: the fourth component only from 0.8.0 on, as app/build.gradle.kts says
+        self.assertEqual(cvc.parse_source(props(0, 3, 7, 0), GRADLE_FROM_800), ("0.3.7", 30))
+        self.assertEqual(cvc.parse_source(props(0, 0, 4, 0), GRADLE_FROM_800), ("0.0.4", 30))
+        self.assertEqual(cvc.parse_source(props(0, 1, 3, 0), GRADLE_FROM_800), ("0.1.3", 30))
+        self.assertEqual(cvc.parse_source(props(0, 8, 1, 1), GRADLE_FROM_800), ("0.8.1.1", 30))
+        self.assertEqual(cvc.parse_source(props(0, 8, 0, 0), GRADLE_FROM_800), ("0.8.0.0", 30))
+        # another threshold, always, and never
+        self.assertEqual(cvc.parse_source(props(0, 3, 7, 2), GRADLE_FROM_800.replace("800", "300")), ("0.3.7.2", 30))
+        self.assertEqual(cvc.parse_source(props(0, 3, 7, 2), "versionBuild always"), ("0.3.7.2", 30))
+        self.assertEqual(cvc.parse_source(props(0, 8, 1, 1), "no fourth component here"), ("0.8.1", 30))
+        # no gradle text: the rule of the family
+        self.assertEqual(cvc.parse_source(props(0, 3, 7, 0)), ("0.3.7", 30))
+
+    def test_the_apk_name_may_differ_only_in_the_fourth_component(self) -> None:
+        self.assertTrue(cvc.same_name("0.3.7", "0.3.7"))
+        self.assertTrue(cvc.same_name("0.3.7.0", "0.3.7"))
+        self.assertTrue(cvc.same_name("0.8.1.1", "0.8.1.1"))
+        self.assertFalse(cvc.same_name("0.3.7", "0.3.8"))
 
     def test_gradle_literals(self) -> None:
         self.assertEqual(cvc.parse_source(GRADLE), ("0.8.1.4", 76))

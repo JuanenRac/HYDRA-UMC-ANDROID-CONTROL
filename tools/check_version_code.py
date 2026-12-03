@@ -45,12 +45,28 @@ SOURCES = ("app/version.properties", "app/build.gradle.kts", "wear/build.gradle.
 Version = tuple[str, int]
 
 
-def parse_source(text: str) -> Version | None:
-    """The (versionName, versionCode) of a version.properties or a build.gradle.kts text."""
+def build_threshold(gradle_text: str) -> int | None:
+    """From which version the app of this repository carries the fourth component (versionBuild) in its versionName, as its own build.gradle.kts decides.
+
+    None: the gradle file never adds it. 0: always. N: only when major*10000 + minor*100 + patch >= N (HYDRA: 800, i.e. from 0.8.0).
+    Without a gradle text (a test, a file that is not next to the properties) the rule of the family is assumed (800).
+    """
+    if not gradle_text:
+        return 800
+    if "versionbuild" not in gradle_text.lower():
+        return None
+    found = re.search(r"\*\s*10000\s*\+[^\n]*?>=\s*(\d+)", gradle_text)
+    return int(found.group(1)) if found else 0
+
+
+def parse_source(text: str, gradle_text: str = "") -> Version | None:
+    """The (versionName, versionCode) of a version.properties or a build.gradle.kts text, the name as the APK of this repository carries it."""
     props = {m.group(1): m.group(2) for m in re.finditer(r"(?m)^(version[A-Za-z]+)=(\d+)\s*$", text)}
     if "versionCode" in props and "versionMajor" in props:
         parts = [props.get(k, "0") for k in ("versionMajor", "versionMinor", "versionPatch")]
-        if "versionBuild" in props:
+        threshold = build_threshold(gradle_text)
+        number = int(parts[0]) * 10000 + int(parts[1]) * 100 + int(parts[2])
+        if "versionBuild" in props and threshold is not None and number >= threshold:
             parts.append(props["versionBuild"])
         return ".".join(parts), int(props["versionCode"])
     code = re.search(r"versionCode\s*=\s*(\d+)", text)
@@ -86,21 +102,32 @@ def evaluate(previous: Version | None, current: Version, label: str = "the sourc
     return problems
 
 
+def gradle_text_of(root: Path, rel: str) -> str:
+    """The build.gradle.kts of the module that owns the source file (it decides how the versionName is made)."""
+    gradle = root / Path(rel).parent / "build.gradle.kts"
+    return gradle.read_text(encoding="utf-8") if gradle.is_file() else ""
+
+
 def read_source(root: Path) -> tuple[str, Version] | None:
     for rel in SOURCES:
         path = root / rel
         if path.is_file():
-            found = parse_source(path.read_text(encoding="utf-8"))
+            found = parse_source(path.read_text(encoding="utf-8"), gradle_text_of(root, rel))
             if found is not None:
                 return rel, found
     return None
+
+
+def same_name(source: str, built: str) -> bool:
+    """The name of the APK is the one of the source, or has the same first three components (a fourth one is only a build counter)."""
+    return source == built or source.split(".")[:3] == built.split(".")[:3]
 
 
 def gh(args: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["gh", *args], capture_output=True, text=True, check=False, encoding="utf-8", timeout=120)
 
 
-def latest_release_version(repo: str, rel: str) -> tuple[str, Version] | None:
+def latest_release_version(repo: str, rel: str, gradle_text: str = "") -> tuple[str, Version] | None:
     """(tag, version) of the latest published release, or None when there is none to compare with."""
     out = None
     for attempt in range(3):
@@ -119,7 +146,7 @@ def latest_release_version(repo: str, rel: str) -> tuple[str, Version] | None:
     for source in dict.fromkeys((rel, *SOURCES)):
         got = gh(["api", "-H", "Accept: application/vnd.github.raw", f"repos/{repo}/contents/{source}?ref={tag}"])
         if got.returncode == 0:
-            version = parse_source(got.stdout)
+            version = parse_source(got.stdout, gradle_text)
             if version is not None:
                 return tag, version
     return None
@@ -158,12 +185,12 @@ def main(argv: list[str] | None = None) -> int:
             if not repo:
                 print("VERSIONCODE=FAIL give --repo OWNER/NAME or set GITHUB_REPOSITORY")
                 return 2
-            release = latest_release_version(repo, rel)
+            release = latest_release_version(repo, rel, gradle_text_of(root, rel))
             tag, previous = release if release else ("none", None)
         problems = evaluate(previous, current)
         if args.apk:
             built = apk_version(Path(args.apk), args.aapt2)
-            if built != current:
+            if built[1] != current[1] or not same_name(current[0], built[0]):
                 problems.append(f"{RULE_ID}: the APK says {built[0]} / versionCode {built[1]} but {rel} says {current[0]} / versionCode {current[1]}")
             problems += evaluate(previous, built, "the APK")
     except (RuntimeError, subprocess.TimeoutExpired) as exc:
