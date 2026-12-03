@@ -1290,6 +1290,31 @@ data class HydraGetHilBridgeSettingsResult(
 }
 
 /** An object of the server contract. */
+data class HydraGetMotionCapabilityResult(
+    val motionV2: Boolean,
+    /** The motion types the machine takes. */
+    val allowedTypes: List<String>? = null,
+    /** The highest preset the machine allows. */
+    val maxPreset: String? = null,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["motion_v2"] = motionV2
+        if (allowedTypes != null) jsonOut["allowed_types"] = allowedTypes
+        if (maxPreset != null) jsonOut["max_preset"] = maxPreset
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraGetMotionCapabilityResult = HydraGetMotionCapabilityResult(
+            motionV2 = json["motion_v2"] as Boolean,
+            allowedTypes = json["allowed_types"]?.let { v0 -> hydraList(v0).map { v1 -> v1 as String } },
+            maxPreset = json["max_preset"]?.let { v0 -> v0 as String },
+        )
+    }
+}
+
+/** An object of the server contract. */
 data class HydraGetOpsAgentProposalsResult(
     val pending: List<Map<String, Any?>>,
     val decided: List<Map<String, Any?>>? = null,
@@ -1305,6 +1330,55 @@ data class HydraGetOpsAgentProposalsResult(
         fun fromJson(json: Map<String, Any?>): HydraGetOpsAgentProposalsResult = HydraGetOpsAgentProposalsResult(
             pending = hydraList(json["pending"]).map { v0 -> hydraMap(v0) },
             decided = json["decided"]?.let { v0 -> hydraList(v0).map { v1 -> hydraMap(v1) } },
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraGetRobotByIdGuardAbortResult(
+    val robotId: Long,
+    /** The last refusal, or null. */
+    val abort: HydraGetRobotByIdGuardAbortResultAbort?,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["robotId"] = robotId
+        jsonOut["abort"] = abort?.toJson()
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraGetRobotByIdGuardAbortResult = HydraGetRobotByIdGuardAbortResult(
+            robotId = (json["robotId"] as Number).toLong(),
+            abort = json["abort"]?.let { v0 -> HydraGetRobotByIdGuardAbortResultAbort.fromJson(hydraMap(v0)) },
+        )
+    }
+}
+
+/** The last refusal, or null. */
+data class HydraGetRobotByIdGuardAbortResultAbort(
+    val code: String,
+    /** The point of the path that failed. */
+    val index: Long,
+    val detail: String,
+    /** When it happened, as a date-time. */
+    val at: String,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["code"] = code
+        jsonOut["index"] = index
+        jsonOut["detail"] = detail
+        jsonOut["at"] = at
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraGetRobotByIdGuardAbortResultAbort = HydraGetRobotByIdGuardAbortResultAbort(
+            code = json["code"] as String,
+            index = (json["index"] as Number).toLong(),
+            detail = json["detail"] as String,
+            at = json["at"] as String,
         )
     }
 }
@@ -3006,6 +3080,97 @@ data class HydraPostRobotByIdJogArmResult(
             armed = json["armed"] as Boolean,
             expiresAt = json["expiresAt"]?.let { v0 -> (v0 as Number).toDouble() },
             ttlMs = json["ttlMs"]?.let { v0 -> (v0 as Number).toDouble() },
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraPostRobotByIdMotionBody(
+    /** Only 2.0; any other value refuses the whole request. */
+    val schemaVersion: String,
+    /** One of joint, linear, circular, jog, home and stop_ramp. */
+    val motionType: String,
+    val target: Map<String, Any?>,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["schema_version"] = schemaVersion
+        jsonOut["motion_type"] = motionType
+        jsonOut["target"] = target
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraPostRobotByIdMotionBody = HydraPostRobotByIdMotionBody(
+            schemaVersion = json["schema_version"] as String,
+            motionType = json["motion_type"] as String,
+            target = hydraMap(json["target"]),
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraPostRobotByIdMotionResult(
+    val success: Boolean,
+    val revision: String,
+    val requestId: String,
+    val operationId: String? = null,
+    val operation: Map<String, Any?>? = null,
+    val lifecycle: Map<String, Any?>? = null,
+    val effective: Map<String, Any?>,
+    val clipped: List<HydraPostRobotByIdMotionResultClippedItem>,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["success"] = success
+        jsonOut["revision"] = revision
+        jsonOut["request_id"] = requestId
+        if (operationId != null) jsonOut["operation_id"] = operationId
+        if (operation != null) jsonOut["operation"] = operation
+        if (lifecycle != null) jsonOut["lifecycle"] = lifecycle
+        jsonOut["effective"] = effective
+        jsonOut["clipped"] = clipped.map { v0 -> v0.toJson() }
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraPostRobotByIdMotionResult = HydraPostRobotByIdMotionResult(
+            success = json["success"] as Boolean,
+            revision = json["revision"] as String,
+            requestId = json["request_id"] as String,
+            operationId = json["operation_id"]?.let { v0 -> v0 as String },
+            operation = json["operation"]?.let { v0 -> hydraMap(v0) },
+            lifecycle = json["lifecycle"]?.let { v0 -> hydraMap(v0) },
+            effective = hydraMap(json["effective"]),
+            clipped = hydraList(json["clipped"]).map { v0 -> HydraPostRobotByIdMotionResultClippedItem.fromJson(hydraMap(v0)) },
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraPostRobotByIdMotionResultClippedItem(
+    val field: String,
+    /** What the request asked for. */
+    val requested: Any?,
+    /** What the server took. */
+    val applied: Any?,
+    val reason: String,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["field"] = field
+        jsonOut["requested"] = requested
+        jsonOut["applied"] = applied
+        jsonOut["reason"] = reason
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraPostRobotByIdMotionResultClippedItem = HydraPostRobotByIdMotionResultClippedItem(
+            field = json["field"] as String,
+            requested = json["requested"],
+            applied = json["applied"],
+            reason = json["reason"] as String,
         )
     }
 }
@@ -6091,6 +6256,12 @@ class HydraServerClient(private val transport: HydraTransport) {
         return Unit
     }
 
+    /** GET /api/motion/capability (access: user) */
+    suspend fun getMotionCapability(): HydraGetMotionCapabilityResult {
+        val raw = transport.send(HydraRequest("GET", "/api/motion/capability", emptyMap(), null, "user"))
+        return HydraGetMotionCapabilityResult.fromJson(hydraMap(raw))
+    }
+
     /** POST /api/operator/confirmations (access: user) */
     suspend fun postOperatorConfirmations(body: HydraPostOperatorConfirmationsBody): HydraPostOperatorConfirmationsResult {
         val raw = transport.send(HydraRequest("POST", "/api/operator/confirmations", emptyMap(), body.toJson(), "user"))
@@ -6181,6 +6352,12 @@ class HydraServerClient(private val transport: HydraTransport) {
         return HydraPostRobotByIdCommandResult.fromJson(hydraMap(raw))
     }
 
+    /** GET /api/robot/{id}/guard-abort (access: user) */
+    suspend fun getRobotByIdGuardAbort(id: Long): HydraGetRobotByIdGuardAbortResult {
+        val raw = transport.send(HydraRequest("GET", fillPath("/api/robot/{id}/guard-abort", mapOf("id" to id)), emptyMap(), null, "user"))
+        return HydraGetRobotByIdGuardAbortResult.fromJson(hydraMap(raw))
+    }
+
     /** POST /api/robot/{id}/heartbeat (access: user) */
     suspend fun postRobotByIdHeartbeat(id: Long): HydraSuccess {
         val raw = transport.send(HydraRequest("POST", fillPath("/api/robot/{id}/heartbeat", mapOf("id" to id)), emptyMap(), null, "user"))
@@ -6191,6 +6368,12 @@ class HydraServerClient(private val transport: HydraTransport) {
     suspend fun postRobotByIdJogArm(id: Long, body: HydraPostRobotByIdJogArmBody, headerXControllerId: String? = null): HydraPostRobotByIdJogArmResult {
         val raw = transport.send(HydraRequest("POST", fillPath("/api/robot/{id}/jog-arm", mapOf("id" to id)), emptyMap(), body.toJson(), "user", headers = queryOf(mapOf("X-Controller-Id" to headerXControllerId))))
         return HydraPostRobotByIdJogArmResult.fromJson(hydraMap(raw))
+    }
+
+    /** POST /api/robot/{id}/motion (access: user) */
+    suspend fun postRobotByIdMotion(id: Long, body: HydraPostRobotByIdMotionBody, headerIfMatch: String? = null, headerXControllerId: String? = null, headerXCorrelationId: String? = null): HydraPostRobotByIdMotionResult {
+        val raw = transport.send(HydraRequest("POST", fillPath("/api/robot/{id}/motion", mapOf("id" to id)), emptyMap(), body.toJson(), "user", headers = queryOf(mapOf("If-Match" to headerIfMatch, "X-Controller-Id" to headerXControllerId, "X-Correlation-Id" to headerXCorrelationId))))
+        return HydraPostRobotByIdMotionResult.fromJson(hydraMap(raw))
     }
 
     /** POST /api/robot/{id}/release (access: user) */
@@ -6590,6 +6773,7 @@ val HYDRA_CLIENT_OPERATIONS: List<String> = listOf(
     "getModels",
     "postModelsSubmit",
     "getModelsByCategoryBySlugDownload",
+    "getMotionCapability",
     "postOperatorConfirmations",
     "getOperatorPresence",
     "postOperatorPresence",
@@ -6603,8 +6787,10 @@ val HYDRA_CLIENT_OPERATIONS: List<String> = listOf(
     "getRobotById",
     "postRobotByIdClaim",
     "postRobotByIdCommand",
+    "getRobotByIdGuardAbort",
     "postRobotByIdHeartbeat",
     "postRobotByIdJogArm",
+    "postRobotByIdMotion",
     "postRobotByIdRelease",
     "getRobotsLiveness",
     "getRos2BridgeSettings",

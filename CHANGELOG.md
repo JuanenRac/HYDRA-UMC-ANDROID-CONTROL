@@ -2,6 +2,8 @@
 
 ## [0.8.1.1] - The update to the new version installs again
 
+- The server client and the recorded server answers now come from SDK 0.7.9, and the continuous integration fetches that tag.
+
 - The update from 0.8.0.9 now installs: the version code was not raised in 0.8.1.0, so Android refused it as not newer than the installed app. This version raises it; install it over either of the two.
 
 ## [0.8.1.0] - The Gradle libraries are updated
