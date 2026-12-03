@@ -49,6 +49,22 @@ over Bluetooth or its relay path. The Watch never receives the Server JWT or
 Voice UI token. A real paired device remains required to validate radio,
 account and speech-engine behaviour.
 
+## Four safety limits on the wrist, readable and changeable only in the safe direction
+
+The watch can ask for four of the safety limits of the server (`/hydra-umc/safety-limits-request/v1`): whether the jog must be armed, whether a reservation must
+name its controller, whether the motion request of version 2.0 is on and the highest preset it allows. The phone reads them (`wear/WatchSafetyLimits.kt`) and
+answers on `/hydra-umc/safety-limits/v1`:
+
+```json
+{"type": "safety_limits_status", "protocolVersion": 1, "armRequired": true, "requireControllerId": false, "motionEnabled": false, "motionMaxPreset": "slow", "auditSeconds": 10}
+```
+
+The watch can also ask for one of the four to be set to a value (`/hydra-umc/safety-limits-change/v1`, `{"type": "safety_limits_change", "protocolVersion": 1, "requestId": "...", "field": "armRequired", "value": "true"}`), after two deliberate taps on the wrist. The phone applies the change
+only when it does not lower a protection (turning a check on, lowering the highest preset or turning the motion request off); a change that would lower one is
+not applied: the answer carries `"outcome": "needs_phone"` and the person makes it in the app, where it asks for a typed word and the unlock of the phone. The phone keeps a line
+in Notices naming the limit that the watch changed (never the value) and the server records the change in its audit record. An account that is not an administrator gets `"outcome": "refused"`.
+Numbers (the size of a jog, the bed, the audit interval, the ceilings of the tool speed) are not changed from the wrist.
+
 ## This app's own voice assistant button
 
 `POST /api/voice/turn` also has a second, independent caller:
