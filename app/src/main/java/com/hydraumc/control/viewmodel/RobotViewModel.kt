@@ -447,7 +447,12 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
 
     // The readings of the administration screens (the audit record, who connects, the access options of the server) live in
     // [AdminReadings]; these are the same states the screens have always read.
-    private val admin = AdminReadings(scope = viewModelScope, client = { apiClient }, onSessionProblem = { renewSessionOrLogout() })
+    private val admin = AdminReadings(
+        scope = viewModelScope,
+        client = { apiClient },
+        onSessionProblem = { renewSessionOrLogout() },
+        onSafetyLimitsSaved = { sections -> noticeLog.add(com.hydraumc.control.util.NoticeKind.SAFETY_LIMITS_CHANGED, sections) },
+    )
     val auditRead get() = admin.auditRead
     /** The fault record of the server and the health of its boards, read on demand for the Notices screen. */
     val serverRecord = ServerRecord(viewModelScope, { apiClient }, { renewSessionOrLogout() })
@@ -463,6 +468,10 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     val serverOptionsBusy get() = admin.serverOptionsBusy
     val serverOptionsFailure get() = admin.serverOptionsFailure
     val serverOptionsSaved get() = admin.serverOptionsSaved
+    val safetyLimits get() = admin.safetyLimits
+    val safetyLimitsBusy get() = admin.safetyLimitsBusy
+    val safetyLimitsFailure get() = admin.safetyLimitsFailure
+    val safetyLimitsSaved get() = admin.safetyLimitsSaved
     val controllerId: String get() = SessionController.id
 
     val ipAddress = mutableStateOf("192.168.1.100")
@@ -2430,6 +2439,12 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
 
     /** Saves what changed in [values] and shows the options as the server now holds them. */
     fun saveServerOptions(values: ServerSecurityValues) = admin.saveServerOptions(values)
+
+    /** Reads the safety limits of the server; the reason it could not is left in [safetyLimitsFailure]. */
+    fun refreshSafetyLimits() = admin.refreshSafetyLimits()
+
+    /** Saves a request with only what changed and shows the limits as the server now holds them. */
+    fun saveSafetyLimits(patch: org.json.JSONObject) = admin.saveSafetyLimits(patch)
 
     /** The lines of the audit record as the server stores them (`.jsonl`), for sharing; [onReady] gets null when they could not be read. */
     fun exportAudit(type: String?, robotId: Int?, limit: Int, onReady: (String?) -> Unit) = admin.exportAudit(type, robotId, limit, onReady)

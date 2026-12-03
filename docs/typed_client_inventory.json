@@ -8,7 +8,6 @@
     "/api/robot/{p}/claim",
     "/api/robot/{p}/jog-arm",
     "/api/robot/{p}/release",
-    "/api/safety-limits",
     "/api/system/metrics",
     "/api/totp/begin",
     "/api/totp/confirm",
@@ -18,6 +17,7 @@
     "/api/watch/release-notice"
   ],
   "by_hand": {
+    "/api/admin/safety-limits": "the request carries the motion section of version 2.0, which the typed body of the client does not have, and the answer is read as text like the one of GET",
     "/api/admin/server-config": "the answer is kept as text on purpose (the audit hash, the history and the options are read from the exact text), and the typed client returns a parsed model",
     "/api/audit": "the answer is kept as text on purpose (the audit hash, the history and the options are read from the exact text), and the typed client returns a parsed model; the typed client also returns Unit for it",
     "/api/camera/ticket": "the typed client declares no answer for this route (it returns Unit), so the body the app reads would be lost",
@@ -32,6 +32,7 @@
     "/api/refresh": "sign-in is not migrated: the refresh sits below the authenticated call",
     "/api/robot/{p}": "an older server sends no revision with the robot and the typed answer needs it; wait for the oldest server the app supports to have it",
     "/api/robot/{p}/command": "the motion command: numbering, the short limit of a stop and the conditional write stay by hand until the typed path is measured",
+    "/api/safety-limits": "the answer is kept as text on purpose: the typed client returns a model without the motion section of version 2.0, and the screen of the safety limits needs it; the reading of the limits of one robot still goes through the typed client",
     "/api/settings": "the whole plant state is read as a JSON tree by the view model and the watch summary",
     "/api/stop-all": "the safety stop is never migrated: it has its own two second limit and its own result",
     "/api/voice/confirm": "the typed client declares no answer for this route (it returns Unit), so the body the app reads would be lost",

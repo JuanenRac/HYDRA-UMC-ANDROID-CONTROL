@@ -44,6 +44,12 @@ object WatchRelayPaths {
     const val RELEASE_NOTICE = "/hydra-umc/release-notice/v1"
     /** Phone -> watch: whether the server is stopped only because it restarted while stopped (read only). */
     const val STOP_RESTORED = "/hydra-umc/stop-restored/v1"
+    /** Watch -> phone: asks for the four safety limits the watch shows (the answer comes on [SAFETY_LIMITS]). */
+    const val SAFETY_LIMITS_REQUEST = "/hydra-umc/safety-limits-request/v1"
+    /** Watch -> phone: one of the four limits set to a value; the phone applies it only when it does not lower a protection. */
+    const val SAFETY_LIMITS_CHANGE = "/hydra-umc/safety-limits-change/v1"
+    /** Phone -> watch: the four limits, with what became of a change when there was one. */
+    const val SAFETY_LIMITS = "/hydra-umc/safety-limits/v1"
 }
 
 private const val TAG = "WatchVoiceRelay"
@@ -55,7 +61,7 @@ class WatchVoiceRelayService : WearableListenerService() {
     private val handler: WatchRelayHandler by lazy {
         WatchRelayHandler(
             requests = requests,
-            backend = ClientRelayBackend { authenticatedClient() },
+            backend = ClientRelayBackend(onSafetyLimitsChanged = { field -> com.hydraumc.control.util.NoticeLog(applicationContext).add(com.hydraumc.control.util.NoticeKind.SAFETY_LIMITS_CHANGED, "watch: $field") }) { authenticatedClient() },
             sender = MessageSender { nodeId, path, payload ->
                 Wearable.getMessageClient(this)
                     .sendMessage(nodeId, path, payload)

@@ -24,6 +24,12 @@ interface WatchRelayBackend {
     suspend fun serverSecurity(): WatchServerSecurityStatus?
     suspend fun presence(body: JSONObject)
     suspend fun voiceConfirm(confirm: WatchVoiceConfirm): WatchAssistantReply
+
+    /** The four safety limits the watch shows, or null when the server cannot be read. */
+    suspend fun safetyLimits(): WatchSafetyLimitsStatus? = null
+
+    /** Applies a change of the watch when it does not lower a protection; the answer says what became of it, or is null when the server cannot be reached. */
+    suspend fun changeSafetyLimits(change: WatchSafetyLimitsChange): WatchSafetyLimitsStatus? = null
 }
 
 /** The switches the operator sets in the app. */
@@ -44,7 +50,7 @@ data class WatchRelayTexts(
 const val WATCH_RELAY_REQUEST_TIMEOUT_MS = 15_000L
 
 /**
- * What the phone does with each message of the watch: the five routes (spoken turn, system status, server security, presence,
+ * What the phone does with each message of the watch: the seven routes (spoken turn, system status, server security, the safety limits and their change, presence,
  * spoken confirmation). It owns no Android type: the answers go out through [sender], the server is reached through [backend].
  */
 class WatchRelayHandler(
@@ -67,6 +73,8 @@ class WatchRelayHandler(
             WatchRelayPaths.VOICE_TURN -> voiceTurn(sourceNodeId, data)
             WatchRelayPaths.STATUS_REQUEST -> systemStatus(sourceNodeId)
             WatchRelayPaths.SERVER_SECURITY_REQUEST -> serverSecurity(sourceNodeId)
+            WatchRelayPaths.SAFETY_LIMITS_REQUEST -> safetyLimits(sourceNodeId)
+            WatchRelayPaths.SAFETY_LIMITS_CHANGE -> safetyLimitsChange(sourceNodeId, data)
             WatchBridgePaths.PRESENCE -> presence(data)
             WatchBridgePaths.VOICE_CONFIRM -> voiceConfirm(sourceNodeId, data)
             else -> Unit
@@ -129,6 +137,22 @@ class WatchRelayHandler(
         }
     }
 
+    private fun safetyLimits(nodeId: String) {
+        requests.launch("safety:$nodeId") {
+            val status = runCatching { withTimeoutOrNull(requestTimeoutMs) { backend.safetyLimits() } }.getOrElse { it.rethrowIfCancelled(); null }
+            if (status != null) reply(nodeId, WatchRelayPaths.SAFETY_LIMITS, status.toJson()) else reply(nodeId, WatchRelayPaths.SYSTEM_STATUS, offlineStatus().toJson())
+        }
+    }
+
+    private fun safetyLimitsChange(nodeId: String, data: ByteArray) {
+        val change = runCatching { WatchSafetyLimitsChange.fromJson(JSONObject(data.decodeToString())) }.getOrNull() ?: return
+        // Keyed by the id of the change: a repeated delivery replaces the attempt still running instead of racing it.
+        requests.launch(change.requestId) {
+            val status = runCatching { withTimeoutOrNull(requestTimeoutMs) { backend.changeSafetyLimits(change) } }.getOrElse { it.rethrowIfCancelled(); null }
+            if (status != null) reply(nodeId, WatchRelayPaths.SAFETY_LIMITS, status.toJson()) else reply(nodeId, WatchRelayPaths.SYSTEM_STATUS, offlineStatus().toJson())
+        }
+    }
+
     private fun presence(data: ByteArray) {
         val beat = runCatching { WatchPresenceHeartbeat.fromJson(JSONObject(data.decodeToString())) }.getOrNull() ?: return
         requests.launch("presence") {
@@ -168,7 +192,11 @@ class WatchRelayHandler(
 }
 
 /** The backend that talks to the real server; [client] gives a client with the stored session, or throws when there is none. */
-class ClientRelayBackend(private val client: suspend () -> HydraApiClient) : WatchRelayBackend {
+class ClientRelayBackend(
+    /** Called with the name of the limit after the server accepted a change of the watch, for the line the phone keeps. */
+    private val onSafetyLimitsChanged: (String) -> Unit = {},
+    private val client: suspend () -> HydraApiClient,
+) : WatchRelayBackend {
     override suspend fun voiceTurn(turn: WatchVoiceTurn) = client().postWatchVoiceTurn(turn)
 
     override suspend fun systemStatus(): WatchSystemStatus {
@@ -182,6 +210,32 @@ class ClientRelayBackend(private val client: suspend () -> HydraApiClient) : Wat
     override suspend fun serverSecurity(): WatchServerSecurityStatus? {
         val api = client()
         return WatchServerSecurity.fromAnswers(api.getServerConfigBody(), api.getConnectionClientsBody())
+    }
+
+    override suspend fun safetyLimits(): WatchSafetyLimitsStatus? {
+        val state = com.hydraumc.control.network.SafetyLimitsAdmin.parse(client().getSafetyLimitsBody()) ?: return null
+        return WatchSafetyLimitsStatus.of(state)
+    }
+
+    override suspend fun changeSafetyLimits(change: WatchSafetyLimitsChange): WatchSafetyLimitsStatus? {
+        val api = client()
+        val state = com.hydraumc.control.network.SafetyLimitsAdmin.parse(api.getSafetyLimitsBody()) ?: return null
+        return when (val decision = WatchSafetyLimits.decide(state, change)) {
+            is WatchSafetyDecision.NeedsPhone -> WatchSafetyLimitsStatus.of(state, "needs_phone")
+            is WatchSafetyDecision.Refused -> WatchSafetyLimitsStatus.of(state, "refused")
+            is WatchSafetyDecision.Apply -> {
+                if (decision.patch.length() == 0) return WatchSafetyLimitsStatus.of(state, "applied")
+                try {
+                    val now = com.hydraumc.control.network.SafetyLimitsAdmin.parse(api.putSafetyLimitsBody(decision.patch.toString())) ?: state
+                    onSafetyLimitsChanged(change.field)
+                    WatchSafetyLimitsStatus.of(now, "applied")
+                } catch (e: HydraApiException) {
+                    // an account that is not an administrator, or a value the server did not take: nothing changed
+                    if (e.isSessionProblem) throw e
+                    WatchSafetyLimitsStatus.of(state, "refused")
+                }
+            }
+        }
     }
 
     override suspend fun presence(body: JSONObject) {

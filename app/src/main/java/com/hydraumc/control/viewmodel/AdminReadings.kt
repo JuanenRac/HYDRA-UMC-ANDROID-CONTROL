@@ -14,6 +14,9 @@ import com.hydraumc.control.network.ConnectionEvent
 import com.hydraumc.control.network.ConnectionHistory
 import com.hydraumc.control.network.ConnectionsFailure
 import com.hydraumc.control.network.HydraApiException
+import com.hydraumc.control.network.SafetyLimitsAdmin
+import com.hydraumc.control.network.SafetyLimitsFailure
+import com.hydraumc.control.network.SafetyLimitsState
 import com.hydraumc.control.network.ServerOptionsFailure
 import com.hydraumc.control.network.ServerSecurity
 import com.hydraumc.control.network.ServerSecurityOptions
@@ -37,6 +40,7 @@ class AdminReadings(
     private val scope: CoroutineScope,
     private val client: () -> com.hydraumc.control.network.HydraApiClient?,
     private val onSessionProblem: () -> Unit,
+    private val onSafetyLimitsSaved: (String) -> Unit = {},
 ) {
     // The audit record (contract v2, block 4), for administrators.
     val auditRead = mutableStateOf<AuditRead?>(null)
@@ -56,6 +60,12 @@ class AdminReadings(
     val serverOptionsFailure = mutableStateOf<ServerOptionsFailure?>(null)
     val serverOptionsSaved = mutableStateOf(false)
 
+    // The safety limits of the server (administrators read and change them).
+    val safetyLimits = mutableStateOf<SafetyLimitsState?>(null)
+    val safetyLimitsBusy = mutableStateOf(false)
+    val safetyLimitsFailure = mutableStateOf<SafetyLimitsFailure?>(null)
+    val safetyLimitsSaved = mutableStateOf(false)
+
     /** Forgets everything read: it was about the server before. */
     fun clear() {
         auditRead.value = null
@@ -67,6 +77,9 @@ class AdminReadings(
         serverOptions.value = null
         serverOptionsFailure.value = null
         serverOptionsSaved.value = false
+        safetyLimits.value = null
+        safetyLimitsFailure.value = null
+        safetyLimitsSaved.value = false
     }
 
     /**
@@ -194,6 +207,67 @@ class AdminReadings(
                 serverOptionsFailure.value = ServerOptionsFailure.NETWORK
             } finally {
                 serverOptionsBusy.value = false
+            }
+        }
+    }
+
+    private fun safetyLimitsFailureOf(e: HydraApiException): SafetyLimitsFailure = when {
+        e.isSessionProblem -> SafetyLimitsFailure.SESSION
+        e.isPermissionDenied -> SafetyLimitsFailure.FORBIDDEN
+        e.isNotFound -> SafetyLimitsFailure.UNAVAILABLE
+        e.httpCode == null -> SafetyLimitsFailure.NETWORK
+        e.httpCode == 400 -> SafetyLimitsFailure.REFUSED
+        else -> SafetyLimitsFailure.OTHER
+    }
+
+    /** Reads the safety limits of the server; the reason it could not is left in [safetyLimitsFailure], never raised on the screen. */
+    fun refreshSafetyLimits() {
+        val api = client() ?: run {
+            safetyLimitsFailure.value = SafetyLimitsFailure.NETWORK
+            return
+        }
+        safetyLimitsBusy.value = true
+        scope.launch {
+            try {
+                val state = SafetyLimitsAdmin.parse(api.getSafetyLimitsBody())
+                safetyLimits.value = state
+                safetyLimitsFailure.value = if (state == null) SafetyLimitsFailure.OTHER else null
+            } catch (e: HydraApiException) {
+                safetyLimits.value = null
+                safetyLimitsFailure.value = safetyLimitsFailureOf(e)
+                if (e.isSessionProblem) onSessionProblem()
+            } catch (_: Exception) {
+                safetyLimits.value = null
+                safetyLimitsFailure.value = SafetyLimitsFailure.NETWORK
+            } finally {
+                safetyLimitsBusy.value = false
+            }
+        }
+    }
+
+    /**
+     * Saves a request that carries only what changed (the screen has already asked, with the reinforced confirmation, about every change that lowers
+     * the protection) and shows the limits as the server now holds them. The phone keeps a line with the sections that changed, never the values.
+     */
+    fun saveSafetyLimits(patch: org.json.JSONObject) {
+        val api = client() ?: return
+        if (patch.length() == 0) return
+        safetyLimitsBusy.value = true
+        safetyLimitsSaved.value = false
+        scope.launch {
+            try {
+                val answer = api.putSafetyLimitsBody(patch.toString())
+                SafetyLimitsAdmin.parse(answer)?.let { safetyLimits.value = it }
+                safetyLimitsFailure.value = null
+                safetyLimitsSaved.value = true
+                onSafetyLimitsSaved(SafetyLimitsAdmin.sectionsOf(patch))
+            } catch (e: HydraApiException) {
+                safetyLimitsFailure.value = safetyLimitsFailureOf(e)
+                if (e.isSessionProblem) onSessionProblem()
+            } catch (_: Exception) {
+                safetyLimitsFailure.value = SafetyLimitsFailure.NETWORK
+            } finally {
+                safetyLimitsBusy.value = false
             }
         }
     }

@@ -1,4 +1,5 @@
 [
+  "/api/admin/safety-limits",
   "/api/admin/server-config",
   "/api/audit",
   "/api/camera/ticket",

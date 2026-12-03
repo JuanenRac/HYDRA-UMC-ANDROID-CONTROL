@@ -79,6 +79,44 @@ object BiometricHelper {
         prompt.authenticate(info, BiometricPrompt.CryptoObject(cipher))
     }
 
+    /** True when the phone has a lock screen or a biometric that can confirm a change of the safety limits. */
+    fun isDeviceLockAvailable(context: Context): Boolean =
+        BiometricManager.from(context).canAuthenticate(DEVICE_LOCK) == BiometricManager.BIOMETRIC_SUCCESS
+
+    /**
+     * Asks for the unlock of the phone (biometric or the PIN, pattern or password of the screen lock) before a change that lowers a
+     * protection of the server. There is no negative button because the screen lock is accepted.
+     */
+    fun confirmWithDeviceLock(
+        activity: FragmentActivity,
+        title: String,
+        subtitle: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit,
+    ) {
+        val prompt = BiometricPrompt(
+            activity,
+            ContextCompat.getMainExecutor(activity),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    onError(errString.toString())
+                }
+
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    onSuccess()
+                }
+            },
+        )
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(title)
+            .setSubtitle(subtitle)
+            .setAllowedAuthenticators(DEVICE_LOCK)
+            .build()
+        prompt.authenticate(info)
+    }
+
+    private const val DEVICE_LOCK = BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+
     /**
      * Shows the biometric prompt to the user.
      */
