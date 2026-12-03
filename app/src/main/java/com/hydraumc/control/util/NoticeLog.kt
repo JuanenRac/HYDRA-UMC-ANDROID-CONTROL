@@ -25,6 +25,7 @@ enum class NoticeKind(val group: NoticeGroup, val attention: Boolean) {
     JOB_DONE(NoticeGroup.JOBS, false),
     SERVER_MESSAGE(NoticeGroup.SERVER, true),
     UPDATE(NoticeGroup.SERVER, false),
+    SAFETY_LIMITS_CHANGED(NoticeGroup.SERVER, false),
 }
 
 /** One notice. [detail] is a robot name, a version, or the text of a server message. */

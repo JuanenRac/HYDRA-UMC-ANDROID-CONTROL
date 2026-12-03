@@ -112,6 +112,9 @@ fun SecuritySettings(viewModel: RobotViewModel) {
 
         // The access options of the server itself: only an administrator can read or change them.
         if (viewModel.isAdmin()) ServerOptionsSection(viewModel)
+
+        // The safety limits of the server (the jog, the bed, the reservation rule, the audit and the motion request of version 2.0): read and edited here.
+        if (viewModel.isAdmin()) SafetyLimitsSection(viewModel)
     }
 }
 
