@@ -10,6 +10,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.hydraumc.control.R
 import com.hydraumc.control.viewmodel.RobotViewModel
@@ -36,6 +39,7 @@ fun UserProfileDialog(viewModel: RobotViewModel, onDismiss: () -> Unit) {
     val context = LocalContext.current
     var username by remember { mutableStateOf(viewModel.loginUsername.value) }
     var password by remember { mutableStateOf(viewModel.loginPassword.value) }
+    var passwordVisible by remember { mutableStateOf(false) }
     var email by remember { mutableStateOf(viewModel.loginEmail.value) }
     var biometricEnabled by remember { mutableStateOf(viewModel.isBiometricEnabled.value) }
     var strongBiometric by remember { mutableStateOf(viewModel.isStrongBiometric.value) }
@@ -67,7 +71,15 @@ fun UserProfileDialog(viewModel: RobotViewModel, onDismiss: () -> Unit) {
                         value = password,
                         onValueChange = { password = it },
                         label = { Text(stringResource(R.string.password_label)) },
-                        visualTransformation = PasswordVisualTransformation(),
+                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                Icon(
+                                    if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                    contentDescription = stringResource(if (passwordVisible) R.string.hide_password else R.string.show_password),
+                                )
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = Color.White,

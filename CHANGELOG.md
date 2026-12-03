@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- **Every password field has an eye:** the password of the profile dialog can now show what was typed and hide it again like the sign-in screen, with its label in the eight languages. A unit test and a new check (tools/check_password_eye.py, run by its own workflow) fail when a hidden field without an eye is added.
+
 ## [0.8.1.1] - The update to the new version installs again
 
 - The server client and the recorded server answers now come from SDK 0.7.9, and the continuous integration fetches that tag.
