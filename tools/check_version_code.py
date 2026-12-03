@@ -97,7 +97,7 @@ def read_source(root: Path) -> tuple[str, Version] | None:
 
 
 def gh(args: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["gh", *args], capture_output=True, text=True, check=False, encoding="utf-8")
+    return subprocess.run(["gh", *args], capture_output=True, text=True, check=False, encoding="utf-8", timeout=120)
 
 
 def latest_release_version(repo: str, rel: str) -> tuple[str, Version] | None:
@@ -126,7 +126,7 @@ def latest_release_version(repo: str, rel: str) -> tuple[str, Version] | None:
 
 
 def apk_version(apk: Path, aapt2: str) -> Version:
-    out = subprocess.run([aapt2, "dump", "badging", str(apk)], capture_output=True, text=True, check=False, encoding="utf-8")
+    out = subprocess.run([aapt2, "dump", "badging", str(apk)], capture_output=True, text=True, check=False, encoding="utf-8", timeout=120)
     version = parse_badging(out.stdout) if out.returncode == 0 else None
     if version is None:
         raise RuntimeError(f"aapt2 could not read the version of {apk}: {out.stderr.strip()}")
@@ -166,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
             if built != current:
                 problems.append(f"{RULE_ID}: the APK says {built[0]} / versionCode {built[1]} but {rel} says {current[0]} / versionCode {current[1]}")
             problems += evaluate(previous, built, "the APK")
-    except RuntimeError as exc:
+    except (RuntimeError, subprocess.TimeoutExpired) as exc:
         print(f"VERSIONCODE=FAIL {exc}")
         return 2
     seen = f"{current[0]} (versionCode {current[1]}) against release {tag}" + (f" {previous[0]} (versionCode {previous[1]})" if previous else " (nothing to compare)")
