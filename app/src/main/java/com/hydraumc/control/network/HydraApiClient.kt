@@ -506,6 +506,26 @@ class HydraApiClient(
         executeExpectingText(request, client)
     }
 
+    /** The safety limits of the server (GET /api/safety-limits) as text, for [SafetyLimitsAdmin.parse]; every account can read them. */
+    suspend fun getSafetyLimitsBody(): String = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("$baseUrl/api/safety-limits")
+            .header("Authorization", "Bearer ${authToken ?: ""}")
+            .get()
+            .build()
+        executeExpectingText(request, client)
+    }
+
+    /** Changes the safety limits (PUT /api/admin/safety-limits, administrators only); the answer carries the limits as they are now. */
+    suspend fun putSafetyLimitsBody(json: String): String = withContext(Dispatchers.IO) {
+        val request = Request.Builder()
+            .url("$baseUrl/api/admin/safety-limits")
+            .header("Authorization", "Bearer ${authToken ?: ""}")
+            .put(json.toRequestBody(JSON_MEDIA_TYPE))
+            .build()
+        executeExpectingText(request, client)
+    }
+
     /**
      * The global STOP: one call that stops every robot, whoever reserved it.
      * Short timeouts like any stop; the caller decides what to do when it fails.

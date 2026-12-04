@@ -26,7 +26,11 @@
     {"type": "release_notice", "protocolVersion": 1, "version": "0.5.2"},
     {"type": "release_notice", "protocolVersion": 1, "version": "0.8.0.1"},
     {"type": "stop_restored_status", "protocolVersion": 1, "restored": true},
-    {"type": "stop_restored_status", "protocolVersion": 1, "restored": false}
+    {"type": "stop_restored_status", "protocolVersion": 1, "restored": false},
+    {"type": "safety_limits_status", "protocolVersion": 1, "armRequired": true, "requireControllerId": false, "motionEnabled": false, "motionMaxPreset": "slow", "auditSeconds": 10},
+    {"type": "safety_limits_status", "protocolVersion": 1, "armRequired": false, "requireControllerId": true, "motionEnabled": true, "motionMaxPreset": "fast", "auditSeconds": 0, "outcome": "needs_phone"},
+    {"type": "safety_limits_change", "protocolVersion": 1, "requestId": "watch-safety-001", "field": "armRequired", "value": "true"},
+    {"type": "safety_limits_change", "protocolVersion": 1, "requestId": "a", "field": "motionMaxPreset", "value": "medium"}
   ],
   "invalid": [
     {"why": "request id with a space", "type": "voice_turn", "requestId": "a b", "transcript": "hello", "locale": "en"},
@@ -59,6 +63,15 @@
     {"why": "stop notice of another protocol version", "type": "stop_restored_status", "protocolVersion": 2, "restored": true},
     {"why": "stop notice without the flag", "type": "stop_restored_status", "protocolVersion": 1},
     {"why": "stop notice with a text instead of a flag", "type": "stop_restored_status", "protocolVersion": 1, "restored": "yes"},
-    {"why": "stop notice with a number instead of a flag", "type": "stop_restored_status", "protocolVersion": 1, "restored": 1}
+    {"why": "stop notice with a number instead of a flag", "type": "stop_restored_status", "protocolVersion": 1, "restored": 1},
+    {"why": "safety limits of another protocol version", "type": "safety_limits_status", "protocolVersion": 2, "armRequired": true, "requireControllerId": false, "motionEnabled": false, "motionMaxPreset": "slow", "auditSeconds": 10},
+    {"why": "safety limits with a preset that does not exist", "type": "safety_limits_status", "protocolVersion": 1, "armRequired": true, "requireControllerId": false, "motionEnabled": false, "motionMaxPreset": "turbo", "auditSeconds": 10},
+    {"why": "safety limits with an audit interval over 3600", "type": "safety_limits_status", "protocolVersion": 1, "armRequired": true, "requireControllerId": false, "motionEnabled": false, "motionMaxPreset": "slow", "auditSeconds": 3601},
+    {"why": "safety limits with a text instead of a flag", "type": "safety_limits_status", "protocolVersion": 1, "armRequired": "yes", "requireControllerId": false, "motionEnabled": false, "motionMaxPreset": "slow", "auditSeconds": 10},
+    {"why": "safety limits with an outcome that does not exist", "type": "safety_limits_status", "protocolVersion": 1, "armRequired": true, "requireControllerId": false, "motionEnabled": false, "motionMaxPreset": "slow", "auditSeconds": 10, "outcome": "done"},
+    {"why": "safety change of a limit the watch cannot change", "type": "safety_limits_change", "protocolVersion": 1, "requestId": "a", "field": "jogMaxAmount", "value": "500"},
+    {"why": "safety change with a value that is not a flag", "type": "safety_limits_change", "protocolVersion": 1, "requestId": "a", "field": "armRequired", "value": "maybe"},
+    {"why": "safety change with a preset that does not exist", "type": "safety_limits_change", "protocolVersion": 1, "requestId": "a", "field": "motionMaxPreset", "value": "turbo"},
+    {"why": "safety change with a request id with a space", "type": "safety_limits_change", "protocolVersion": 1, "requestId": "a b", "field": "armRequired", "value": "true"}
   ]
 }

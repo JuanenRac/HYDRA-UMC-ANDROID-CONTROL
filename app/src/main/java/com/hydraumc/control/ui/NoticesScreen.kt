@@ -106,6 +106,7 @@ private fun NoticeRow(notice: Notice) {
         NoticeKind.JOB_DONE -> Look(Icons.Filled.Check, HydraColors.Ok)
         NoticeKind.SERVER_MESSAGE -> Look(Icons.Filled.Dns, HydraColors.Amber)
         NoticeKind.UPDATE -> Look(Icons.Filled.Download, HydraColors.Accent)
+        NoticeKind.SAFETY_LIMITS_CHANGED -> Look(Icons.Filled.Shield, HydraColors.Amber)
     }
     val title = when (notice.kind) {
         NoticeKind.CONNECTION_LOST -> stringResource(R.string.watch_alert_connection_lost)
@@ -117,6 +118,7 @@ private fun NoticeRow(notice: Notice) {
         NoticeKind.JOB_DONE -> stringResource(R.string.notices_job_done, notice.detail)
         NoticeKind.SERVER_MESSAGE -> notice.detail
         NoticeKind.UPDATE -> stringResource(R.string.notices_update, notice.detail)
+        NoticeKind.SAFETY_LIMITS_CHANGED -> stringResource(R.string.notices_safety_limits, notice.detail)
     }
     val fresh = !notice.seen && notice.kind.attention
     Panel(Modifier.fillMaxWidth(), tint = if (fresh) look.tint else null) {
