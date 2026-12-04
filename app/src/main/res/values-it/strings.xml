@@ -667,6 +667,17 @@
     <string name="record_board_slot">Slot %1$d</string>
     <string name="record_board_heard">Rilevata %1$d s fa</string>
     <string name="record_board_counters">Errori di invio %1$s, di ricezione %2$s, blocchi %3$s, accesa da %4$s s</string>
+    <string name="record_tools_title">Stato di armamento degli utensili</string>
+    <string name="record_tools_off">Questo server non segnala lo stato di armamento degli utensili: il suo servizio delle zone di sicurezza non è collegato o non è stato avviato con il suo elenco di utensili.</string>
+    <string name="record_tools_unavailable">Non è stato possibile leggere lo stato di armamento.</string>
+    <string name="record_tools_summary">%1$d armati, %2$d con rapporto vecchio (un rapporto di più di %3$d s è vecchio)</string>
+    <string name="record_tools_none">Nessun utensile ha ancora inviato un rapporto.</string>
+    <string name="record_tools_stale_note">Un rapporto vecchio non viene mai mostrato come sicuro: un utensile armato con rapporto vecchio è un avviso e uno disarmato è sconosciuto. Sola lettura: qui nulla arma, disarma o ferma un utensile.</string>
+    <string name="record_tool_robot_line">Robot %1$s, utensile %2$d</string>
+    <string name="record_tool_armed">Armato</string>
+    <string name="record_tool_armed_old">Armato, rapporto vecchio</string>
+    <string name="record_tool_unknown">Sconosciuto, rapporto vecchio</string>
+    <string name="record_tool_disarmed">Disarmato</string>
     <string name="home_notices_label">Avvisi non letti</string>
     <string name="more_connection_title">Connessione e Bluetooth</string>
     <string name="more_connection_hint">Server, ricerca in rete, dispositivi vicini</string>
@@ -698,7 +709,7 @@
     <string name="help_cameras_advanced">L’interruttore modifica la telecamera sul server, per tutti.</string>
     <string name="help_cameras_technical">L’immagine è un flusso MJPEG dal server e si ricollega da sola.</string>
     <string name="help_notices_basic">L’elenco dice cosa è successo e quando. Segna come visti azzera il contatore.</string>
-    <string name="help_notices_advanced">Conserva ciò che il telefono vede mentre l\'app è sullo schermo e i messaggi push ricevuti. La parte Il server legge, quando la apri, il registro dei guasti del server e lo stato delle sue schede; lì non si modifica nulla.</string>
+    <string name="help_notices_advanced">Conserva ciò che il telefono vede mentre l\'app è sullo schermo e i messaggi push ricevuti. La parte Il server legge, quando la apri, il registro dei guasti del server, lo stato delle sue schede e lo stato di armamento dei suoi utensili; lì non si modifica nulla.</string>
     <string name="help_notices_technical">Al massimo 100 voci, salvate sul telefono. Il push richiede che il server lo abbia attivo e una build con Firebase; informa soltanto, non si comanda nulla.</string>
     <string name="help_account_basic">Impostazioni e account sono in Altro. La password viene salvata solo se si chiede di essere ricordati.</string>
     <string name="help_account_advanced">Attivare il secondo fattore in Impostazioni, Sicurezza. La biometria si attiva nel profilo.</string>

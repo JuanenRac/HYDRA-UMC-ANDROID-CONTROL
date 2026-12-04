@@ -667,6 +667,17 @@
     <string name="record_board_slot">スロット %1$d</string>
     <string name="record_board_heard">%1$d 秒前に受信</string>
     <string name="record_board_counters">送信エラー %1$s、受信エラー %2$s、停滞 %3$s、稼働 %4$s 秒</string>
+    <string name="record_tools_title">ツールのアーム状態</string>
+    <string name="record_tools_off">このサーバーはツールのアーム状態を報告しません。安全ゾーンサービスが接続されていないか、ツール一覧付きで起動されていません。</string>
+    <string name="record_tools_unavailable">アーム状態を読み取れませんでした。</string>
+    <string name="record_tools_summary">アーム中 %1$d 件、古い報告 %2$d 件(%3$d 秒より古い報告は古いものとして扱います)</string>
+    <string name="record_tools_none">まだ報告したツールはありません。</string>
+    <string name="record_tools_stale_note">古い報告は安全として表示されません。報告が古いアーム中のツールは警告、ディスアームのツールは不明になります。読み取り専用で、ここからツールをアーム、ディスアーム、停止することはありません。</string>
+    <string name="record_tool_robot_line">ロボット %1$s、ツール %2$d</string>
+    <string name="record_tool_armed">アーム中</string>
+    <string name="record_tool_armed_old">アーム中(報告が古い)</string>
+    <string name="record_tool_unknown">不明(報告が古い)</string>
+    <string name="record_tool_disarmed">ディスアーム</string>
     <string name="home_notices_label">未読の通知</string>
     <string name="more_connection_title">接続と Bluetooth</string>
     <string name="more_connection_hint">サーバー、ネットワーク検索、近くの機器</string>
@@ -698,7 +709,7 @@
     <string name="help_cameras_advanced">スイッチはサーバー上のカメラを変更し、全員に影響します。</string>
     <string name="help_cameras_technical">映像はサーバーからの MJPEG ストリームで、自動的に再接続します。</string>
     <string name="help_notices_basic">一覧に出来事と時刻が表示されます。「既読にする」でカウンターが消えます。</string>
-    <string name="help_notices_advanced">アプリを表示している間にこの端末が確認した内容と、受信したプッシュ通知を保存します。「サーバー」を開くと、サーバーの故障記録と基板の状態を読み取ります。何も変更しません。</string>
+    <string name="help_notices_advanced">アプリを表示している間にこの端末が確認した内容と、受信したプッシュ通知を保存します。「サーバー」を開くと、サーバーの故障記録、基板の状態、ツールのアーム状態を読み取ります。何も変更しません。</string>
     <string name="help_notices_technical">端末に最大 100 件を保存します。プッシュにはサーバー側の有効化と Firebase 対応ビルドが必要で、通知のみで操作はできません。</string>
     <string name="help_account_basic">設定とアカウントは「その他」にあります。パスワードは保存を選んだ場合のみ保持されます。</string>
     <string name="help_account_advanced">二段階認証は「設定」の「セキュリティ」で有効にします。生体認証はプロフィールで有効にします。</string>

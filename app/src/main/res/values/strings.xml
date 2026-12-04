@@ -667,6 +667,17 @@
     <string name="record_board_slot">Slot %1$d</string>
     <string name="record_board_heard">Heard %1$d s ago</string>
     <string name="record_board_counters">Send errors %1$s, receive errors %2$s, stalls %3$s, running %4$s s</string>
+    <string name="record_tools_title">Tool arm state</string>
+    <string name="record_tools_off">This server does not report the arm state of the tools: its safety zones service is not connected or was not started with its tool list.</string>
+    <string name="record_tools_unavailable">The tool arm state could not be read.</string>
+    <string name="record_tools_summary">%1$d armed, %2$d with an old report (a report older than %3$d s is old)</string>
+    <string name="record_tools_none">No tool has reported yet.</string>
+    <string name="record_tools_stale_note">An old report is never shown as safe: an armed tool with an old report is a warning and a disarmed one is unknown. Read only: nothing here arms, disarms or stops a tool.</string>
+    <string name="record_tool_robot_line">Robot %1$s, tool %2$d</string>
+    <string name="record_tool_armed">Armed</string>
+    <string name="record_tool_armed_old">Armed, report is old</string>
+    <string name="record_tool_unknown">Unknown, report is old</string>
+    <string name="record_tool_disarmed">Disarmed</string>
     <string name="home_notices_label">Unread notices</string>
     <string name="more_connection_title">Connection and Bluetooth</string>
     <string name="more_connection_hint">Server, search on the network, nearby devices</string>
@@ -698,7 +709,7 @@
     <string name="help_cameras_advanced">The switch changes the camera on the server, for everybody.</string>
     <string name="help_cameras_technical">The picture is an MJPEG stream from the server and reconnects by itself.</string>
     <string name="help_notices_basic">The list says what happened and when. Mark seen clears the counter.</string>
-    <string name="help_notices_advanced">It keeps what this phone sees while the app is on screen and the push messages it receives. The part The server reads the server\'s fault record and the health of its boards when you open it; nothing there is changed.</string>
+    <string name="help_notices_advanced">It keeps what this phone sees while the app is on screen and the push messages it receives. The part The server reads the server\'s fault record, the health of its boards and the arm state of its tools when you open it; nothing there is changed.</string>
     <string name="help_notices_technical">At most 100 entries, kept on the phone. Push needs the server to have it on and a build with Firebase; it only informs, nothing can be commanded from it.</string>
     <string name="help_account_basic">Settings and your account are in More. Your password is kept only if you ask to be remembered.</string>
     <string name="help_account_advanced">Turn on the second factor in Settings, Security. Biometrics is switched on in your profile.</string>

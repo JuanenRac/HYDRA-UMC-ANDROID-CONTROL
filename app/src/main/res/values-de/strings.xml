@@ -667,6 +667,17 @@
     <string name="record_board_slot">Steckplatz %1$d</string>
     <string name="record_board_heard">Vor %1$d s gehört</string>
     <string name="record_board_counters">Sendefehler %1$s, Empfangsfehler %2$s, Blockaden %3$s, läuft seit %4$s s</string>
+    <string name="record_tools_title">Scharfschaltung der Werkzeuge</string>
+    <string name="record_tools_off">Dieser Server meldet die Scharfschaltung der Werkzeuge nicht: Sein Dienst für Sicherheitszonen ist nicht verbunden oder wurde ohne Werkzeugliste gestartet.</string>
+    <string name="record_tools_unavailable">Der Scharfschaltstatus konnte nicht gelesen werden.</string>
+    <string name="record_tools_summary">%1$d scharf, %2$d mit alter Meldung (eine Meldung, die älter als %3$d s ist, gilt als alt)</string>
+    <string name="record_tools_none">Noch kein Werkzeug hat sich gemeldet.</string>
+    <string name="record_tools_stale_note">Eine alte Meldung wird nie als sicher angezeigt: Ein scharfes Werkzeug mit alter Meldung ist eine Warnung, ein entschärftes ist unbekannt. Nur lesend: Hier wird nichts scharf- oder abgeschaltet und kein Werkzeug angehalten.</string>
+    <string name="record_tool_robot_line">Roboter %1$s, Werkzeug %2$d</string>
+    <string name="record_tool_armed">Scharf</string>
+    <string name="record_tool_armed_old">Scharf, Meldung alt</string>
+    <string name="record_tool_unknown">Unbekannt, Meldung alt</string>
+    <string name="record_tool_disarmed">Entschärft</string>
     <string name="home_notices_label">Ungelesene Meldungen</string>
     <string name="more_connection_title">Verbindung und Bluetooth</string>
     <string name="more_connection_hint">Server, Netzsuche, Geräte in der Nähe</string>
@@ -698,7 +709,7 @@
     <string name="help_cameras_advanced">Der Schalter ändert die Kamera auf dem Server, für alle.</string>
     <string name="help_cameras_technical">Das Bild ist ein MJPEG-Strom vom Server und verbindet sich selbst neu.</string>
     <string name="help_notices_basic">Die Liste sagt, was wann geschah. „Als gesehen markieren“ setzt den Zähler zurück.</string>
-    <string name="help_notices_advanced">Es wird festgehalten, was dieses Telefon bei geöffneter App sieht, und die empfangenen Push-Nachrichten. Der Teil Der Server liest beim Öffnen das Störungsprotokoll des Servers und den Zustand seiner Platinen; dort wird nichts geändert.</string>
+    <string name="help_notices_advanced">Es wird festgehalten, was dieses Telefon bei geöffneter App sieht, und die empfangenen Push-Nachrichten. Der Teil Der Server liest beim Öffnen das Störungsprotokoll des Servers, den Zustand seiner Platinen und die Scharfschaltung seiner Werkzeuge; dort wird nichts geändert.</string>
     <string name="help_notices_technical">Höchstens 100 Einträge, auf dem Telefon gespeichert. Push braucht die Aktivierung auf dem Server und einen Build mit Firebase; er informiert nur, befehligen lässt sich damit nichts.</string>
     <string name="help_account_basic">Einstellungen und Konto finden Sie unter Mehr. Das Passwort wird nur gespeichert, wenn Sie angemeldet bleiben möchten.</string>
     <string name="help_account_advanced">Den zweiten Faktor aktivieren Sie unter Einstellungen, Sicherheit. Biometrie wird im Profil eingeschaltet.</string>

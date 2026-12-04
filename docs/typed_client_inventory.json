@@ -9,6 +9,7 @@
     "/api/robot/{p}/jog-arm",
     "/api/robot/{p}/release",
     "/api/system/metrics",
+    "/api/tool-arms",
     "/api/totp/begin",
     "/api/totp/confirm",
     "/api/totp/disable",

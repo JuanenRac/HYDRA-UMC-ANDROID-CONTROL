@@ -667,6 +667,17 @@
     <string name="record_board_slot">Ranhura %1$d</string>
     <string name="record_board_heard">Ouvida há %1$d s</string>
     <string name="record_board_counters">Erros de envio %1$s, de receção %2$s, bloqueios %3$s, ligada há %4$s s</string>
+    <string name="record_tools_title">Estado de armamento das ferramentas</string>
+    <string name="record_tools_off">Este servidor não comunica o estado de armamento das ferramentas: o seu serviço de zonas de segurança não está ligado ou não foi iniciado com a sua lista de ferramentas.</string>
+    <string name="record_tools_unavailable">Não foi possível ler o estado de armamento.</string>
+    <string name="record_tools_summary">%1$d armadas, %2$d com relatório antigo (um relatório com mais de %3$d s é antigo)</string>
+    <string name="record_tools_none">Nenhuma ferramenta enviou ainda um relatório.</string>
+    <string name="record_tools_stale_note">Um relatório antigo nunca é mostrado como seguro: uma ferramenta armada com relatório antigo é um aviso e uma desarmada é desconhecida. Só de leitura: nada aqui arma, desarma nem pára uma ferramenta.</string>
+    <string name="record_tool_robot_line">Robô %1$s, ferramenta %2$d</string>
+    <string name="record_tool_armed">Armada</string>
+    <string name="record_tool_armed_old">Armada, relatório antigo</string>
+    <string name="record_tool_unknown">Desconhecido, relatório antigo</string>
+    <string name="record_tool_disarmed">Desarmada</string>
     <string name="home_notices_label">Avisos por ler</string>
     <string name="more_connection_title">Ligação e Bluetooth</string>
     <string name="more_connection_hint">Servidor, procura na rede, dispositivos próximos</string>
@@ -698,7 +709,7 @@
     <string name="help_cameras_advanced">O interruptor altera a câmara no servidor, para todos.</string>
     <string name="help_cameras_technical">A imagem é um fluxo MJPEG do servidor e volta a ligar-se sozinha.</string>
     <string name="help_notices_basic">A lista diz o que aconteceu e quando. Marcar como vistos zera o contador.</string>
-    <string name="help_notices_advanced">Guarda o que este telemóvel vê enquanto a aplicação está no ecrã e as mensagens push recebidas. A parte O servidor lê, quando a abre, o registo de falhas do servidor e o estado das suas placas; ali nada é alterado.</string>
+    <string name="help_notices_advanced">Guarda o que este telemóvel vê enquanto a aplicação está no ecrã e as mensagens push recebidas. A parte O servidor lê, quando a abre, o registo de falhas do servidor, o estado das suas placas e o estado de armamento das suas ferramentas; ali nada é alterado.</string>
     <string name="help_notices_technical">No máximo 100 entradas, guardadas no telefone. O push exige que o servidor o tenha ligado e uma compilação com Firebase; só informa, nada se comanda por ele.</string>
     <string name="help_account_basic">As definições e a conta estão em Mais. A palavra-passe só é guardada se pedir para ser lembrado.</string>
     <string name="help_account_advanced">Ative o segundo fator em Definições, Segurança. A biometria ativa-se no seu perfil.</string>

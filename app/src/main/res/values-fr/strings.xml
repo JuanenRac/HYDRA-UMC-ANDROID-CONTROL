@@ -667,6 +667,17 @@
     <string name="record_board_slot">Emplacement %1$d</string>
     <string name="record_board_heard">Entendue il y a %1$d s</string>
     <string name="record_board_counters">Erreurs d\'envoi %1$s, de réception %2$s, blocages %3$s, en marche %4$s s</string>
+    <string name="record_tools_title">État d\'armement des outils</string>
+    <string name="record_tools_off">Ce serveur ne signale pas l\'état d\'armement des outils : son service des zones de sécurité n\'est pas relié ou n\'a pas été lancé avec sa liste d\'outils.</string>
+    <string name="record_tools_unavailable">L\'état d\'armement n\'a pas pu être lu.</string>
+    <string name="record_tools_summary">%1$d armés, %2$d avec un rapport ancien (un rapport de plus de %3$d s est ancien)</string>
+    <string name="record_tools_none">Aucun outil n\'a encore fait de rapport.</string>
+    <string name="record_tools_stale_note">Un rapport ancien n\'est jamais présenté comme sûr : un outil armé dont le rapport est ancien est un avertissement et un outil désarmé est inconnu. Lecture seule : rien ici n\'arme, ne désarme ni n\'arrête un outil.</string>
+    <string name="record_tool_robot_line">Robot %1$s, outil %2$d</string>
+    <string name="record_tool_armed">Armé</string>
+    <string name="record_tool_armed_old">Armé, rapport ancien</string>
+    <string name="record_tool_unknown">Inconnu, rapport ancien</string>
+    <string name="record_tool_disarmed">Désarmé</string>
     <string name="home_notices_label">Avis non lus</string>
     <string name="more_connection_title">Connexion et Bluetooth</string>
     <string name="more_connection_hint">Serveur, recherche réseau, appareils proches</string>
@@ -698,7 +709,7 @@
     <string name="help_cameras_advanced">L’interrupteur change la caméra sur le serveur, pour tout le monde.</string>
     <string name="help_cameras_technical">L’image est un flux MJPEG du serveur et se reconnecte seule.</string>
     <string name="help_notices_basic">La liste dit ce qui s’est passé et quand. Marquer comme vus remet le compteur à zéro.</string>
-    <string name="help_notices_advanced">Elle garde ce que ce téléphone voit quand l\'appli est à l\'écran et les messages push reçus. La partie Le serveur lit à son ouverture le journal des défauts du serveur et l\'état de ses cartes ; rien n\'y est modifié.</string>
+    <string name="help_notices_advanced">Elle garde ce que ce téléphone voit quand l\'appli est à l\'écran et les messages push reçus. La partie Le serveur lit à son ouverture le journal des défauts du serveur, l\'état de ses cartes et l\'état d\'armement de ses outils ; rien n\'y est modifié.</string>
     <string name="help_notices_technical">Au plus 100 entrées, gardées sur le téléphone. Le push exige que le serveur l’active et une version avec Firebase ; il informe seulement, rien ne se commande depuis lui.</string>
     <string name="help_account_basic">Les réglages et le compte sont dans Plus. Le mot de passe n’est gardé que si vous demandez à être mémorisé.</string>
     <string name="help_account_advanced">Activez le second facteur dans Réglages, Sécurité. La biométrie s’active dans votre profil.</string>
