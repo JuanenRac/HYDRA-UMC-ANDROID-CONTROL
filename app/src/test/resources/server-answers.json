@@ -1379,6 +1379,62 @@
         }
       }
     },
+    "POST /api/assistant/tool-turn": {
+      "200": {
+        "minimal": {
+          "answer": "sample",
+          "calls": [],
+          "rounds": 0,
+          "stopped": "answer"
+        },
+        "full": {
+          "answer": "sample",
+          "calls": [
+            {
+              "tool": "sample",
+              "status": "executed",
+              "reason": "sample",
+              "arguments": {},
+              "result": null
+            }
+          ],
+          "rounds": 0,
+          "stopped": "answer"
+        }
+      },
+      "400": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "403": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "502": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "503": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      }
+    },
     "GET /api/audit": {
       "200": {
         "minimal": {

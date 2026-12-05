@@ -2376,6 +2376,81 @@ data class HydraPostAdminSelfUpdateRollbackBody(
 }
 
 /** An object of the server contract. */
+data class HydraPostAssistantToolTurnBody(
+    val text: String,
+    val locale: String? = null,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["text"] = text
+        if (locale != null) jsonOut["locale"] = locale
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraPostAssistantToolTurnBody = HydraPostAssistantToolTurnBody(
+            text = json["text"] as String,
+            locale = json["locale"]?.let { v0 -> v0 as String },
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraPostAssistantToolTurnResult(
+    val answer: String?,
+    val calls: List<HydraPostAssistantToolTurnResultCallsItem>,
+    val rounds: Long,
+    val stopped: String,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["answer"] = answer
+        jsonOut["calls"] = calls.map { v0 -> v0.toJson() }
+        jsonOut["rounds"] = rounds
+        jsonOut["stopped"] = stopped
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraPostAssistantToolTurnResult = HydraPostAssistantToolTurnResult(
+            answer = json["answer"]?.let { v0 -> v0 as String },
+            calls = hydraList(json["calls"]).map { v0 -> HydraPostAssistantToolTurnResultCallsItem.fromJson(hydraMap(v0)) },
+            rounds = (json["rounds"] as Number).toLong(),
+            stopped = json["stopped"] as String,
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraPostAssistantToolTurnResultCallsItem(
+    val tool: String?,
+    val status: String,
+    val reason: String,
+    val arguments: Map<String, Any?>? = null,
+    val result: Any? = null,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["tool"] = tool
+        jsonOut["status"] = status
+        jsonOut["reason"] = reason
+        if (arguments != null) jsonOut["arguments"] = arguments
+        if (result != null) jsonOut["result"] = result
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraPostAssistantToolTurnResultCallsItem = HydraPostAssistantToolTurnResultCallsItem(
+            tool = json["tool"]?.let { v0 -> v0 as String },
+            status = json["status"] as String,
+            reason = json["reason"] as String,
+            arguments = json["arguments"]?.let { v0 -> hydraMap(v0) },
+            result = json["result"],
+        )
+    }
+}
+
+/** An object of the server contract. */
 data class HydraPostCameraByIdPtzBody(
     val host: String,
     val port: Long? = null,
@@ -5957,6 +6032,12 @@ class HydraServerClient(private val transport: HydraTransport) {
         return Unit
     }
 
+    /** POST /api/assistant/tool-turn (access: user) */
+    suspend fun postAssistantToolTurn(body: HydraPostAssistantToolTurnBody): HydraPostAssistantToolTurnResult {
+        val raw = transport.send(HydraRequest("POST", "/api/assistant/tool-turn", emptyMap(), body.toJson(), "user"))
+        return HydraPostAssistantToolTurnResult.fromJson(hydraMap(raw))
+    }
+
     /** GET /api/audit (access: admin) */
     suspend fun getAudit(afterSeq: String? = null, format: String? = null, limit: String? = null, robotId: String? = null, type: String? = null, verify: String? = null): HydraAuditReport {
         val raw = transport.send(HydraRequest("GET", "/api/audit", queryOf(mapOf("afterSeq" to afterSeq, "format" to format, "limit" to limit, "robotId" to robotId, "type" to type, "verify" to verify)), null, "admin"))
@@ -6724,6 +6805,7 @@ val HYDRA_CLIENT_OPERATIONS: List<String> = listOf(
     "postAdminUpdatesManifestCheck",
     "getAdminWatchReleaseNotice",
     "getAnomalyVerdicts",
+    "postAssistantToolTurn",
     "getAudit",
     "getBridges",
     "postBridgesByNameCmdByVerb",

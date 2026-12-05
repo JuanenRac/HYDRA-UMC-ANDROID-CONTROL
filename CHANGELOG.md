@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- The server client and the recorded server answers now include the declared tool turn of a language model (a route that is off by default on the server); until the next SDK release the continuous integration fetches that SDK commit.
 - **The arm state of the tools in Notices, read only:** the server part of the Notices screen now also lists, on demand, what the safety zones service last heard of each URTC tool (`GET /api/tool-arms`): armed, disarmed, or armed or unknown with an old report, which is never shown as safe, with how long ago it was heard. Nothing is armed, disarmed or reset from the app; a server that does not report it, a service that is not connected and an account that may not read it are each told in the eight languages. The same reading as the panel of the studio.
 
 - **The watch can read four safety limits and change them in the safe direction, through the phone:** the relay has two new routes (`/hydra-umc/safety-limits-request/v1` and `/hydra-umc/safety-limits-change/v1`) and answers on `/hydra-umc/safety-limits/v1` with whether the jog must be armed, whether a reservation must name its controller, whether the motion request of version 2.0 is on and the highest preset it allows. A change of the watch is applied only when it does not lower a protection; one that would lower it is answered with `needs_phone` and is made in the app with its reinforced confirmation. The phone keeps a line in Notices naming the limit that the watch changed, never the value. The shared contract file has the new vectors.
