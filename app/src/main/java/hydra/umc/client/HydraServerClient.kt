@@ -991,6 +991,9 @@ data class HydraFleetUpdateReport(
     /** Root helper only: the identifier of this look, empty when the helper gave none that is valid. */
     val planId: String? = null,
     val totpRequired: Boolean? = null,
+    /** Present when the report is about an uploaded bundle and not about the releases of GitHub. */
+    val source: String? = null,
+    val bundle: HydraFleetUpdateReportBundle? = null,
 ) {
     fun toJson(): Map<String, Any?> {
         val jsonOut = LinkedHashMap<String, Any?>()
@@ -1008,6 +1011,8 @@ data class HydraFleetUpdateReport(
         if (helper != null) jsonOut["helper"] = helper
         if (planId != null) jsonOut["planId"] = planId
         if (totpRequired != null) jsonOut["totpRequired"] = totpRequired
+        if (source != null) jsonOut["source"] = source
+        if (bundle != null) jsonOut["bundle"] = bundle.toJson()
         return jsonOut
     }
 
@@ -1027,6 +1032,35 @@ data class HydraFleetUpdateReport(
             helper = json["helper"]?.let { v0 -> v0 as String },
             planId = json["planId"]?.let { v0 -> v0 as String },
             totpRequired = json["totpRequired"]?.let { v0 -> v0 as Boolean },
+            source = json["source"]?.let { v0 -> v0 as String },
+            bundle = json["bundle"]?.let { v0 -> HydraFleetUpdateReportBundle.fromJson(hydraMap(v0)) },
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraFleetUpdateReportBundle(
+    val name: String,
+    val downgrade: Boolean,
+    /** After a failed installation: whether every program came back to what was there. */
+    val rolledBack: Boolean?,
+    val detail: String,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["name"] = name
+        jsonOut["downgrade"] = downgrade
+        jsonOut["rolledBack"] = rolledBack
+        jsonOut["detail"] = detail
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraFleetUpdateReportBundle = HydraFleetUpdateReportBundle(
+            name = json["name"] as String,
+            downgrade = json["downgrade"] as Boolean,
+            rolledBack = json["rolledBack"]?.let { v0 -> v0 as Boolean },
+            detail = json["detail"] as String,
         )
     }
 }
@@ -1074,6 +1108,10 @@ data class HydraFleetUpdateRow(
     val log: List<HydraFleetUpdateRowLogItem>,
     /** Root helper only: the version kept to go back to. */
     val previous: String? = null,
+    /** Uploaded bundle only: this program goes to an older version. */
+    val downgrade: Boolean? = null,
+    /** Uploaded bundle only: the lines of the CHANGELOG of the program. */
+    val changes: List<String>? = null,
 ) {
     fun toJson(): Map<String, Any?> {
         val jsonOut = LinkedHashMap<String, Any?>()
@@ -1097,6 +1135,8 @@ data class HydraFleetUpdateRow(
         if (unitRestored != null) jsonOut["unitRestored"] = unitRestored
         jsonOut["log"] = log.map { v0 -> v0.toJson() }
         if (previous != null) jsonOut["previous"] = previous
+        if (downgrade != null) jsonOut["downgrade"] = downgrade
+        if (changes != null) jsonOut["changes"] = changes
         return jsonOut
     }
 
@@ -1122,6 +1162,8 @@ data class HydraFleetUpdateRow(
             unitRestored = json["unitRestored"]?.let { v0 -> v0 as Boolean },
             log = hydraList(json["log"]).map { v0 -> HydraFleetUpdateRowLogItem.fromJson(hydraMap(v0)) },
             previous = json["previous"]?.let { v0 -> v0 as String },
+            downgrade = json["downgrade"]?.let { v0 -> v0 as Boolean },
+            changes = json["changes"]?.let { v0 -> hydraList(v0).map { v1 -> v1 as String } },
         )
     }
 }
@@ -2371,6 +2413,34 @@ data class HydraPostAdminSelfUpdateRollbackBody(
         fun fromJson(json: Map<String, Any?>): HydraPostAdminSelfUpdateRollbackBody = HydraPostAdminSelfUpdateRollbackBody(
             component = json["component"] as String,
             confirm = json["confirm"] as Boolean,
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraPostAdminUpdateBundleInstallBody(
+    val confirm: Boolean,
+    val planId: String,
+    /** The one-time code of the root helper, required while the report says totpRequired. */
+    val code: String? = null,
+    /** The password of the account, required when the report says the bundle goes back to an older version. */
+    val password: String? = null,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["confirm"] = confirm
+        jsonOut["planId"] = planId
+        if (code != null) jsonOut["code"] = code
+        if (password != null) jsonOut["password"] = password
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraPostAdminUpdateBundleInstallBody = HydraPostAdminUpdateBundleInstallBody(
+            confirm = json["confirm"] as Boolean,
+            planId = json["planId"] as String,
+            code = json["code"]?.let { v0 -> v0 as String },
+            password = json["password"]?.let { v0 -> v0 as String },
         )
     }
 }
@@ -5501,6 +5571,29 @@ data class HydraTotpStatus(
     }
 }
 
+/** The size an uploaded bundle may have, whether a look or a run is going on, and the report of the last uploaded bundle (null when there is none). */
+data class HydraUpdateBundleStatus(
+    val maxBytes: Long,
+    val busy: Boolean,
+    val report: HydraFleetUpdateReport?,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["maxBytes"] = maxBytes
+        jsonOut["busy"] = busy
+        jsonOut["report"] = report?.toJson()
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraUpdateBundleStatus = HydraUpdateBundleStatus(
+            maxBytes = (json["maxBytes"] as Number).toLong(),
+            busy = json["busy"] as Boolean,
+            report = json["report"]?.let { v0 -> HydraFleetUpdateReport.fromJson(hydraMap(v0)) },
+        )
+    }
+}
+
 /** An object of the server contract. */
 data class HydraUpdateItem(
     val name: String,
@@ -6006,6 +6099,24 @@ class HydraServerClient(private val transport: HydraTransport) {
     suspend fun getAdminServiceIdentity(): HydraServiceIdentityStatus {
         val raw = transport.send(HydraRequest("GET", "/api/admin/service-identity", emptyMap(), null, "admin"))
         return HydraServiceIdentityStatus.fromJson(hydraMap(raw))
+    }
+
+    /** GET /api/admin/update-bundle (access: admin) */
+    suspend fun getAdminUpdateBundle(): HydraUpdateBundleStatus {
+        val raw = transport.send(HydraRequest("GET", "/api/admin/update-bundle", emptyMap(), null, "admin"))
+        return HydraUpdateBundleStatus.fromJson(hydraMap(raw))
+    }
+
+    /** POST /api/admin/update-bundle/install (access: admin) */
+    suspend fun postAdminUpdateBundleInstall(body: HydraPostAdminUpdateBundleInstallBody): HydraUpdateBundleStatus {
+        val raw = transport.send(HydraRequest("POST", "/api/admin/update-bundle/install", emptyMap(), body.toJson(), "admin"))
+        return HydraUpdateBundleStatus.fromJson(hydraMap(raw))
+    }
+
+    /** POST /api/admin/update-bundle/upload (access: admin) */
+    suspend fun postAdminUpdateBundleUpload(body: ByteArray): HydraUpdateBundleStatus {
+        val raw = transport.send(HydraRequest("POST", "/api/admin/update-bundle/upload", emptyMap(), body, "admin", contentType = "application/octet-stream"))
+        return HydraUpdateBundleStatus.fromJson(hydraMap(raw))
     }
 
     /** GET /api/admin/updates (access: admin) */
@@ -6801,6 +6912,9 @@ val HYDRA_CLIENT_OPERATIONS: List<String> = listOf(
     "getAdminServerConfig",
     "putAdminServerConfig",
     "getAdminServiceIdentity",
+    "getAdminUpdateBundle",
+    "postAdminUpdateBundleInstall",
+    "postAdminUpdateBundleUpload",
     "getAdminUpdates",
     "postAdminUpdatesManifestCheck",
     "getAdminWatchReleaseNotice",

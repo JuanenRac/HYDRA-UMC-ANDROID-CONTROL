@@ -233,12 +233,23 @@
                 "log": [
                   null
                 ],
-                "previous": "sample"
+                "previous": "sample",
+                "downgrade": false,
+                "changes": [
+                  null
+                ]
               }
             ],
             "helper": "root",
             "planId": "sample",
-            "totpRequired": false
+            "totpRequired": false,
+            "source": "bundle",
+            "bundle": {
+              "name": "sample",
+              "downgrade": false,
+              "rolledBack": false,
+              "detail": "sample"
+            }
           }
         }
       },
@@ -313,12 +324,23 @@
                 "log": [
                   null
                 ],
-                "previous": "sample"
+                "previous": "sample",
+                "downgrade": false,
+                "changes": [
+                  null
+                ]
               }
             ],
             "helper": "root",
             "planId": "sample",
-            "totpRequired": false
+            "totpRequired": false,
+            "source": "bundle",
+            "bundle": {
+              "name": "sample",
+              "downgrade": false,
+              "rolledBack": false,
+              "detail": "sample"
+            }
           }
         }
       },
@@ -417,12 +439,23 @@
                 "log": [
                   null
                 ],
-                "previous": "sample"
+                "previous": "sample",
+                "downgrade": false,
+                "changes": [
+                  null
+                ]
               }
             ],
             "helper": "root",
             "planId": "sample",
-            "totpRequired": false
+            "totpRequired": false,
+            "source": "bundle",
+            "bundle": {
+              "name": "sample",
+              "downgrade": false,
+              "rolledBack": false,
+              "detail": "sample"
+            }
           }
         }
       },
@@ -513,12 +546,23 @@
                 "log": [
                   null
                 ],
-                "previous": "sample"
+                "previous": "sample",
+                "downgrade": false,
+                "changes": [
+                  null
+                ]
               }
             ],
             "helper": "root",
             "planId": "sample",
-            "totpRequired": false
+            "totpRequired": false,
+            "source": "bundle",
+            "bundle": {
+              "name": "sample",
+              "downgrade": false,
+              "rolledBack": false,
+              "detail": "sample"
+            }
           }
         }
       },
@@ -1276,6 +1320,367 @@
           "order": [
             "server_first"
           ]
+        }
+      }
+    },
+    "GET /api/admin/update-bundle": {
+      "200": {
+        "minimal": {
+          "maxBytes": 0,
+          "busy": false,
+          "report": {
+            "schema": "hydra-fleet-update/1",
+            "id": "sample",
+            "mode": "plan",
+            "state": "planned",
+            "startedAt": "sample",
+            "updatedAt": "sample",
+            "error": "sample",
+            "stoppedAt": "sample",
+            "requireSignedTags": false,
+            "disk": {
+              "rootFreeMb": 0,
+              "workspaceFreeMb": 0
+            },
+            "services": []
+          }
+        },
+        "full": {
+          "maxBytes": 0,
+          "busy": false,
+          "report": {
+            "schema": "hydra-fleet-update/1",
+            "id": "sample",
+            "mode": "plan",
+            "state": "planned",
+            "startedAt": "sample",
+            "updatedAt": "sample",
+            "error": "sample",
+            "stoppedAt": "sample",
+            "requireSignedTags": false,
+            "disk": {
+              "rootFreeMb": 0,
+              "workspaceFreeMb": 0
+            },
+            "services": [
+              {
+                "name": "sample",
+                "kind": "repo",
+                "repo": "sample",
+                "installed": "sample",
+                "latest": "sample",
+                "action": "update",
+                "reason": "sample",
+                "state": "waiting",
+                "step": "",
+                "substep": "sample",
+                "substeps": 0,
+                "detail": "sample",
+                "error": "sample",
+                "order": 0,
+                "elapsedS": 0,
+                "freeMb": 0,
+                "needMb": 0,
+                "unitRestored": false,
+                "log": [
+                  null
+                ],
+                "previous": "sample",
+                "downgrade": false,
+                "changes": [
+                  null
+                ]
+              }
+            ],
+            "helper": "root",
+            "planId": "sample",
+            "totpRequired": false,
+            "source": "bundle",
+            "bundle": {
+              "name": "sample",
+              "downgrade": false,
+              "rolledBack": false,
+              "detail": "sample"
+            }
+          }
+        }
+      },
+      "404": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      }
+    },
+    "POST /api/admin/update-bundle/install": {
+      "200": {
+        "minimal": {
+          "maxBytes": 0,
+          "busy": false,
+          "report": {
+            "schema": "hydra-fleet-update/1",
+            "id": "sample",
+            "mode": "plan",
+            "state": "planned",
+            "startedAt": "sample",
+            "updatedAt": "sample",
+            "error": "sample",
+            "stoppedAt": "sample",
+            "requireSignedTags": false,
+            "disk": {
+              "rootFreeMb": 0,
+              "workspaceFreeMb": 0
+            },
+            "services": []
+          }
+        },
+        "full": {
+          "maxBytes": 0,
+          "busy": false,
+          "report": {
+            "schema": "hydra-fleet-update/1",
+            "id": "sample",
+            "mode": "plan",
+            "state": "planned",
+            "startedAt": "sample",
+            "updatedAt": "sample",
+            "error": "sample",
+            "stoppedAt": "sample",
+            "requireSignedTags": false,
+            "disk": {
+              "rootFreeMb": 0,
+              "workspaceFreeMb": 0
+            },
+            "services": [
+              {
+                "name": "sample",
+                "kind": "repo",
+                "repo": "sample",
+                "installed": "sample",
+                "latest": "sample",
+                "action": "update",
+                "reason": "sample",
+                "state": "waiting",
+                "step": "",
+                "substep": "sample",
+                "substeps": 0,
+                "detail": "sample",
+                "error": "sample",
+                "order": 0,
+                "elapsedS": 0,
+                "freeMb": 0,
+                "needMb": 0,
+                "unitRestored": false,
+                "log": [
+                  null
+                ],
+                "previous": "sample",
+                "downgrade": false,
+                "changes": [
+                  null
+                ]
+              }
+            ],
+            "helper": "root",
+            "planId": "sample",
+            "totpRequired": false,
+            "source": "bundle",
+            "bundle": {
+              "name": "sample",
+              "downgrade": false,
+              "rolledBack": false,
+              "detail": "sample"
+            }
+          }
+        }
+      },
+      "400": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "403": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "404": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "409": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "502": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      }
+    },
+    "POST /api/admin/update-bundle/upload": {
+      "200": {
+        "minimal": {
+          "maxBytes": 0,
+          "busy": false,
+          "report": {
+            "schema": "hydra-fleet-update/1",
+            "id": "sample",
+            "mode": "plan",
+            "state": "planned",
+            "startedAt": "sample",
+            "updatedAt": "sample",
+            "error": "sample",
+            "stoppedAt": "sample",
+            "requireSignedTags": false,
+            "disk": {
+              "rootFreeMb": 0,
+              "workspaceFreeMb": 0
+            },
+            "services": []
+          }
+        },
+        "full": {
+          "maxBytes": 0,
+          "busy": false,
+          "report": {
+            "schema": "hydra-fleet-update/1",
+            "id": "sample",
+            "mode": "plan",
+            "state": "planned",
+            "startedAt": "sample",
+            "updatedAt": "sample",
+            "error": "sample",
+            "stoppedAt": "sample",
+            "requireSignedTags": false,
+            "disk": {
+              "rootFreeMb": 0,
+              "workspaceFreeMb": 0
+            },
+            "services": [
+              {
+                "name": "sample",
+                "kind": "repo",
+                "repo": "sample",
+                "installed": "sample",
+                "latest": "sample",
+                "action": "update",
+                "reason": "sample",
+                "state": "waiting",
+                "step": "",
+                "substep": "sample",
+                "substeps": 0,
+                "detail": "sample",
+                "error": "sample",
+                "order": 0,
+                "elapsedS": 0,
+                "freeMb": 0,
+                "needMb": 0,
+                "unitRestored": false,
+                "log": [
+                  null
+                ],
+                "previous": "sample",
+                "downgrade": false,
+                "changes": [
+                  null
+                ]
+              }
+            ],
+            "helper": "root",
+            "planId": "sample",
+            "totpRequired": false,
+            "source": "bundle",
+            "bundle": {
+              "name": "sample",
+              "downgrade": false,
+              "rolledBack": false,
+              "detail": "sample"
+            }
+          }
+        }
+      },
+      "400": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "404": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "409": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "413": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "415": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "422": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "502": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "507": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
         }
       }
     },

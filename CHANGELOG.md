@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **The recorded answers of the server include the update from an uploaded file**, as the SDK contract now declares it; nothing the app does changes.
+
 - The server client and the recorded server answers now include the declared tool turn of a language model (a route that is off by default on the server); until the next SDK release the continuous integration fetches that SDK commit.
 - **The arm state of the tools in Notices, read only:** the server part of the Notices screen now also lists, on demand, what the safety zones service last heard of each URTC tool (`GET /api/tool-arms`): armed, disarmed, or armed or unknown with an old report, which is never shown as safe, with how long ago it was heard. Nothing is armed, disarmed or reset from the app; a server that does not report it, a service that is not connected and an account that may not read it are each told in the eight languages. The same reading as the panel of the studio.
 
