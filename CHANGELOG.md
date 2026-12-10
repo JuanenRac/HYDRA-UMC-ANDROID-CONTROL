@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **The SDK is pinned to its release 0.8.0.0:** every reference to HYDRA-UMC-SDK in this repository (dependency and workflows) names that tag.
+
 - **The recorded answers of the server include the update from an uploaded file**, as the SDK contract now declares it; nothing the app does changes.
 
 - The server client and the recorded server answers now include the declared tool turn of a language model (a route that is off by default on the server); until the next SDK release the continuous integration fetches that SDK commit.
