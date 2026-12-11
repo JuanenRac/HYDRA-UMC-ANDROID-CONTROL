@@ -29,6 +29,7 @@ package com.hydraumc.control.network
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import hydra.umc.client.HydraAppUpdatePackage
 import hydra.umc.client.HydraPostPushDevicesBody
 import hydra.umc.client.HydraPostRobotByIdClaimBody
 import hydra.umc.client.HydraPostRobotByIdJogArmBody
@@ -211,6 +212,46 @@ class HydraApiClient(
         val body = payload.toString().toRequestBody(JSON_MEDIA_TYPE)
         val request = Request.Builder().url("$baseUrl/api/login").post(body).build()
         executeExpectingJson(request)
+    }
+
+    /** The Android apps the server of the cell hands out; a server with it switched off (or older) answers 404. */
+    suspend fun getAppUpdates(): List<HydraAppUpdatePackage> = typedCall { api -> api.getAppUpdates().apps }
+
+    /**
+     * Writes the APK of [app] ("phone" or "watch") into [target] and returns the SHA-256 of what arrived. Never more than [size] bytes: an answer that is
+     * longer or shorter is a failure. The caller verifies the file before using it. The answer is bytes, so it does not go through the typed client.
+     */
+    suspend fun downloadAppApk(app: String, target: java.io.File, size: Long, onProgress: (Long) -> Unit = {}): String = withContext(Dispatchers.IO) {
+        require(app == "phone" || app == "watch")
+        val request = Request.Builder().url("$baseUrl/api/app-updates/$app/apk").header("Authorization", "Bearer ${authToken ?: ""}").build()
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        try {
+            client.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) throw HydraApiException("HTTP ${response.code} from $baseUrl${request.url.encodedPath}", httpCode = response.code)
+                val body = response.body ?: throw HydraApiException("Empty answer from $baseUrl${request.url.encodedPath}")
+                var done = 0L
+                body.byteStream().use { input ->
+                    target.outputStream().use { output ->
+                        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                        while (true) {
+                            val read = input.read(buffer)
+                            if (read == -1) break
+                            done += read
+                            if (done > size) throw HydraApiException("The file of the server is longer than it said")
+                            output.write(buffer, 0, read)
+                            digest.update(buffer, 0, read)
+                            onProgress(done)
+                        }
+                    }
+                }
+                if (done != size) throw HydraApiException("The download was cut short: $done of $size bytes")
+            }
+        } catch (e: HydraApiException) {
+            throw e // it is an IOException too, and it carries the status of the refusal
+        } catch (e: IOException) {
+            throw HydraApiException("Could not download the app from $baseUrl: ${e.message}", e)
+        }
+        digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     // The second factor of the account (the typed client of the SDK carries the five calls). The key and the codes of the answers are handed to the

@@ -897,4 +897,15 @@
     <string name="safety_limits_lowering_motion_type">Eine weitere Art von Bewegungsanfrage wird erlaubt.</string>
     <string name="safety_limits_lowering_motion_tcp">Eine Obergrenze der Werkzeuggeschwindigkeit wird angehoben.</string>
     <string name="notices_safety_limits">Sicherheitsgrenzen geändert: %1$s</string>
+    <string name="device_update_title">Updates vom HYDRA-UMC-Server</string>
+    <string name="device_update_intro">Ohne GitHub: Der Server der Zelle kann eine neuere Version dieser App bereithalten. Ohne Ihre Anforderung wird nichts heruntergeladen oder installiert.</string>
+    <string name="device_update_available">Der HYDRA-UMC-Server hat Version %1$s dieser App (installiert: %2$s).</string>
+    <string name="device_update_check">Server fragen</string>
+    <string name="device_update_up_to_date">Der Server hat nichts Neueres als diese Version.</string>
+    <string name="device_update_not_offered">Dieser Server liefert keine Updates der App.</string>
+    <string name="device_update_network">Der Server war nicht erreichbar oder der Download wurde unterbrochen.</string>
+    <string name="device_update_damaged">Die heruntergeladene Datei ist beschädigt. Es wurde nichts installiert.</string>
+    <string name="device_update_other_signer">Die Datei ist nicht wie die installierte App signiert. Es wurde nichts installiert.</string>
+    <string name="device_update_not_newer">Die Datei ist nicht neuer als die installierte App.</string>
+    <string name="device_update_installer">Android konnte das Installationsprogramm nicht öffnen.</string>
 </resources>

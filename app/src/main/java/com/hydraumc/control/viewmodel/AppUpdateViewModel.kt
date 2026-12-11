@@ -11,7 +11,14 @@ import androidx.lifecycle.viewModelScope
 import com.hydraumc.control.BuildConfig
 import com.hydraumc.common.AvailableUpdate
 import com.hydraumc.control.network.ConnectionPrefs
+import com.hydraumc.control.network.HydraApiClient
 import com.hydraumc.control.network.RobotCommandContract
+import com.hydraumc.control.update.AndroidApkInspector
+import com.hydraumc.control.update.DeviceAppOffer
+import com.hydraumc.control.update.downloadDeviceApk
+import com.hydraumc.control.wear.offerAppToWatch
+import hydra.umc.client.HydraAppUpdatePackage
+import java.io.File
 import com.hydraumc.control.update.GitHubReleaseUpdater
 import com.hydraumc.common.UpdateCheckResult
 import com.hydraumc.control.update.UpdateDownloadResult
@@ -58,6 +65,31 @@ class AppUpdateViewModel(application: Application) : AndroidViewModel(applicatio
     /** Whether the phone may tell the watch about a newer release (the switch of the settings); a test gives its own. */
     var releaseNoticeSwitch: suspend () -> Boolean = {
         connectionPrefs.loadFlag(ConnectionPrefs.Flags.WATCH_RELEASE_NOTICE, RobotCommandContract.WATCH_ALERTS_RELEASE_NOTICE_ENABLED_BY_DEFAULT)
+    }
+
+    /** The second source of updates: the server of the cell, on the local network, with no GitHub. */
+    val device = DeviceUpdateFlow(
+        scope = viewModelScope,
+        installer = object : DeviceUpdateInstaller {
+            override val installedVersionCode: Long get() = AndroidApkInspector(getApplication<Application>()).installed().versionCode
+            override fun canInstall() = updater.canRequestPackageInstalls()
+            override fun openPermissionSettings() = updater.openInstallPermissionSettings()
+            override fun install(apk: File) = updater.launchSystemInstaller(apk)
+        },
+        offerToWatch = { offer -> offerAppToWatch(getApplication<Application>(), offer) },
+    )
+
+    /** Looks at the server the app is signed in to; [asked] when the person pressed the button rather than the app having just connected. */
+    fun checkDevice(client: HydraApiClient?, asked: Boolean = false) {
+        if (client == null) return
+        device.check(
+            object : DeviceUpdateSource {
+                override val serverId = client.serverId
+                override suspend fun apps(): List<HydraAppUpdatePackage> = client.getAppUpdates()
+                override suspend fun download(offer: DeviceAppOffer, onProgress: (Int) -> Unit) = downloadDeviceApk(getApplication<Application>(), client, offer, onProgress)
+            },
+            asked,
+        )
     }
 
     /** Safe to call at startup: it only reads release metadata, never downloads an APK. */

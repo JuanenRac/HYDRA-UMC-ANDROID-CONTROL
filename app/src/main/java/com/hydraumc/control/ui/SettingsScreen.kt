@@ -31,6 +31,8 @@ import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.hydraumc.control.viewmodel.RobotViewModel
 import com.hydraumc.control.viewmodel.AppUpdateState
 import com.hydraumc.control.viewmodel.AppUpdateViewModel
+import com.hydraumc.control.viewmodel.DeviceUpdateFailure
+import com.hydraumc.control.viewmodel.DeviceUpdateState
 import com.hydraumc.control.R
 import com.hydraumc.control.model.BleDevice
 import com.hydraumc.control.push.PushResult
@@ -100,7 +102,12 @@ fun SettingsScreen(
                 0 -> WifiSettings(viewModel)
                 1 -> BluetoothSettings(viewModel, onEnableBluetooth)
                 2 -> NotificationSettings(viewModel)
-                3 -> UpdateSettings(updateState, updateViewModel)
+                // two sources of updates, one above the other: the tab scrolls when they do not fit
+                3 -> Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    UpdateSettings(updateState, updateViewModel)
+                    Spacer(modifier = Modifier.height(24.dp))
+                    DeviceUpdateSettings(updateViewModel) { updateViewModel.checkDevice(viewModel.apiClient, asked = true) }
+                }
                 4 -> SecuritySettings(viewModel)
             }
         }
@@ -190,6 +197,51 @@ private fun ServerPushSettings(viewModel: RobotViewModel) {
             Text(stringResource(outcome), style = MaterialTheme.typography.bodySmall, color = Color.Gray)
         }
     }
+}
+
+/** The updates that come from the server of the cell, with no GitHub. */
+@Composable
+private fun DeviceUpdateSettings(updateViewModel: AppUpdateViewModel, onCheck: () -> Unit) {
+    val state by updateViewModel.device.state.collectAsState()
+    Column {
+        Text(stringResource(R.string.device_update_title), style = MaterialTheme.typography.titleLarge)
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(stringResource(R.string.device_update_intro), style = MaterialTheme.typography.bodyMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        when (val now = state) {
+            DeviceUpdateState.Idle, DeviceUpdateState.UpToDate, is DeviceUpdateState.Failed -> {
+                if (now is DeviceUpdateState.UpToDate) Text(stringResource(R.string.device_update_up_to_date), color = MaterialTheme.colorScheme.primary)
+                if (now is DeviceUpdateState.Failed) Text(stringResource(deviceUpdateFailureText(now.reason)), color = MaterialTheme.colorScheme.error)
+                Spacer(modifier = Modifier.height(8.dp))
+                HydraButton(text = stringResource(R.string.device_update_check), onClick = onCheck, modifier = Modifier.fillMaxWidth())
+            }
+            DeviceUpdateState.Checking -> CircularProgressIndicator()
+            is DeviceUpdateState.Available -> {
+                Text(stringResource(R.string.update_version_new, now.offer.versionName), color = MaterialTheme.colorScheme.primary)
+                Spacer(modifier = Modifier.height(8.dp))
+                HydraButton(text = stringResource(R.string.update_download_install), onClick = { updateViewModel.device.downloadAndInstall(now.offer) }, modifier = Modifier.fillMaxWidth())
+            }
+            is DeviceUpdateState.Downloading -> {
+                Text(stringResource(R.string.update_downloading, now.percent))
+                LinearProgressIndicator(progress = { now.percent / 100f }, modifier = Modifier.fillMaxWidth())
+            }
+            is DeviceUpdateState.PermissionRequired -> {
+                Text(stringResource(R.string.update_install_permission))
+                Spacer(modifier = Modifier.height(8.dp))
+                HydraButton(text = stringResource(R.string.update_allow_install), onClick = updateViewModel.device::openPermissionSettings, modifier = Modifier.fillMaxWidth())
+            }
+            is DeviceUpdateState.Installing -> Text(stringResource(R.string.update_installing))
+        }
+    }
+}
+
+private fun deviceUpdateFailureText(reason: DeviceUpdateFailure): Int = when (reason) {
+    DeviceUpdateFailure.NOT_OFFERED -> R.string.device_update_not_offered
+    DeviceUpdateFailure.NETWORK -> R.string.device_update_network
+    DeviceUpdateFailure.DAMAGED -> R.string.device_update_damaged
+    DeviceUpdateFailure.OTHER_SIGNER -> R.string.device_update_other_signer
+    DeviceUpdateFailure.NOT_NEWER -> R.string.device_update_not_newer
+    DeviceUpdateFailure.INSTALLER -> R.string.device_update_installer
 }
 
 /** Settings page for the signed, operator-approved GitHub Release update path. */

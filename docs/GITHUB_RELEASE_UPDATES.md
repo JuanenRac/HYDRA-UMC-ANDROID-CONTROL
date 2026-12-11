@@ -95,3 +95,28 @@ installation is ever handed to CI.
 On Android 8 and later, the operator must allow this application to install
 unknown-source packages once in Android Settings. The app opens that specific
 system settings page when required; it cannot bypass it.
+
+## The other source: the HYDRA-UMC server
+
+An installation without GitHub updates from the server of the cell. The server has
+to have it switched on (`appUpdates.enabled`) and hold the signed APK, uploaded in
+STUDIO or brought by an update bundle of HYDRA-UMC-OS.
+
+1. When the app connects, it reads `GET /api/app-updates` with its session. A
+   higher `versionCode` than the installed one is offered; nothing is downloaded.
+2. The operator chooses **Download and install** (also in Settings, Updates).
+3. The app downloads `GET /api/app-updates/phone/apk` and hands it to the
+   installer only when the length and the SHA-256 are the published ones, the
+   package is `com.hydraumc.control`, the signing certificate is the one of the
+   installed app and the `versionCode` is higher. Anything else is deleted.
+4. Android's installer verifies the signature and asks the person once more.
+
+The watch has no session with the server. The phone sends it the version the
+server holds; when the person presses the button on the watch, the phone
+downloads `GET /api/app-updates/watch/apk`, checks it the same way and writes it
+to the watch through a channel of the Data Layer
+(`docs/watch_relay_contract.json`, section `appUpdate`). It has not been tried on
+a real watch.
+
+iOS has no counterpart: the system does not let an app install another build of
+itself.

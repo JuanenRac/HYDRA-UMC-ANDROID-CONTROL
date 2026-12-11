@@ -28,6 +28,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 object WatchRelayPaths {
     const val VOICE_TURN = "/hydra-umc/voice-turn/v1"
@@ -55,6 +56,10 @@ object WatchRelayPaths {
 private const val TAG = "WatchVoiceRelay"
 
 class WatchVoiceRelayService : WearableListenerService() {
+    private companion object {
+        val appTransfers = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    }
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val requests = BoundedRequestScope(scope)
 
@@ -91,6 +96,13 @@ class WatchVoiceRelayService : WearableListenerService() {
     }
 
     override fun onMessageReceived(event: MessageEvent) {
+        if (event.path == WatchAppUpdatePaths.REQUEST) {
+            // the person pressed "update" on the watch: the download and the transfer outlive this callback and, if need be, this service
+            val version = WatchAppUpdateCodec.requestedVersion(event.data) ?: return
+            val node = event.sourceNodeId
+            appTransfers.launch { WatchAppSender(applicationContext) { authenticatedClient() }.deliver(node, version) }
+            return
+        }
         handler.onMessage(event.path, event.sourceNodeId, event.data)
     }
 

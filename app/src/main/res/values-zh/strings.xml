@@ -897,4 +897,15 @@
     <string name="safety_limits_lowering_motion_type">将多允许一种运动请求类型。</string>
     <string name="safety_limits_lowering_motion_tcp">工具速度的某个上限将被提高。</string>
     <string name="notices_safety_limits">安全限制已更改：%1$s</string>
+    <string name="device_update_title">来自 HYDRA-UMC 服务器的更新</string>
+    <string name="device_update_intro">无需 GitHub:单元服务器上可能有本应用的更新版本。只有在你确认后才会下载和安装。</string>
+    <string name="device_update_available">HYDRA-UMC 服务器上有本应用的版本 %1$s(已安装:%2$s)。</string>
+    <string name="device_update_check">询问服务器</string>
+    <string name="device_update_up_to_date">服务器上没有比此版本更新的版本。</string>
+    <string name="device_update_not_offered">此服务器不分发应用更新。</string>
+    <string name="device_update_network">无法连接服务器,或下载中断。</string>
+    <string name="device_update_damaged">下载的文件已损坏,未安装任何内容。</string>
+    <string name="device_update_other_signer">该文件的签名与已安装的应用不一致,未安装任何内容。</string>
+    <string name="device_update_not_newer">该文件并不比已安装的应用新。</string>
+    <string name="device_update_installer">Android 无法打开安装程序。</string>
 </resources>

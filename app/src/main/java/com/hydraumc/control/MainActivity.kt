@@ -288,6 +288,7 @@ class MainActivity : FragmentActivity() {
         // no update is downloaded or installed merely because the app opens.
         appUpdateViewModel.installerClosed()
         appUpdateViewModel.resumeInstallAfterPermissionApproval()
+        appUpdateViewModel.device.resumed()
     }
 
     private fun handleIntent(intent: Intent?) {

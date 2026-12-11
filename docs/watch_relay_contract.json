@@ -1,6 +1,18 @@
 {
   "contract": "watch-voice-relay",
   "protocolVersion": 1,
+  "appUpdate": {
+    "note": "The watch app comes from the server of the cell through the phone: the phone offers it, the watch asks for it when the person presses the button, and the phone writes the verified APK into a channel.",
+    "paths": {
+      "offer": "/hydra-umc/app-update/offer/v1",
+      "request": "/hydra-umc/app-update/request/v1",
+      "apk": "/hydra-umc/app-update/apk/v1",
+      "failed": "/hydra-umc/app-update/failed/v1"
+    },
+    "offer": {"type": "app_update_offer", "protocolVersion": 1, "versionName": "0.3.9", "versionCode": 32, "size": 3916586, "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"},
+    "request": {"type": "app_update_request", "protocolVersion": 1, "versionCode": 32},
+    "failedReasons": ["server", "verify", "transfer"]
+  },
   "note": "One file, two repositories: HYDRA-UMC-WATCH and HYDRA-UMC-ANDROID-CONTROL keep an identical copy and each runs the vectors below against its own code. A change to a message starts here, in both copies.",
   "levels": ["NOMINAL", "ATTENTION", "WARNING", "CRITICAL", "OFFLINE"],
   "limits": {

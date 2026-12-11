@@ -112,6 +112,12 @@ private fun MainScreenContent(
     LaunchedEffect(updateState) {
         (updateState as? AppUpdateState.Available)?.let { viewModel.noteUpdate(it.update.version.toString()) }
     }
+    // On connecting to a server, ask it whether it holds a newer version of the app. Only the list is read.
+    val serverConnected = viewModel.connectionState.value == com.hydraumc.control.network.WsStatus.CONNECTED
+    LaunchedEffect(serverConnected) {
+        if (serverConnected) updateViewModel.checkDevice(viewModel.apiClient)
+    }
+    val devicePrompt by updateViewModel.device.prompt.collectAsState()
 
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -218,6 +224,25 @@ private fun MainScreenContent(
                 TextButton(onClick = updateViewModel::dismiss) {
                     Text(stringResource(R.string.update_later))
                 }
+            },
+        )
+    }
+
+    // The server of the cell holds a newer version: downloading and installing are the person's choice.
+    val fromDevice = devicePrompt
+    if (fromDevice != null && updateState !is AppUpdateState.Available) {
+        StopAlertDialog(
+            onDismissRequest = updateViewModel.device::later,
+            title = { Text(stringResource(R.string.app_updates)) },
+            text = { Text(stringResource(R.string.device_update_available, fromDevice.versionName, com.hydraumc.control.BuildConfig.VERSION_NAME)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    updateViewModel.device.downloadAndInstall(fromDevice)
+                    openSettings(SettingsTab.UPDATES)
+                }) { Text(stringResource(R.string.update_download_install)) }
+            },
+            dismissButton = {
+                TextButton(onClick = updateViewModel.device::later) { Text(stringResource(R.string.update_later)) }
             },
         )
     }

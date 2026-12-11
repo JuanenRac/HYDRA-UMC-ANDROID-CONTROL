@@ -897,4 +897,15 @@
     <string name="safety_limits_lowering_motion_type">動作リクエストの種類がもう1つ許可されます。</string>
     <string name="safety_limits_lowering_motion_tcp">ツール速度の上限が引き上げられます。</string>
     <string name="notices_safety_limits">安全限界を変更しました：%1$s</string>
+    <string name="device_update_title">HYDRA-UMC サーバーからの更新</string>
+    <string name="device_update_intro">GitHub を使わず、セルのサーバーがこのアプリの新しい版を持っている場合があります。指示するまでダウンロードもインストールもしません。</string>
+    <string name="device_update_available">HYDRA-UMC サーバーにこのアプリの版 %1$s があります(インストール済み: %2$s)。</string>
+    <string name="device_update_check">サーバーに確認</string>
+    <string name="device_update_up_to_date">サーバーにこの版より新しいものはありません。</string>
+    <string name="device_update_not_offered">このサーバーはアプリの更新を配布していません。</string>
+    <string name="device_update_network">サーバーに接続できないか、ダウンロードが中断しました。</string>
+    <string name="device_update_damaged">ダウンロードしたファイルが壊れています。何もインストールしていません。</string>
+    <string name="device_update_other_signer">ファイルの署名がインストール済みのアプリと異なります。何もインストールしていません。</string>
+    <string name="device_update_not_newer">ファイルはインストール済みのアプリより新しくありません。</string>
+    <string name="device_update_installer">Android がインストーラーを開けませんでした。</string>
 </resources>

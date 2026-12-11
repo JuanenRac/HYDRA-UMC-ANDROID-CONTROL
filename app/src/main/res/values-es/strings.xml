@@ -897,4 +897,15 @@
     <string name="safety_limits_lowering_motion_type">Se permitirá un tipo más de petición de movimiento.</string>
     <string name="safety_limits_lowering_motion_tcp">Se subirá un tope de la velocidad de la herramienta.</string>
     <string name="notices_safety_limits">Límites de seguridad cambiados: %1$s</string>
+    <string name="device_update_title">Actualizaciones desde el servidor HYDRA-UMC</string>
+    <string name="device_update_intro">Sin GitHub: el servidor de la célula puede tener una versión más nueva de esta aplicación. No se descarga ni se instala nada hasta que lo pidas.</string>
+    <string name="device_update_available">El servidor HYDRA-UMC tiene la versión %1$s de esta aplicación (instalada: %2$s).</string>
+    <string name="device_update_check">Preguntar al servidor</string>
+    <string name="device_update_up_to_date">El servidor no tiene nada más nuevo que esta versión.</string>
+    <string name="device_update_not_offered">Este servidor no entrega actualizaciones de la aplicación.</string>
+    <string name="device_update_network">No se pudo contactar con el servidor o se cortó la descarga.</string>
+    <string name="device_update_damaged">El fichero descargado está dañado. No se ha instalado nada.</string>
+    <string name="device_update_other_signer">El fichero no está firmado como la aplicación instalada. No se ha instalado nada.</string>
+    <string name="device_update_not_newer">El fichero no es más nuevo que la aplicación instalada.</string>
+    <string name="device_update_installer">Android no pudo abrir el instalador.</string>
 </resources>

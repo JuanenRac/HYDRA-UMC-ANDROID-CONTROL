@@ -13,6 +13,90 @@ typealias HydraPassthrough = Map<String, Any?>
 
 typealias HydraSupervisorSnapshot = Map<String, Any?>
 
+/** The apps held, the size an uploaded APK may have and whether only listed signing certificates are accepted. */
+data class HydraAppUpdateAdminStatus(
+    val maxBytes: Long,
+    val signerPinned: Boolean,
+    val apps: List<HydraAppUpdatePackage>,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["maxBytes"] = maxBytes
+        jsonOut["signerPinned"] = signerPinned
+        jsonOut["apps"] = apps.map { v0 -> v0.toJson() }
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraAppUpdateAdminStatus = HydraAppUpdateAdminStatus(
+            maxBytes = (json["maxBytes"] as Number).toLong(),
+            signerPinned = json["signerPinned"] as Boolean,
+            apps = hydraList(json["apps"]).map { v0 -> HydraAppUpdatePackage.fromJson(hydraMap(v0)) },
+        )
+    }
+}
+
+/** The Android apps the server offers; empty when it holds none. */
+data class HydraAppUpdateList(
+    val apps: List<HydraAppUpdatePackage>,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["apps"] = apps.map { v0 -> v0.toJson() }
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraAppUpdateList = HydraAppUpdateList(
+            apps = hydraList(json["apps"]).map { v0 -> HydraAppUpdatePackage.fromJson(hydraMap(v0)) },
+        )
+    }
+}
+
+/** One Android app the server holds, as read from its APK. */
+data class HydraAppUpdatePackage(
+    val app: String,
+    val packageName: String,
+    val versionName: String,
+    val versionCode: Long,
+    val size: Long,
+    /** SHA-256 of the whole file, 64 lowercase hexadecimal digits. */
+    val sha256: String,
+    /** SHA-256 of each signing certificate named in the signature block of the APK. */
+    val signerSha256: List<String>,
+    /** Uploaded in Studio, or brought by an update bundle. */
+    val source: String,
+    val addedAt: String,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["app"] = app
+        jsonOut["packageName"] = packageName
+        jsonOut["versionName"] = versionName
+        jsonOut["versionCode"] = versionCode
+        jsonOut["size"] = size
+        jsonOut["sha256"] = sha256
+        jsonOut["signerSha256"] = signerSha256
+        jsonOut["source"] = source
+        jsonOut["addedAt"] = addedAt
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraAppUpdatePackage = HydraAppUpdatePackage(
+            app = json["app"] as String,
+            packageName = json["packageName"] as String,
+            versionName = json["versionName"] as String,
+            versionCode = (json["versionCode"] as Number).toLong(),
+            size = (json["size"] as Number).toLong(),
+            sha256 = json["sha256"] as String,
+            signerSha256 = hydraList(json["signerSha256"]).map { v0 -> v0 as String },
+            source = json["source"] as String,
+            addedAt = json["addedAt"] as String,
+        )
+    }
+}
+
 /** One line of the audit record: the hash chain (seq, prev, hash) around the event. The keys of an event the server adds later are kept. */
 data class HydraAuditEntry(
     val seq: Long,
@@ -5945,6 +6029,24 @@ class HydraServerClient(private val transport: HydraTransport) {
         return Unit
     }
 
+    /** GET /api/admin/app-updates (access: admin) */
+    suspend fun getAdminAppUpdates(): HydraAppUpdateAdminStatus {
+        val raw = transport.send(HydraRequest("GET", "/api/admin/app-updates", emptyMap(), null, "admin"))
+        return HydraAppUpdateAdminStatus.fromJson(hydraMap(raw))
+    }
+
+    /** POST /api/admin/app-updates/upload (access: admin) */
+    suspend fun postAdminAppUpdatesUpload(body: ByteArray): HydraAppUpdateAdminStatus {
+        val raw = transport.send(HydraRequest("POST", "/api/admin/app-updates/upload", emptyMap(), body, "admin", contentType = "application/octet-stream"))
+        return HydraAppUpdateAdminStatus.fromJson(hydraMap(raw))
+    }
+
+    /** DELETE /api/admin/app-updates/{app} (access: admin) */
+    suspend fun deleteAdminAppUpdatesByApp(app: String): HydraAppUpdateAdminStatus {
+        val raw = transport.send(HydraRequest("DELETE", fillPath("/api/admin/app-updates/{app}", mapOf("app" to app)), emptyMap(), null, "admin"))
+        return HydraAppUpdateAdminStatus.fromJson(hydraMap(raw))
+    }
+
     /** GET /api/admin/clients (access: admin) */
     suspend fun getAdminClients(): HydraClients {
         val raw = transport.send(HydraRequest("GET", "/api/admin/clients", emptyMap(), null, "admin"))
@@ -6141,6 +6243,18 @@ class HydraServerClient(private val transport: HydraTransport) {
     suspend fun getAnomalyVerdicts(verdict: String? = null, verify: String? = null): Unit {
         transport.send(HydraRequest("GET", "/api/anomaly/verdicts", queryOf(mapOf("verdict" to verdict, "verify" to verify)), null, "user"))
         return Unit
+    }
+
+    /** GET /api/app-updates (access: user) */
+    suspend fun getAppUpdates(): HydraAppUpdateList {
+        val raw = transport.send(HydraRequest("GET", "/api/app-updates", emptyMap(), null, "user"))
+        return HydraAppUpdateList.fromJson(hydraMap(raw))
+    }
+
+    /** GET /api/app-updates/{app}/apk (access: user) */
+    suspend fun getAppUpdatesByAppApk(app: String): ByteArray {
+        val raw = transport.send(HydraRequest("GET", fillPath("/api/app-updates/{app}/apk", mapOf("app" to app)), emptyMap(), null, "user", responseType = "binary"))
+        return raw as ByteArray
     }
 
     /** POST /api/assistant/tool-turn (access: user) */
@@ -6886,6 +7000,9 @@ val HYDRA_CLIENT_OPERATIONS: List<String> = listOf(
     "getWellKnownJwksJson",
     "getAdapters",
     "getAdaptersByAdapterId",
+    "getAdminAppUpdates",
+    "postAdminAppUpdatesUpload",
+    "deleteAdminAppUpdatesByApp",
     "getAdminClients",
     "getAdminDeviceTokens",
     "postAdminDeviceTokens",
@@ -6919,6 +7036,8 @@ val HYDRA_CLIENT_OPERATIONS: List<String> = listOf(
     "postAdminUpdatesManifestCheck",
     "getAdminWatchReleaseNotice",
     "getAnomalyVerdicts",
+    "getAppUpdates",
+    "getAppUpdatesByAppApk",
     "postAssistantToolTurn",
     "getAudit",
     "getBridges",

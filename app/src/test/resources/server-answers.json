@@ -52,6 +52,186 @@
         }
       }
     },
+    "GET /api/admin/app-updates": {
+      "200": {
+        "minimal": {
+          "maxBytes": 0,
+          "signerPinned": false,
+          "apps": []
+        },
+        "full": {
+          "maxBytes": 0,
+          "signerPinned": false,
+          "apps": [
+            {
+              "app": "phone",
+              "packageName": "sample",
+              "versionName": "sample",
+              "versionCode": 0,
+              "size": 0,
+              "sha256": "sample",
+              "signerSha256": [
+                "sample"
+              ],
+              "source": "upload",
+              "addedAt": "sample"
+            }
+          ]
+        }
+      },
+      "404": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      }
+    },
+    "POST /api/admin/app-updates/upload": {
+      "200": {
+        "minimal": {
+          "maxBytes": 0,
+          "signerPinned": false,
+          "apps": []
+        },
+        "full": {
+          "maxBytes": 0,
+          "signerPinned": false,
+          "apps": [
+            {
+              "app": "phone",
+              "packageName": "sample",
+              "versionName": "sample",
+              "versionCode": 0,
+              "size": 0,
+              "sha256": "sample",
+              "signerSha256": [
+                "sample"
+              ],
+              "source": "upload",
+              "addedAt": "sample"
+            }
+          ]
+        }
+      },
+      "400": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "403": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "404": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "409": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "413": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "415": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "422": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "507": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      }
+    },
+    "DELETE /api/admin/app-updates/{app}": {
+      "200": {
+        "minimal": {
+          "maxBytes": 0,
+          "signerPinned": false,
+          "apps": []
+        },
+        "full": {
+          "maxBytes": 0,
+          "signerPinned": false,
+          "apps": [
+            {
+              "app": "phone",
+              "packageName": "sample",
+              "versionName": "sample",
+              "versionCode": 0,
+              "size": 0,
+              "sha256": "sample",
+              "signerSha256": [
+                "sample"
+              ],
+              "source": "upload",
+              "addedAt": "sample"
+            }
+          ]
+        }
+      },
+      "403": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "404": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "409": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      }
+    },
     "GET /api/admin/clients": {
       "200": {
         "minimal": {
@@ -1776,6 +1956,48 @@
     },
     "GET /api/anomaly/verdicts": {
       "400": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      }
+    },
+    "GET /api/app-updates": {
+      "200": {
+        "minimal": {
+          "apps": []
+        },
+        "full": {
+          "apps": [
+            {
+              "app": "phone",
+              "packageName": "sample",
+              "versionName": "sample",
+              "versionCode": 0,
+              "size": 0,
+              "sha256": "sample",
+              "signerSha256": [
+                "sample"
+              ],
+              "source": "upload",
+              "addedAt": "sample"
+            }
+          ]
+        }
+      },
+      "404": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      }
+    },
+    "GET /api/app-updates/{app}/apk": {
+      "404": {
         "minimal": {
           "error": "sample"
         },

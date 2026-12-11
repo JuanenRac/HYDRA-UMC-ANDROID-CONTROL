@@ -1,6 +1,8 @@
 [
   "/api/admin/safety-limits",
   "/api/admin/server-config",
+  "/api/app-updates",
+  "/api/app-updates/{p}/apk",
   "/api/audit",
   "/api/camera/ticket",
   "/api/camera/{p}/stream",
