@@ -2782,6 +2782,68 @@
         }
       }
     },
+    "GET /api/docs/search": {
+      "200": {
+        "minimal": {
+          "question": "sample",
+          "answerable": false,
+          "results": []
+        },
+        "full": {
+          "question": "sample",
+          "answerable": false,
+          "reason": "sample",
+          "results": [
+            {
+              "citation": "sample",
+              "source": "sample",
+              "heading": "sample",
+              "text": "sample",
+              "answer": "sample",
+              "score": 0.0,
+              "coverage": 0.0
+            }
+          ],
+          "corpus": {
+            "release": "sample",
+            "signed": false,
+            "builtAtMs": 0
+          }
+        }
+      },
+      "400": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "404": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "502": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      },
+      "503": {
+        "minimal": {
+          "error": "sample"
+        },
+        "full": {
+          "error": "sample"
+        }
+      }
+    },
     "GET /api/droid-estop/settings": {
       "200": {
         "minimal": {

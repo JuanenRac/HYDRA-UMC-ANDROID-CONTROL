@@ -784,6 +784,101 @@ data class HydraDeviceTokenView(
     }
 }
 
+/** The answer of the documentation search: the sections that match, or the reason none is good enough. `answerable` false means the documentation has nothing that answers the question, and `results` is then empty. */
+data class HydraDocsAnswer(
+    val question: String,
+    val answerable: Boolean,
+    /** Why the question is not answerable, empty when it is. */
+    val reason: String? = null,
+    val results: List<HydraDocsPassage>,
+    val corpus: HydraDocsCorpus? = null,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["question"] = question
+        jsonOut["answerable"] = answerable
+        if (reason != null) jsonOut["reason"] = reason
+        jsonOut["results"] = results.map { v0 -> v0.toJson() }
+        if (corpus != null) jsonOut["corpus"] = corpus.toJson()
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraDocsAnswer = HydraDocsAnswer(
+            question = json["question"] as String,
+            answerable = json["answerable"] as Boolean,
+            reason = json["reason"]?.let { v0 -> v0 as String },
+            results = hydraList(json["results"]).map { v0 -> HydraDocsPassage.fromJson(hydraMap(v0)) },
+            corpus = json["corpus"]?.let { v0 -> HydraDocsCorpus.fromJson(hydraMap(v0)) },
+        )
+    }
+}
+
+/** Which documentation answered. */
+data class HydraDocsCorpus(
+    /** The release the documentation bundle was built for; null for an index built from documents on the machine. */
+    val release: String? = null,
+    /** Whether the bundle carried a valid signature. */
+    val signed: Boolean,
+    val builtAtMs: Long? = null,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        if (release != null) jsonOut["release"] = release
+        jsonOut["signed"] = signed
+        if (builtAtMs != null) jsonOut["builtAtMs"] = builtAtMs
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraDocsCorpus = HydraDocsCorpus(
+            release = json["release"]?.let { v0 -> v0 as String },
+            signed = json["signed"] as Boolean,
+            builtAtMs = json["builtAtMs"]?.let { v0 -> (v0 as Number).toLong() },
+        )
+    }
+}
+
+/** One section of the documentation that matches the question, as the documentation service found it. Nothing in it is generated: `text` is a piece of the document and `answer`, when asked for, is the sentence of it that holds most words of the question. */
+data class HydraDocsPassage(
+    /** Which document, which section of it and which bytes of it (`source#index@sha256`), so that anyone holding the file can check it. */
+    val citation: String,
+    /** The name of the document, with no folder. */
+    val source: String,
+    val heading: String,
+    /** The text of the section, cut to at most 4000 characters. */
+    val text: String,
+    /** The sentence of the section that best answers the question; only when the server asked for it. */
+    val answer: String? = null,
+    val score: Double,
+    /** The share of the distinct words of the question that the section holds, 0 to 1. */
+    val coverage: Double,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["citation"] = citation
+        jsonOut["source"] = source
+        jsonOut["heading"] = heading
+        jsonOut["text"] = text
+        if (answer != null) jsonOut["answer"] = answer
+        jsonOut["score"] = score
+        jsonOut["coverage"] = coverage
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraDocsPassage = HydraDocsPassage(
+            citation = json["citation"] as String,
+            source = json["source"] as String,
+            heading = json["heading"] as String,
+            text = json["text"] as String,
+            answer = json["answer"]?.let { v0 -> v0 as String },
+            score = (json["score"] as Number).toDouble(),
+            coverage = (json["coverage"] as Number).toDouble(),
+        )
+    }
+}
+
 /** The health of the services of the ecosystem. Only on a server where ecosystemHealth.enabled is on (404 otherwise); for an operator or an administrator. The port, health path, unit and active state of a service are only in the answer to an administrator. */
 data class HydraEcosystemHealth(
     val schemaVersion: String,
@@ -6418,6 +6513,12 @@ class HydraServerClient(private val transport: HydraTransport) {
         return HydraLoginResult.fromJson(hydraMap(raw))
     }
 
+    /** GET /api/docs/search (access: user) */
+    suspend fun getDocsSearch(q: String, topK: String? = null): HydraDocsAnswer {
+        val raw = transport.send(HydraRequest("GET", "/api/docs/search", queryOf(mapOf("q" to q, "top_k" to topK)), null, "user"))
+        return HydraDocsAnswer.fromJson(hydraMap(raw))
+    }
+
     /** GET /api/droid-estop/settings (access: user) */
     suspend fun getDroidEstopSettings(): HydraGetDroidEstopSettingsResult {
         val raw = transport.send(HydraRequest("GET", "/api/droid-estop/settings", emptyMap(), null, "user"))
@@ -7064,6 +7165,7 @@ val HYDRA_CLIENT_OPERATIONS: List<String> = listOf(
     "postConnectorHubGateSettings",
     "getDevServerStatus",
     "postDeviceLogin",
+    "getDocsSearch",
     "getDroidEstopSettings",
     "postDroidEstopSettings",
     "getEcosystemHealth",
