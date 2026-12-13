@@ -15,8 +15,6 @@ name: Android instrumented tests
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "47 4 * * 1"
   pull_request:
     branches: [main]
     paths:

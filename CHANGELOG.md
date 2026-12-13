@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
+
 - **The app can be updated from the server of the cell, with no GitHub:** on connecting, the app asks the server whether it holds a newer version and says so; it downloads and installs it only when you press the button, and only when the file matches the SHA-256 the server published, is this app, is signed with the same certificate as the installed one and has a higher version code. The same check is in Settings, Updates. The update from GitHub works as before. The server has to have it switched on (`appUpdates.enabled`).
 - **The phone passes the update of the watch app on to the watch:** it tells the watch which version the server holds and, when the watch asks for it, downloads it, checks it and sends it over. Not tried on a real watch.
 
