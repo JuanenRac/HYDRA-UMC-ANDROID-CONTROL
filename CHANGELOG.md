@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - **The README is regenerated from its source:** the iOS app is listed as SwiftUI in the related repositories, in the eight languages.
+- **The shared project tool and validator are refreshed:** `doctor` counts a CHANGELOG note written right under the version heading, and the ecosystem release check reports a clear problem when `repositories` is not a list.
 
 ## [0.8.1.2] - Sync with the server, SDK 0.8.0.0 and fixes
 
