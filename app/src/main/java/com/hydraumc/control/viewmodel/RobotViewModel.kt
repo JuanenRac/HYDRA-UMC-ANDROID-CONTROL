@@ -468,6 +468,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     val serverOptionsBusy get() = admin.serverOptionsBusy
     val serverOptionsFailure get() = admin.serverOptionsFailure
     val serverOptionsSaved get() = admin.serverOptionsSaved
+    val serverOptionsSignInRefusal get() = admin.serverOptionsSignInRefusal
     val safetyLimits get() = admin.safetyLimits
     val safetyLimitsBusy get() = admin.safetyLimitsBusy
     val safetyLimitsFailure get() = admin.safetyLimitsFailure
@@ -2438,7 +2439,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     fun refreshServerOptions() = admin.refreshServerOptions()
 
     /** Saves what changed in [values] and shows the options as the server now holds them. */
-    fun saveServerOptions(values: ServerSecurityValues) = admin.saveServerOptions(values)
+    fun saveServerOptions(values: ServerSecurityValues, proof: com.hydraumc.control.network.SignInProof? = null) = admin.saveServerOptions(values, proof)
 
     /** Reads the safety limits of the server; the reason it could not is left in [safetyLimitsFailure]. */
     fun refreshSafetyLimits() = admin.refreshSafetyLimits()

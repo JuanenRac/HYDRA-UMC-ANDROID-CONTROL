@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -29,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.hydraumc.control.R
 import com.hydraumc.control.network.OptionSource
@@ -37,6 +41,8 @@ import com.hydraumc.control.network.ServerOption
 import com.hydraumc.control.network.ServerOptionsFailure
 import com.hydraumc.control.network.ServerSecurity
 import com.hydraumc.control.network.ServerSecurityValues
+import com.hydraumc.control.network.SignInProof
+import com.hydraumc.control.network.SignInRefusal
 import com.hydraumc.control.ui.theme.HydraButton
 import com.hydraumc.control.viewmodel.RobotViewModel
 
@@ -60,6 +66,15 @@ internal fun loweringRes(lowering: ProtectionLowering): Int = when (lowering) {
     ProtectionLowering.CAMERA_CREDENTIALS_IN_ARGUMENTS -> R.string.server_options_confirm_camera_credentials
     ProtectionLowering.NEW_INSTALL_TLS_OFF -> R.string.server_options_confirm_install_tls
     ProtectionLowering.MANIFEST_FLASH_ON -> R.string.server_options_confirm_manifest_flash
+}
+
+@StringRes
+internal fun signInRefusalRes(refusal: SignInRefusal): Int = when (refusal) {
+    SignInRefusal.MISSING -> R.string.server_options_signin_hint
+    SignInRefusal.NO_SECOND_FACTOR -> R.string.server_options_signin_no_second_factor
+    SignInRefusal.WRONG -> R.string.server_options_signin_wrong
+    SignInRefusal.LOCKED -> R.string.server_options_signin_locked
+    SignInRefusal.FAILED -> R.string.server_options_signin_failed
 }
 
 @StringRes
@@ -91,6 +106,8 @@ fun ServerOptionsSection(viewModel: RobotViewModel) {
     val busy = viewModel.serverOptionsBusy.value
     var values by remember(options) { mutableStateOf(options?.toValues()) }
     var asking by remember { mutableStateOf<List<ProtectionLowering>?>(null) }
+    var password by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) { viewModel.refreshServerOptions() }
 
@@ -132,6 +149,10 @@ fun ServerOptionsSection(viewModel: RobotViewModel) {
             modifier = Modifier.fillMaxWidth(),
             enabled = !busy && ServerSecurity.patch(current, shown) != null,
         )
+        viewModel.serverOptionsSignInRefusal.value?.let {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(stringResource(signInRefusalRes(it)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
         if (viewModel.serverOptionsSaved.value && failure == null) {
             Spacer(modifier = Modifier.height(8.dp))
             Text(stringResource(R.string.server_options_saved), style = MaterialTheme.typography.bodySmall)
@@ -139,17 +160,50 @@ fun ServerOptionsSection(viewModel: RobotViewModel) {
     }
 
     asking?.let { list ->
+        val needs = current?.signInNeeds
+        val asksSignIn = ProtectionLowering.MANIFEST_FLASH_ON in list && needs != null && needs.any
+        val proof = SignInProof(viewModel.loginUsername.value, password, code)
+        fun close() {
+            asking = null
+            password = ""
+            code = ""
+        }
         StopAlertDialog(
-            onDismissRequest = { asking = null },
+            onDismissRequest = { close() },
             title = { Text(stringResource(R.string.server_options_confirm_title)) },
-            text = { Column { list.forEach { Text("- " + stringResource(loweringRes(it))) } } },
-            confirmButton = {
-                TextButton(onClick = {
-                    asking = null
-                    values?.let { viewModel.saveServerOptions(it) }
-                }) { Text(stringResource(R.string.server_options_confirm_yes)) }
+            text = {
+                Column {
+                    list.forEach { Text("- " + stringResource(loweringRes(it))) }
+                    if (asksSignIn && needs != null) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(stringResource(R.string.server_options_signin_hint), style = MaterialTheme.typography.bodySmall)
+                        if (needs.password) {
+                            OutlinedTextField(
+                                value = password, onValueChange = { password = it }, label = { Text(stringResource(R.string.password_label)) }, singleLine = true,
+                                visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        if (needs.code) {
+                            OutlinedTextField(
+                                value = code, onValueChange = { code = it }, label = { Text(stringResource(R.string.totp_code_label)) }, singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
             },
-            dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(R.string.cancel_button)) } },
+            confirmButton = {
+                TextButton(
+                    enabled = !asksSignIn || (needs != null && proof.complete(needs)),
+                    onClick = {
+                        val sent = if (asksSignIn) proof else null
+                        close()
+                        values?.let { viewModel.saveServerOptions(it, sent) }
+                    },
+                ) { Text(stringResource(R.string.server_options_confirm_yes)) }
+            },
+            dismissButton = { TextButton(onClick = { close() }) { Text(stringResource(R.string.cancel_button)) } },
         )
     }
 }

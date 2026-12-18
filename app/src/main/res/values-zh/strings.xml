@@ -911,4 +911,9 @@
     <string name="device_update_other_signer">该文件的签名与已安装的应用不一致,未安装任何内容。</string>
     <string name="device_update_not_newer">该文件并不比已安装的应用新。</string>
     <string name="device_update_installer">Android 无法打开安装程序。</string>
+    <string name="server_options_signin_hint">要开启此项，请使用密码和身份验证器应用中的验证码重新登录。</string>
+    <string name="server_options_signin_no_second_factor">此操作需要你的账户开启两步验证。请先开启。</string>
+    <string name="server_options_signin_wrong">密码或验证码不正确。</string>
+    <string name="server_options_signin_locked">错误尝试次数过多。请稍候再试。</string>
+    <string name="server_options_signin_failed">无法核实登录。未做任何更改。</string>
 </resources>

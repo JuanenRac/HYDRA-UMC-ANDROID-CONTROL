@@ -35,6 +35,8 @@ data class ServerSecurityOptions(
     val newInstallTls: ServerOption? = null,
     /** `updateManifest.flashEnabled`: whether a firmware flash may be vouched for by a signed update manifest (off by default). */
     val manifestFlash: ServerOption? = null,
+    /** The recent sign-in the server asks for, used before [manifestFlash] is turned on. */
+    val signInNeeds: SignInNeeds = SignInNeeds(),
 ) {
     /** True when the server reports none of them (a server that predates all of these options). */
     val isEmpty: Boolean
@@ -106,8 +108,12 @@ object ServerSecurity {
             cameraCredentialsViaEnv = option(root.optJSONObject("camera")?.optJSONObject("credentialsViaEnv")),
             newInstallTls = option(root.optJSONObject("install")?.optJSONObject("newInstallTls")),
             manifestFlash = option(root.optJSONObject("updateManifest")?.optJSONObject("flashEnabled")),
+            signInNeeds = SignInNeeds.from(root),
         )
     }
+
+    /** True when [body] turns the flash with a signed update manifest on: the change that needs a recent sign-in. */
+    fun turnsManifestFlashOn(body: JSONObject): Boolean = body.optJSONObject("updateManifest")?.opt("flashEnabled") == true
 
     /**
      * The request body: only what changed, and never an option the server fixes from its environment or does not report. Null when

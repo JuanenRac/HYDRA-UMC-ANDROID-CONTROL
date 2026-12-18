@@ -14,6 +14,9 @@ import com.hydraumc.control.network.ConnectionEvent
 import com.hydraumc.control.network.ConnectionHistory
 import com.hydraumc.control.network.ConnectionsFailure
 import com.hydraumc.control.network.HydraApiException
+import com.hydraumc.control.network.RecentSignIn
+import com.hydraumc.control.network.SignInProof
+import com.hydraumc.control.network.SignInRefusal
 import com.hydraumc.control.network.SafetyLimitsAdmin
 import com.hydraumc.control.network.SafetyLimitsFailure
 import com.hydraumc.control.network.SafetyLimitsState
@@ -59,6 +62,7 @@ class AdminReadings(
     val serverOptionsBusy = mutableStateOf(false)
     val serverOptionsFailure = mutableStateOf<ServerOptionsFailure?>(null)
     val serverOptionsSaved = mutableStateOf(false)
+    val serverOptionsSignInRefusal = mutableStateOf<SignInRefusal?>(null)
 
     // The safety limits of the server (administrators read and change them).
     val safetyLimits = mutableStateOf<SafetyLimitsState?>(null)
@@ -188,14 +192,23 @@ class AdminReadings(
     }
 
     /** Saves what changed in [values] (the screen has already asked about every change that lowers the protection) and shows the options as the server now holds them. */
-    fun saveServerOptions(values: ServerSecurityValues) {
+    fun saveServerOptions(values: ServerSecurityValues, proof: SignInProof? = null) {
         val api = client() ?: return
         val current = serverOptions.value ?: return
         val body = ServerSecurity.patch(current, values) ?: return
         serverOptionsBusy.value = true
         serverOptionsSaved.value = false
+        serverOptionsSignInRefusal.value = null
         scope.launch {
             try {
+                if (ServerSecurity.turnsManifestFlashOn(body)) {
+                    // Nothing is sent without a recent sign-in with the password and the code, as the web app asks.
+                    val refusal = RecentSignIn.prove(current.signInNeeds, proof, { api.totpStatus().enabled }, { user, password, code -> api.login(user, password, code) })
+                    if (refusal != null) {
+                        serverOptionsSignInRefusal.value = refusal
+                        return@launch
+                    }
+                }
                 val answer = api.putServerConfigBody(body.toString())
                 serverOptions.value = ServerSecurity.parse(answer) ?: current
                 serverOptionsFailure.value = null

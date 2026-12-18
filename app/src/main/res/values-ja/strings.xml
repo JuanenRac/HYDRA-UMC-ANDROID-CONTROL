@@ -911,4 +911,9 @@
     <string name="device_update_other_signer">ファイルの署名がインストール済みのアプリと異なります。何もインストールしていません。</string>
     <string name="device_update_not_newer">ファイルはインストール済みのアプリより新しくありません。</string>
     <string name="device_update_installer">Android がインストーラーを開けませんでした。</string>
+    <string name="server_options_signin_hint">有効にするには、パスワードと認証アプリのコードでもう一度サインインしてください。</string>
+    <string name="server_options_signin_no_second_factor">この操作にはアカウントの2段階サインインが必要です。先に有効にしてください。</string>
+    <string name="server_options_signin_wrong">パスワードまたはコードが正しくありません。</string>
+    <string name="server_options_signin_locked">失敗が多すぎます。しばらく待ってからやり直してください。</string>
+    <string name="server_options_signin_failed">サインインを確認できませんでした。何も変更していません。</string>
 </resources>

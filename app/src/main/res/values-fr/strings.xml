@@ -911,4 +911,9 @@
     <string name="device_update_other_signer">Le fichier n’est pas signé comme l’application installée. Rien n’a été installé.</string>
     <string name="device_update_not_newer">Le fichier n’est pas plus récent que l’application installée.</string>
     <string name="device_update_installer">Android n’a pas pu ouvrir le programme d’installation.</string>
+    <string name="server_options_signin_hint">Pour l\'activer, reconnecte-toi avec ton mot de passe et un code de ton application d\'authentification.</string>
+    <string name="server_options_signin_no_second_factor">La connexion en deux étapes est nécessaire sur ton compte. Active-la d\'abord.</string>
+    <string name="server_options_signin_wrong">Le mot de passe ou le code est incorrect.</string>
+    <string name="server_options_signin_locked">Trop de tentatives erronées. Patiente un moment et réessaie.</string>
+    <string name="server_options_signin_failed">La connexion n\'a pas pu être vérifiée. Rien n\'a été changé.</string>
 </resources>
