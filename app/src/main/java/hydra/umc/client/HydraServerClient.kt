@@ -2337,6 +2337,98 @@ data class HydraNodeHealth(
     }
 }
 
+/** The order to reset the operator PIN was signed and is waiting for the display, which asks for it on its own schedule; `counter` identifies it in the status. */
+data class HydraOperatorPinOrderAccepted(
+    val ordered: Boolean,
+    val counter: Long,
+    val orderedAt: String,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["ordered"] = ordered
+        jsonOut["counter"] = counter
+        jsonOut["orderedAt"] = orderedAt
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraOperatorPinOrderAccepted = HydraOperatorPinOrderAccepted(
+            ordered = json["ordered"] as Boolean,
+            counter = (json["counter"] as Number).toLong(),
+            orderedAt = json["orderedAt"] as String,
+        )
+    }
+}
+
+/** Whether the order to reset the operator PIN of the display is switched on, whether the server holds the key that signs it, the order waiting for the display (null when none) and the last result the display reported (null when none). `result` is applied, bad_mac, replay, write_failed, disabled or bad_order. */
+data class HydraOperatorPinStatus(
+    val enabled: Boolean,
+    val keyConfigured: Boolean,
+    val pending: HydraOperatorPinStatusPending?,
+    val last: HydraOperatorPinStatusLast?,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["enabled"] = enabled
+        jsonOut["keyConfigured"] = keyConfigured
+        jsonOut["pending"] = pending?.toJson()
+        jsonOut["last"] = last?.toJson()
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraOperatorPinStatus = HydraOperatorPinStatus(
+            enabled = json["enabled"] as Boolean,
+            keyConfigured = json["keyConfigured"] as Boolean,
+            pending = json["pending"]?.let { v0 -> HydraOperatorPinStatusPending.fromJson(hydraMap(v0)) },
+            last = json["last"]?.let { v0 -> HydraOperatorPinStatusLast.fromJson(hydraMap(v0)) },
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraOperatorPinStatusLast(
+    val counter: Long,
+    val result: String,
+    val at: String,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["counter"] = counter
+        jsonOut["result"] = result
+        jsonOut["at"] = at
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraOperatorPinStatusLast = HydraOperatorPinStatusLast(
+            counter = (json["counter"] as Number).toLong(),
+            result = json["result"] as String,
+            at = json["at"] as String,
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraOperatorPinStatusPending(
+    val counter: Long,
+    val orderedAt: String,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["counter"] = counter
+        jsonOut["orderedAt"] = orderedAt
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraOperatorPinStatusPending = HydraOperatorPinStatusPending(
+            counter = (json["counter"] as Number).toLong(),
+            orderedAt = json["orderedAt"] as String,
+        )
+    }
+}
+
 /** An object of the server contract. */
 data class HydraOperatorPresence(
     val state: String,
@@ -2551,6 +2643,26 @@ data class HydraPostAdminMaintenanceRollbackBody(
     companion object {
         fun fromJson(json: Map<String, Any?>): HydraPostAdminMaintenanceRollbackBody = HydraPostAdminMaintenanceRollbackBody(
             component = json["component"] as String,
+            confirm = json["confirm"] as Boolean,
+        )
+    }
+}
+
+/** An object of the server contract. */
+data class HydraPostAdminOperatorPinResetBody(
+    val code: String,
+    val confirm: Boolean,
+) {
+    fun toJson(): Map<String, Any?> {
+        val jsonOut = LinkedHashMap<String, Any?>()
+        jsonOut["code"] = code
+        jsonOut["confirm"] = confirm
+        return jsonOut
+    }
+
+    companion object {
+        fun fromJson(json: Map<String, Any?>): HydraPostAdminOperatorPinResetBody = HydraPostAdminOperatorPinResetBody(
+            code = json["code"] as String,
             confirm = json["confirm"] as Boolean,
         )
     }
@@ -6232,6 +6344,18 @@ class HydraServerClient(private val transport: HydraTransport) {
         return HydraMaintenanceOutcome.fromJson(hydraMap(raw))
     }
 
+    /** GET /api/admin/operator-pin (access: admin) */
+    suspend fun getAdminOperatorPin(): HydraOperatorPinStatus {
+        val raw = transport.send(HydraRequest("GET", "/api/admin/operator-pin", emptyMap(), null, "admin"))
+        return HydraOperatorPinStatus.fromJson(hydraMap(raw))
+    }
+
+    /** POST /api/admin/operator-pin/reset (access: admin) */
+    suspend fun postAdminOperatorPinReset(body: HydraPostAdminOperatorPinResetBody): HydraOperatorPinOrderAccepted {
+        val raw = transport.send(HydraRequest("POST", "/api/admin/operator-pin/reset", emptyMap(), body.toJson(), "admin"))
+        return HydraOperatorPinOrderAccepted.fromJson(hydraMap(raw))
+    }
+
     /** GET /api/admin/push (access: admin) */
     suspend fun getAdminPush(): HydraPushStatus {
         val raw = transport.send(HydraRequest("GET", "/api/admin/push", emptyMap(), null, "admin"))
@@ -7119,6 +7243,8 @@ val HYDRA_CLIENT_OPERATIONS: List<String> = listOf(
     "postAdminMaintenancePrune",
     "postAdminMaintenanceRollback",
     "getAdminMaintenanceStatus",
+    "getAdminOperatorPin",
+    "postAdminOperatorPinReset",
     "getAdminPush",
     "postAdminRestart",
     "getAdminRobotIds",
