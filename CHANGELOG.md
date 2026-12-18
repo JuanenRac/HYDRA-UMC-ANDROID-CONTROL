@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- **The switch of the flash with a signed update manifest is in the access options of the server (administrators only), off by default:** Settings > Security now also reads and changes `updateManifest.flashEnabled` of `GET`/`PUT /api/admin/server-config`, whether a firmware flash may be vouched for by a signed update manifest. Turning it on asks first (the same question as the other options that lower a protection) and sends the `confirm: true` the server requires; turning it off sends nothing else. A value fixed by the server environment is locked, a server that predates the option does not show it, and the list of trusted keys stays in the configuration file of the server (the path never reaches the app). The label, the help and the question are in the eight languages. New tests in `ServerSecurityOptionsTest` cover the reading, the body with and without the confirmation, the question and the locked and unreported cases.
 - **The SDK is pinned to its release 0.8.0.1:** every reference to HYDRA-UMC-SDK in this repository (dependency pins, workflow downloads and the lock file where there is one) names the tag v0.8.0.1.
 - **The README is regenerated from its source:** the iOS app is listed as SwiftUI in the related repositories, in the eight languages.
 - **The shared project tool and validator are refreshed:** `doctor` counts a CHANGELOG note written right under the version heading, and the ecosystem release check reports a clear problem when `repositories` is not a list.

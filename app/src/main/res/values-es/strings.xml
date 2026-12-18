@@ -448,6 +448,9 @@
     <string name="server_options_install_help">Valores seguros: ambas activadas. La opción de la cámara se aplica la próxima vez que arranque un proceso de cámara; la de TLS solo se lee en el primer arranque de una instalación. Un valor fijado por el entorno del servidor no se puede cambiar aquí.</string>
     <string name="server_options_confirm_camera_credentials">La contraseña de una cámara IP quedará en la línea de órdenes de su proceso, donde otros usuarios de la máquina pueden leerla.</string>
     <string name="server_options_confirm_install_tls">Una instalación nueva ya no activará TLS por sí sola.</string>
+    <string name="server_options_manifest_flash_label">Permitir que un flasheo de firmware se avale con un manifiesto de actualización firmado</string>
+    <string name="server_options_manifest_flash_help">Desactivado por defecto. La lista de claves de confianza está en el fichero de configuración del servidor, no aquí. Un valor fijado por el entorno del servidor no se puede cambiar desde aquí.</string>
+    <string name="server_options_confirm_manifest_flash">Se aceptará un flasheo de firmware con un manifiesto de actualización firmado, comprobado con las claves de confianza del servidor.</string>
     <string name="home_reset_button">HOME / RESET</string>
     <string name="home_reset_switch_label">Permitir HOME/RESET</string>
     <string name="home_reset_switch_hint">Muestra un botón que lleva el robot seleccionado a su posición cero. Mueve el robot real, así que pide confirmación dos veces, solo funciona para operadores y administradores y viene apagado.</string>

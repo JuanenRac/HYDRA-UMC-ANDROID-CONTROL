@@ -448,6 +448,9 @@
     <string name="server_options_install_help">安全默认值：两项均开启。摄像头选项在下次启动摄像头进程时生效；TLS 选项仅在安装首次启动时读取。由服务器环境固定的值无法在此更改。</string>
     <string name="server_options_confirm_camera_credentials">IP 摄像头的密码将出现在其进程的命令行中，本机的其他用户可以读取。</string>
     <string name="server_options_confirm_install_tls">新安装将不再自行开启 TLS。</string>
+    <string name="server_options_manifest_flash_label">允许用已签名的更新清单为固件刷写担保</string>
+    <string name="server_options_manifest_flash_help">默认关闭。受信任密钥列表在服务器的配置文件中设置，不在此处。由服务器环境固定的值无法在此更改。</string>
+    <string name="server_options_confirm_manifest_flash">固件刷写将可凭已签名的更新清单被接受，并用服务器的受信任密钥校验。</string>
     <string name="home_reset_button">回零 / 复位</string>
     <string name="home_reset_switch_label">允许回零/复位</string>
     <string name="home_reset_switch_hint">显示一个按钮，将所选机器人移到零位。它会移动真实机器人，因此需要两次确认，仅操作员和管理员可用，默认关闭。</string>

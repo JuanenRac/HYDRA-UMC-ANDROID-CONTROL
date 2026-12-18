@@ -448,6 +448,9 @@
     <string name="server_options_install_help">Sichere Vorgaben: beide an. Die Kameraoption gilt beim nächsten Start eines Kameraprozesses; die TLS-Option wird nur beim ersten Start einer Installation gelesen. Ein von der Serverumgebung festgelegter Wert kann hier nicht geändert werden.</string>
     <string name="server_options_confirm_camera_credentials">Das Passwort einer IP-Kamera steht dann in der Befehlszeile ihres Prozesses, wo andere Benutzer des Rechners es lesen können.</string>
     <string name="server_options_confirm_install_tls">Eine neue Installation schaltet TLS nicht mehr selbst ein.</string>
+    <string name="server_options_manifest_flash_label">Einen Firmware-Flash durch ein signiertes Update-Manifest bestätigen lassen</string>
+    <string name="server_options_manifest_flash_help">Standardmäßig aus. Die Liste der vertrauenswürdigen Schlüssel steht in der Konfigurationsdatei des Servers, nicht hier. Ein von der Serverumgebung festgelegter Wert kann hier nicht geändert werden.</string>
+    <string name="server_options_confirm_manifest_flash">Ein Firmware-Flash wird mit einem signierten Update-Manifest akzeptiert und gegen die vertrauenswürdigen Schlüssel des Servers geprüft.</string>
     <string name="home_reset_button">HOME / RESET</string>
     <string name="home_reset_switch_label">HOME/RESET erlauben</string>
     <string name="home_reset_switch_hint">Zeigt eine Schaltfläche, die den gewählten Roboter in seine Nullstellung fährt. Sie bewegt den echten Roboter, fragt deshalb zweimal nach, wirkt nur für Bediener und Administratoren und ist standardmäßig aus.</string>

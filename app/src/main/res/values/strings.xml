@@ -448,6 +448,9 @@
     <string name="server_options_install_help">Safe defaults: both on. The camera option applies the next time a camera process starts; the TLS option is only read at the first start of an installation. A value fixed by the server environment cannot be changed here.</string>
     <string name="server_options_confirm_camera_credentials">The password of an IP camera will be on the command line of its process, where other users of the machine can read it.</string>
     <string name="server_options_confirm_install_tls">A new installation will no longer switch TLS on by itself.</string>
+    <string name="server_options_manifest_flash_label">Let a firmware flash be vouched for by a signed update manifest</string>
+    <string name="server_options_manifest_flash_help">Off by default. The list of trusted keys is set in the configuration file of the server, not here. A value fixed by the server environment cannot be changed here.</string>
+    <string name="server_options_confirm_manifest_flash">A firmware flash will be accepted with a signed update manifest, checked against the trusted keys of the server.</string>
     <string name="home_reset_button">HOME / RESET</string>
     <string name="home_reset_switch_label">Allow HOME/RESET</string>
     <string name="home_reset_switch_hint">Shows a button that takes the selected robot to its zero position. It moves the real robot, so it asks twice, only works for operators and administrators, and is off by default.</string>

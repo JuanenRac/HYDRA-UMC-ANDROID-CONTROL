@@ -448,6 +448,9 @@
     <string name="server_options_install_help">Valori sicuri: entrambe attive. L\'opzione della telecamera vale dal prossimo avvio di un processo di telecamera; quella di TLS viene letta solo al primo avvio di un\'installazione. Un valore fissato dall\'ambiente del server non si può cambiare qui.</string>
     <string name="server_options_confirm_camera_credentials">La password di una telecamera IP si troverà sulla riga di comando del suo processo, dove gli altri utenti della macchina possono leggerla.</string>
     <string name="server_options_confirm_install_tls">Una nuova installazione non attiverà più TLS da sola.</string>
+    <string name="server_options_manifest_flash_label">Consentire che un flash del firmware sia garantito da un manifesto di aggiornamento firmato</string>
+    <string name="server_options_manifest_flash_help">Disattivato per impostazione predefinita. L\'elenco delle chiavi attendibili è nel file di configurazione del server, non qui. Un valore fissato dall\'ambiente del server non può essere modificato da qui.</string>
+    <string name="server_options_confirm_manifest_flash">Un flash del firmware sarà accettato con un manifesto di aggiornamento firmato, verificato con le chiavi attendibili del server.</string>
     <string name="home_reset_button">HOME / RESET</string>
     <string name="home_reset_switch_label">Consenti HOME/RESET</string>
     <string name="home_reset_switch_hint">Mostra un pulsante che porta il robot selezionato alla posizione zero. Muove il robot reale, quindi chiede due conferme, funziona solo per operatori e amministratori ed è disattivato per impostazione predefinita.</string>

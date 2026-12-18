@@ -448,6 +448,9 @@
     <string name="server_options_install_help">Valores seguros: ambas ativas. A opção da câmara aplica-se da próxima vez que um processo de câmara arrancar; a do TLS só é lida no primeiro arranque de uma instalação. Um valor fixado pelo ambiente do servidor não pode ser alterado aqui.</string>
     <string name="server_options_confirm_camera_credentials">A palavra-passe de uma câmara IP ficará na linha de comandos do seu processo, onde os outros utilizadores da máquina a podem ler.</string>
     <string name="server_options_confirm_install_tls">Uma instalação nova deixa de ativar o TLS por si própria.</string>
+    <string name="server_options_manifest_flash_label">Deixar que um flash de firmware seja garantido por um manifesto de atualização assinado</string>
+    <string name="server_options_manifest_flash_help">Desativado por predefinição. A lista de chaves de confiança está no ficheiro de configuração do servidor, não aqui. Um valor fixado pelo ambiente do servidor não pode ser alterado aqui.</string>
+    <string name="server_options_confirm_manifest_flash">Um flash de firmware passa a ser aceite com um manifesto de atualização assinado, verificado com as chaves de confiança do servidor.</string>
     <string name="home_reset_button">HOME / REPOR</string>
     <string name="home_reset_switch_label">Permitir HOME/REPOR</string>
     <string name="home_reset_switch_hint">Mostra um botão que leva o robô selecionado à posição zero. Move o robô real, por isso pede confirmação duas vezes, só funciona para operadores e administradores e vem desativado por predefinição.</string>
