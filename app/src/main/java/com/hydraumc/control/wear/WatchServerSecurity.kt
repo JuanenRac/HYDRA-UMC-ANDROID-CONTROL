@@ -26,6 +26,7 @@ object WatchServerSecurity {
         Triple("logging.redactSecrets", { o: ServerSecurityOptions -> o.logRedaction }, false),
         Triple("camera.credentialsViaEnv", { o: ServerSecurityOptions -> o.cameraCredentialsViaEnv }, false),
         Triple("install.newInstallTls", { o: ServerSecurityOptions -> o.newInstallTls }, false),
+        Triple("updateManifest.flashEnabled", { o: ServerSecurityOptions -> o.manifestFlash }, true),
     )
 
     fun build(options: ServerSecurityOptions, clients: List<ConnectionClient>): WatchServerSecurityStatus {
@@ -33,6 +34,7 @@ object WatchServerSecurity {
         val all = listOf(
             options.healthOpen, options.publishGlobalStop, options.recordAddress, options.cameraOpen, options.wsQueryToken,
             options.logRedaction, options.voiceSignature, options.cameraCredentialsViaEnv, options.newInstallTls,
+            options.manifestFlash,
         )
         return WatchServerSecurityStatus(
             loweredSwitches = lowered,
