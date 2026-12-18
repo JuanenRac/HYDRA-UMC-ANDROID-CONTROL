@@ -166,6 +166,53 @@ class ServerSecurityOptionsTest {
         assertNull(ServerSecurity.patch(fixed, fixed.toValues().copy(cameraCredentialsViaEnv = true, newInstallTls = true)))
     }
 
+    private val withManifest = """{"updateManifest":{"flashEnabled":{"value":false,"source":"default"},"trustedKeysFile":{"configured":false}}}"""
+
+    @Test
+    fun `the flash with a signed update manifest is read, off by default, and a server without it does not show it`() {
+        val o = ServerSecurity.parse(withManifest)!!
+        assertEquals(ServerOption(false, OptionSource.DEFAULT), o.manifestFlash)
+        assertFalse(o.isEmpty)
+        assertFalse(o.toValues().manifestFlash)
+        val old = options()
+        assertNull(old.manifestFlash)
+        assertFalse(old.toValues().manifestFlash)
+        assertNull(ServerSecurity.patch(old, old.toValues().copy(manifestFlash = true)))
+        assertTrue(ServerSecurity.lowerings(old, old.toValues().copy(manifestFlash = true)).isEmpty())
+        val wrongType = ServerSecurity.parse("""{"updateManifest":{"flashEnabled":{"value":"yes","source":"default"}}}""")!!
+        assertNull(wrongType.manifestFlash)
+    }
+
+    @Test
+    fun `turning the flash with a manifest on sends the confirmation and asks first, turning it off sends none and does not ask`() {
+        val o = ServerSecurity.parse(withManifest)!!
+        val on = ServerSecurity.patch(o, o.toValues().copy(manifestFlash = true))!!
+        assertEquals(setOf("updateManifest"), on.keys().asSequence().toSet())
+        assertTrue(on.getJSONObject("updateManifest").getBoolean("flashEnabled"))
+        assertTrue(on.getJSONObject("updateManifest").getBoolean("confirm"))
+        assertEquals(listOf(ProtectionLowering.MANIFEST_FLASH_ON), ServerSecurity.lowerings(o, o.toValues().copy(manifestFlash = true)))
+
+        val enabled = ServerSecurity.parse("""{"updateManifest":{"flashEnabled":{"value":true,"source":"config"}}}""")!!
+        val off = ServerSecurity.patch(enabled, enabled.toValues().copy(manifestFlash = false))!!
+        assertFalse(off.getJSONObject("updateManifest").getBoolean("flashEnabled"))
+        assertFalse(off.getJSONObject("updateManifest").has("confirm"))
+        assertTrue(ServerSecurity.lowerings(enabled, enabled.toValues().copy(manifestFlash = false)).isEmpty())
+    }
+
+    @Test
+    fun `the flash with a manifest changes nothing when untouched or fixed by the environment of the server`() {
+        val o = ServerSecurity.parse(withManifest)!!
+        assertNull(ServerSecurity.patch(o, o.toValues()))
+        val fixed = ServerSecurity.parse("""{"updateManifest":{"flashEnabled":{"value":true,"source":"env"}}}""")!!
+        assertTrue(fixed.manifestFlash!!.locked)
+        assertNull(ServerSecurity.patch(fixed, fixed.toValues().copy(manifestFlash = false)))
+        assertTrue(ServerSecurity.lowerings(fixed, fixed.toValues().copy(manifestFlash = false)).isEmpty())
+        // another change in the same save never carries the confirmation of this switch
+        val other = ServerSecurity.parse("""{"health":{"open":{"value":false,"source":"default"}},"updateManifest":{"flashEnabled":{"value":false,"source":"default"}}}""")!!
+        val body = ServerSecurity.patch(other, other.toValues().copy(healthOpen = true))!!
+        assertFalse(body.has("updateManifest"))
+    }
+
     @Test
     fun `the client header carries the type and the version, and a strange version is left out`() {
         assertEquals("android/0.7.5", HydraApiClient.clientHeaderValue("0.7.5"))

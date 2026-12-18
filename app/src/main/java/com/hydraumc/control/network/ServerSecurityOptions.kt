@@ -3,7 +3,8 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
-// Nine switches of the server (GET/PUT /api/admin/server-config): the health route without a sign-in, the announcement of the
+// Ten switches of the server (GET/PUT /api/admin/server-config): the flash with a signed update manifest (off by default; turning it on
+// sends the confirmation the server asks for), the health route without a sign-in, the announcement of the
 // global stop, the address kept in the history of connections, the camera pictures without a ticket, a token in the WebSocket
 // address, the blanking of secrets in the log, the signature of a spoken confirmation, the password of an IP camera handed over through
 // the environment of its process and TLS switched on by a new installation. The reading is tolerant: a server that
@@ -32,10 +33,12 @@ data class ServerSecurityOptions(
     val voiceSignature: ServerOption?,
     val cameraCredentialsViaEnv: ServerOption? = null,
     val newInstallTls: ServerOption? = null,
+    /** `updateManifest.flashEnabled`: whether a firmware flash may be vouched for by a signed update manifest (off by default). */
+    val manifestFlash: ServerOption? = null,
 ) {
     /** True when the server reports none of them (a server that predates all of these options). */
     val isEmpty: Boolean
-        get() = listOf(healthOpen, publishGlobalStop, recordAddress, cameraOpen, wsQueryToken, logRedaction, voiceSignature, cameraCredentialsViaEnv, newInstallTls).all { it == null }
+        get() = listOf(healthOpen, publishGlobalStop, recordAddress, cameraOpen, wsQueryToken, logRedaction, voiceSignature, cameraCredentialsViaEnv, newInstallTls, manifestFlash).all { it == null }
 
     /** The values as the screen starts with them; an option the server does not report keeps its safe value. */
     fun toValues(): ServerSecurityValues = ServerSecurityValues(
@@ -48,6 +51,7 @@ data class ServerSecurityOptions(
         voiceSignature = voiceSignature?.value ?: false,
         cameraCredentialsViaEnv = cameraCredentialsViaEnv?.value ?: true,
         newInstallTls = newInstallTls?.value ?: true,
+        manifestFlash = manifestFlash?.value ?: false,
     )
 }
 
@@ -62,10 +66,11 @@ data class ServerSecurityValues(
     val voiceSignature: Boolean,
     val cameraCredentialsViaEnv: Boolean = true,
     val newInstallTls: Boolean = true,
+    val manifestFlash: Boolean = false,
 )
 
 /** The changes that lower the protection of the server; the screen has a sentence for each. */
-enum class ProtectionLowering { HEALTH_OPEN, RECORD_ADDRESS, CAMERA_OPEN, WS_QUERY_TOKEN, LOG_REDACTION_OFF, VOICE_SIGNATURE_OFF, CAMERA_CREDENTIALS_IN_ARGUMENTS, NEW_INSTALL_TLS_OFF }
+enum class ProtectionLowering { HEALTH_OPEN, RECORD_ADDRESS, CAMERA_OPEN, WS_QUERY_TOKEN, LOG_REDACTION_OFF, VOICE_SIGNATURE_OFF, CAMERA_CREDENTIALS_IN_ARGUMENTS, NEW_INSTALL_TLS_OFF, MANIFEST_FLASH_ON }
 
 /** Why the options could not be read or saved, for the sentence the screen shows. */
 enum class ServerOptionsFailure { UNAVAILABLE, SESSION, FORBIDDEN, NETWORK, OTHER }
@@ -100,6 +105,7 @@ object ServerSecurity {
             voiceSignature = option(root.optJSONObject("voice")?.optJSONObject("requireSignature")),
             cameraCredentialsViaEnv = option(root.optJSONObject("camera")?.optJSONObject("credentialsViaEnv")),
             newInstallTls = option(root.optJSONObject("install")?.optJSONObject("newInstallTls")),
+            manifestFlash = option(root.optJSONObject("updateManifest")?.optJSONObject("flashEnabled")),
         )
     }
 
@@ -123,6 +129,9 @@ object ServerSecurity {
         put("voice", "requireSignature", current.voiceSignature, next.voiceSignature)
         put("camera", "credentialsViaEnv", current.cameraCredentialsViaEnv, next.cameraCredentialsViaEnv)
         put("install", "newInstallTls", current.newInstallTls, next.newInstallTls)
+        put("updateManifest", "flashEnabled", current.manifestFlash, next.manifestFlash)
+        // Turning the flash with a signed manifest on is refused (400) without the confirmation the person gave on the screen.
+        if (body.has("updateManifest") && next.manifestFlash) body.getJSONObject("updateManifest").put("confirm", true)
         return if (body.length() == 0) null else body
     }
 
@@ -142,6 +151,7 @@ object ServerSecurity {
             if (falls(current.voiceSignature, next.voiceSignature)) add(ProtectionLowering.VOICE_SIGNATURE_OFF)
             if (falls(current.cameraCredentialsViaEnv, next.cameraCredentialsViaEnv)) add(ProtectionLowering.CAMERA_CREDENTIALS_IN_ARGUMENTS)
             if (falls(current.newInstallTls, next.newInstallTls)) add(ProtectionLowering.NEW_INSTALL_TLS_OFF)
+            if (rises(current.manifestFlash, next.manifestFlash)) add(ProtectionLowering.MANIFEST_FLASH_ON)
         }
     }
 }

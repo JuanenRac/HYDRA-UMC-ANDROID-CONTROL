@@ -448,6 +448,9 @@
     <string name="server_options_install_help">安全な既定値：どちらもオン。カメラの設定は次にカメラのプロセスが起動するときに適用され、TLS の設定はインストールの初回起動時にのみ読み込まれます。サーバーの環境で固定された値はここでは変更できません。</string>
     <string name="server_options_confirm_camera_credentials">IP カメラのパスワードが、同じマシンの他のユーザーが読めるプロセスのコマンドラインに載ります。</string>
     <string name="server_options_confirm_install_tls">新規インストールは自動的に TLS を有効にしなくなります。</string>
+    <string name="server_options_manifest_flash_label">署名付き更新マニフェストでファームウェアの書き込みを保証できるようにする</string>
+    <string name="server_options_manifest_flash_help">初期状態ではオフです。信頼する鍵の一覧はサーバーの設定ファイルで指定し、ここでは変更できません。サーバー環境で固定された値はここから変更できません。</string>
+    <string name="server_options_confirm_manifest_flash">ファームウェアの書き込みが、署名付き更新マニフェストで受け付けられ、サーバーの信頼する鍵で検証されます。</string>
     <string name="home_reset_button">HOME / リセット</string>
     <string name="home_reset_switch_label">HOME/リセットを許可</string>
     <string name="home_reset_switch_hint">選択したロボットをゼロ位置へ移動するボタンを表示します。実機が動くため確認を2回求め、オペレーターと管理者のみが使え、初期設定ではオフです。</string>
