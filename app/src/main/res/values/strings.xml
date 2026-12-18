@@ -911,4 +911,9 @@
     <string name="device_update_other_signer">The file is not signed like the installed app. Nothing was installed.</string>
     <string name="device_update_not_newer">The file is not newer than the installed app.</string>
     <string name="device_update_installer">Android could not open the installer.</string>
+    <string name="server_options_signin_hint">To turn this on, sign in again with your password and a code from your authenticator app.</string>
+    <string name="server_options_signin_no_second_factor">This needs two-step sign-in on your account. Turn it on first.</string>
+    <string name="server_options_signin_wrong">The password or the code is not right.</string>
+    <string name="server_options_signin_locked">Too many wrong attempts. Wait a while and try again.</string>
+    <string name="server_options_signin_failed">The sign-in could not be checked. Nothing was changed.</string>
 </resources>

@@ -911,4 +911,9 @@
     <string name="device_update_other_signer">Die Datei ist nicht wie die installierte App signiert. Es wurde nichts installiert.</string>
     <string name="device_update_not_newer">Die Datei ist nicht neuer als die installierte App.</string>
     <string name="device_update_installer">Android konnte das Installationsprogramm nicht öffnen.</string>
+    <string name="server_options_signin_hint">Zum Einschalten melde dich erneut mit deinem Passwort und einem Code aus deiner Authenticator-App an.</string>
+    <string name="server_options_signin_no_second_factor">Dafür braucht dein Konto die Anmeldung in zwei Schritten. Schalte sie zuerst ein.</string>
+    <string name="server_options_signin_wrong">Das Passwort oder der Code stimmt nicht.</string>
+    <string name="server_options_signin_locked">Zu viele Fehlversuche. Warte kurz und versuche es erneut.</string>
+    <string name="server_options_signin_failed">Die Anmeldung konnte nicht geprüft werden. Nichts wurde geändert.</string>
 </resources>

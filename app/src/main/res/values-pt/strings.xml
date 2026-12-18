@@ -911,4 +911,9 @@
     <string name="device_update_other_signer">O ficheiro não está assinado como a aplicação instalada. Nada foi instalado.</string>
     <string name="device_update_not_newer">O ficheiro não é mais recente do que a aplicação instalada.</string>
     <string name="device_update_installer">O Android não conseguiu abrir o instalador.</string>
+    <string name="server_options_signin_hint">Para ativar, inicie sessão novamente com a sua palavra-passe e um código da aplicação de autenticação.</string>
+    <string name="server_options_signin_no_second_factor">É necessária a verificação em dois passos na sua conta. Ative-a primeiro.</string>
+    <string name="server_options_signin_wrong">A palavra-passe ou o código não estão corretos.</string>
+    <string name="server_options_signin_locked">Demasiadas tentativas falhadas. Aguarde um momento e tente novamente.</string>
+    <string name="server_options_signin_failed">Não foi possível verificar o início de sessão. Nada foi alterado.</string>
 </resources>
