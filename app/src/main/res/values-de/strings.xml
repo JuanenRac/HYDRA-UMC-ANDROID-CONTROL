@@ -916,4 +916,11 @@
     <string name="server_options_signin_wrong">Das Passwort oder der Code stimmt nicht.</string>
     <string name="server_options_signin_locked">Zu viele Fehlversuche. Warte kurz und versuche es erneut.</string>
     <string name="server_options_signin_failed">Die Anmeldung konnte nicht geprüft werden. Nichts wurde geändert.</string>
+    <string name="access_motion_label">Bewegungen mit Voreinstellungen (Version 2.0)</string>
+    <string name="access_motion_hint">Ab Werk aus. Wenn der Server es anbietet, werden einfache Jogs, die Gelenke und das Zurücksetzen des Arms mit der hier gewählten Voreinstellung gesendet, und der Server begrenzt sie auf die Grenzen der Maschine. Andere Bewegungen und STOP funktionieren wie immer. Nie an einem echten Roboter erprobt.</string>
+    <string name="access_motion_preset_slow">Langsam</string>
+    <string name="access_motion_preset_medium">Mittel</string>
+    <string name="access_motion_preset_fast">Schnell</string>
+    <string name="access_motion_server_yes">Dieser Server nimmt sie an.</string>
+    <string name="access_motion_server_no">Dieser Server nimmt sie nicht an: Die Bewegungen werden wie immer gesendet.</string>
 </resources>

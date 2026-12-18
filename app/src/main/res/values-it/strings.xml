@@ -916,4 +916,11 @@
     <string name="server_options_signin_wrong">La password o il codice non sono corretti.</string>
     <string name="server_options_signin_locked">Troppi tentativi errati. Attendi un momento e riprova.</string>
     <string name="server_options_signin_failed">Non è stato possibile verificare l\'accesso. Non è stato modificato nulla.</string>
+    <string name="access_motion_label">Movimenti con preimpostazioni (versione 2.0)</string>
+    <string name="access_motion_hint">Disattivato di default. Quando il server lo annuncia, i jog semplici, i giunti e il reset del braccio vengono inviati con la preimpostazione scelta qui, e il server li riduce ai limiti della macchina. Gli altri movimenti e STOP funzionano come sempre. Mai provato su un robot reale.</string>
+    <string name="access_motion_preset_slow">Lento</string>
+    <string name="access_motion_preset_medium">Medio</string>
+    <string name="access_motion_preset_fast">Veloce</string>
+    <string name="access_motion_server_yes">Questo server li accetta.</string>
+    <string name="access_motion_server_no">Questo server non li accetta: i movimenti sono inviati come sempre.</string>
 </resources>

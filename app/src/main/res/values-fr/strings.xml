@@ -916,4 +916,11 @@
     <string name="server_options_signin_wrong">Le mot de passe ou le code est incorrect.</string>
     <string name="server_options_signin_locked">Trop de tentatives erronées. Patiente un moment et réessaie.</string>
     <string name="server_options_signin_failed">La connexion n\'a pas pu être vérifiée. Rien n\'a été changé.</string>
+    <string name="access_motion_label">Mouvements avec préréglages (version 2.0)</string>
+    <string name="access_motion_hint">Désactivé par défaut. Quand le serveur l\'annonce, les jogs simples, les articulations et la réinitialisation du bras sont envoyés avec le préréglage choisi ici, et le serveur les limite à ceux de la machine. Les autres mouvements et STOP fonctionnent comme toujours. Jamais essayé sur un vrai robot.</string>
+    <string name="access_motion_preset_slow">Lent</string>
+    <string name="access_motion_preset_medium">Moyen</string>
+    <string name="access_motion_preset_fast">Rapide</string>
+    <string name="access_motion_server_yes">Ce serveur les accepte.</string>
+    <string name="access_motion_server_no">Ce serveur ne les accepte pas : les mouvements sont envoyés comme toujours.</string>
 </resources>

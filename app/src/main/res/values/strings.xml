@@ -916,4 +916,11 @@
     <string name="server_options_signin_wrong">The password or the code is not right.</string>
     <string name="server_options_signin_locked">Too many wrong attempts. Wait a while and try again.</string>
     <string name="server_options_signin_failed">The sign-in could not be checked. Nothing was changed.</string>
+    <string name="access_motion_label">Moves with presets (version 2.0)</string>
+    <string name="access_motion_hint">Off by default. When the server announces it, plain jogs, the joints and the reset of the arm are sent with the preset chosen here, and the server clips them to the limits of the machine. Other moves and STOP work as always. Never tried on a real robot.</string>
+    <string name="access_motion_preset_slow">Slow</string>
+    <string name="access_motion_preset_medium">Medium</string>
+    <string name="access_motion_preset_fast">Fast</string>
+    <string name="access_motion_server_yes">This server accepts them.</string>
+    <string name="access_motion_server_no">This server does not accept them: the moves are sent as always.</string>
 </resources>

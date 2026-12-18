@@ -28,6 +28,8 @@ private val KEY_CONFIRM_PLAY = booleanPreferencesKey("confirm_play")
 /** Preference key for Listen only (off until the person turns it on). */
 private val KEY_LISTEN_ONLY = booleanPreferencesKey("listen_only")
 private val KEY_LISTEN_ONLY_SERVERS = stringSetPreferencesKey("listen_only_servers")
+/** Preference key for the preset of the motion requests of version 2.0. */
+private val KEY_MOTION_PRESET = stringPreferencesKey("motion_preset")
 /** Preference key for the HOME/RESET switch (off until the person turns it on). */
 private val KEY_HOME_RESET = booleanPreferencesKey("home_reset_enabled")
 
@@ -89,6 +91,13 @@ class ConnectionPrefs(private val context: Context) {
         context.connectionDataStore.edit { prefs -> prefs[KEY_LISTEN_ONLY_SERVERS] = ListenOnly.cleanServers(servers) }
     }
 
+    /** The preset of the motion requests of version 2.0; the slow one before any choice. */
+    suspend fun loadMotionPreset(): String = MotionPresets.cleanPreset(context.connectionDataStore.data.first()[KEY_MOTION_PRESET])
+
+    suspend fun saveMotionPreset(preset: String) {
+        context.connectionDataStore.edit { prefs -> prefs[KEY_MOTION_PRESET] = MotionPresets.cleanPreset(preset) }
+    }
+
     /** Whether HOME/RESET is switched on; [default] (off in the contract) before any choice. */
     suspend fun loadHomeReset(default: Boolean): Boolean = context.connectionDataStore.data.first()[KEY_HOME_RESET] ?: default
 
@@ -120,6 +129,7 @@ class ConnectionPrefs(private val context: Context) {
     /** The names of the switches kept with [loadFlag] and [saveFlag]. */
     object Flags {
         const val DEAD_MAN_JOG = "dead_man_jog"
+        const val MOTION_V2 = "motion_v2"
         const val LINK_BLOCK_JOG = "link_block_jog"
         const val LINK_INDICATOR = "link_indicator"
         const val FILTER_OBSCURED_TOUCHES = "filter_obscured_touches"

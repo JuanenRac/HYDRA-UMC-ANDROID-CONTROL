@@ -916,4 +916,11 @@
     <string name="server_options_signin_wrong">La contraseña o el código no son correctos.</string>
     <string name="server_options_signin_locked">Demasiados intentos fallidos. Espera un momento y vuelve a intentarlo.</string>
     <string name="server_options_signin_failed">No se pudo comprobar el inicio de sesión. No se ha cambiado nada.</string>
+    <string name="access_motion_label">Movimientos con preajustes (versión 2.0)</string>
+    <string name="access_motion_hint">Apagado de fábrica. Cuando el servidor lo anuncia, los jogs simples, las articulaciones y el reinicio del brazo se envían con el preajuste elegido aquí, y el servidor los recorta a los límites de la máquina. Los demás movimientos y el STOP funcionan como siempre. Nunca probado en un robot real.</string>
+    <string name="access_motion_preset_slow">Lento</string>
+    <string name="access_motion_preset_medium">Medio</string>
+    <string name="access_motion_preset_fast">Rápido</string>
+    <string name="access_motion_server_yes">Este servidor los admite.</string>
+    <string name="access_motion_server_no">Este servidor no los admite: los movimientos se envían como siempre.</string>
 </resources>

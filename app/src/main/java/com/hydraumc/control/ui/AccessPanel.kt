@@ -169,6 +169,32 @@ fun AccessPanel(viewModel: RobotViewModel, robotId: Int, nowMs: Long) {
                     }
                     Text(stringResource(R.string.access_listen_only_server_hint), color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                 }
+                // Motion requests of version 2.0 with a preset (off by default).
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Switch(checked = viewModel.motionV2.value, onCheckedChange = { viewModel.setMotionV2(it) })
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(stringResource(R.string.access_motion_label), color = Color.White, style = MaterialTheme.typography.bodyMedium)
+                }
+                Text(stringResource(R.string.access_motion_hint), color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                if (viewModel.motionV2.value) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(
+                            "slow" to R.string.access_motion_preset_slow,
+                            "medium" to R.string.access_motion_preset_medium,
+                            "fast" to R.string.access_motion_preset_fast,
+                        ).forEach { (preset, label) ->
+                            if (viewModel.motionPreset.value == preset) {
+                                Button(onClick = { viewModel.setMotionPreset(preset) }) { Text(stringResource(label)) }
+                            } else {
+                                OutlinedButton(onClick = { viewModel.setMotionPreset(preset) }) { Text(stringResource(label)) }
+                            }
+                        }
+                    }
+                    viewModel.motionAnnounced.value?.let { announced ->
+                        Text(stringResource(if (announced) R.string.access_motion_server_yes else R.string.access_motion_server_no), color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
                 // Whether PLAY asks first.
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
