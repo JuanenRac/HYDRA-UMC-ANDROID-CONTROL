@@ -45,10 +45,10 @@ class WatchServerSecurityTest {
     fun `an option on the value that lowers the protection is listed with the id the server uses`() {
         val options = protectedOptions().copy(
             healthOpen = option(true), recordAddress = option(true), cameraOpen = option(true), wsQueryToken = option(true),
-            logRedaction = option(false), cameraCredentialsViaEnv = option(false), newInstallTls = option(false),
+            logRedaction = option(false), cameraCredentialsViaEnv = option(false), newInstallTls = option(false), manifestFlash = option(true),
         )
         assertEquals(
-            listOf("health.open", "connections.recordAddress", "camera.open", "websocket.allowQueryToken", "logging.redactSecrets", "camera.credentialsViaEnv", "install.newInstallTls"),
+            listOf("health.open", "connections.recordAddress", "camera.open", "websocket.allowQueryToken", "logging.redactSecrets", "camera.credentialsViaEnv", "install.newInstallTls", "updateManifest.flashEnabled"),
             WatchServerSecurity.build(options, emptyList()).loweredSwitches,
         )
     }
@@ -71,8 +71,14 @@ class WatchServerSecurityTest {
 
     @Test
     fun `the options the environment fixes are counted`() {
-        val options = protectedOptions().copy(healthOpen = option(false, OptionSource.ENV), logRedaction = option(true, OptionSource.ENV), voiceSignature = option(false, OptionSource.CONFIG))
-        assertEquals(2, WatchServerSecurity.build(options, emptyList()).lockedSwitches)
+        val options = protectedOptions().copy(
+            healthOpen = option(false, OptionSource.ENV), logRedaction = option(true, OptionSource.ENV), voiceSignature = option(false, OptionSource.CONFIG),
+            manifestFlash = option(false, OptionSource.ENV),
+        )
+        assertEquals(3, WatchServerSecurity.build(options, emptyList()).lockedSwitches)
+        // The flash with a signed manifest off (its default) is protected, and a server that does not report it lists nothing.
+        assertEquals(emptyList<String>(), WatchServerSecurity.build(options, emptyList()).loweredSwitches)
+        assertEquals(emptyList<String>(), WatchServerSecurity.build(options.copy(manifestFlash = null), emptyList()).loweredSwitches)
     }
 
     @Test
