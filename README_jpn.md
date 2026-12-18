@@ -176,7 +176,7 @@ JDK 21 と Android SDK（Android Studio に両方含まれます）、および 
 
 ## 🧪 テスト
 
-`./gradlew testDebugUnitTest` で自動テスト 900 件を実行します。 ハードウェアも、このマシンの外にあるものも必要ありません。
+`./gradlew testDebugUnitTest` で自動テスト 906 件を実行します。 ハードウェアも、このマシンの外にあるものも必要ありません。
 
 CI は `HYDRA_UMC_CI=1 python tools/ci_validate.py` を実行し、マニフェスト、文書、8 つの README、図を検査します。
 
