@@ -47,6 +47,7 @@ import com.hydraumc.control.network.ServerOption
 import com.hydraumc.control.network.ServerOptionsFailure
 import com.hydraumc.control.network.ServerSecurity
 import com.hydraumc.control.network.ServerSecurityValues
+import com.hydraumc.control.network.SignInNeeds
 import com.hydraumc.control.network.SignInProof
 import com.hydraumc.control.network.SignInRefusal
 import com.hydraumc.control.ui.theme.HydraButton
@@ -167,7 +168,7 @@ fun ServerOptionsSection(viewModel: RobotViewModel) {
     }
 
     asking?.let { list ->
-        val needs = current?.signInNeeds
+        val needs = current?.let { SignInNeeds() }
         val asksSignIn = ProtectionLowering.MANIFEST_FLASH_ON in list && needs != null && needs.any
         val proof = SignInProof(viewModel.loginUsername.value, password, code)
         fun close() {

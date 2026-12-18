@@ -15,6 +15,7 @@ import com.hydraumc.control.network.ConnectionHistory
 import com.hydraumc.control.network.ConnectionsFailure
 import com.hydraumc.control.network.HydraApiException
 import com.hydraumc.control.network.RecentSignIn
+import com.hydraumc.control.network.SignInNeeds
 import com.hydraumc.control.network.SignInProof
 import com.hydraumc.control.network.SignInRefusal
 import com.hydraumc.control.network.SafetyLimitsAdmin
@@ -203,7 +204,7 @@ class AdminReadings(
             try {
                 if (ServerSecurity.turnsManifestFlashOn(body)) {
                     // Nothing is sent without a recent sign-in with the password and the code, as the web app asks.
-                    val refusal = RecentSignIn.prove(current.signInNeeds, proof, { api.totpStatus().enabled }, { user, password, code -> api.login(user, password, code) })
+                    val refusal = RecentSignIn.prove(SignInNeeds(), proof, { api.totpStatus().enabled }, { user, password, code -> api.login(user, password, code) })
                     if (refusal != null) {
                         serverOptionsSignInRefusal.value = refusal
                         return@launch
