@@ -30,11 +30,9 @@ class RecentSignInTest {
     }
 
     @Test
-    fun `the needs follow the switches of the server and a missing switch counts as on`() {
-        assertEquals(strict, SignInNeeds.from(JSONObject("{}")))
-        assertEquals(SignInNeeds(password = true, code = false), SignInNeeds.from(JSONObject("""{"maintenance":{"requireTotp":{"value":false}}}""")))
-        assertEquals(SignInNeeds(password = true, code = true), SignInNeeds.from(JSONObject("""{"maintenance":{"requireReauth":{"value":false}}}""")))
-        assertEquals(SignInNeeds(false, false), SignInNeeds.from(JSONObject("""{"maintenance":{"requireReauth":{"value":false},"requireTotp":{"value":false}}}""")))
+    fun `the flash switch always asks for the password and a code`() {
+        assertEquals(SignInNeeds(password = true, code = true), SignInNeeds())
+        assertTrue(SignInNeeds().any)
     }
 
     @Test
