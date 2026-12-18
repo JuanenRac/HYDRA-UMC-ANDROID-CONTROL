@@ -15,6 +15,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
@@ -33,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.hydraumc.control.R
 import com.hydraumc.control.network.OptionSource
@@ -108,6 +114,7 @@ fun ServerOptionsSection(viewModel: RobotViewModel) {
     var asking by remember { mutableStateOf<List<ProtectionLowering>?>(null) }
     var password by remember { mutableStateOf("") }
     var code by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) { viewModel.refreshServerOptions() }
 
@@ -167,6 +174,7 @@ fun ServerOptionsSection(viewModel: RobotViewModel) {
             asking = null
             password = ""
             code = ""
+            passwordVisible = false
         }
         StopAlertDialog(
             onDismissRequest = { close() },
@@ -180,7 +188,15 @@ fun ServerOptionsSection(viewModel: RobotViewModel) {
                         if (needs.password) {
                             OutlinedTextField(
                                 value = password, onValueChange = { password = it }, label = { Text(stringResource(R.string.password_label)) }, singleLine = true,
-                                visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                                trailingIcon = {
+                                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                        Icon(
+                                            if (passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                            contentDescription = stringResource(if (passwordVisible) R.string.hide_password else R.string.show_password),
+                                        )
+                                    }
+                                },
+                                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
