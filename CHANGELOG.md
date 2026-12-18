@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- **The copy of the recorded server answers matches the SDK again:** it includes the answers of the order that resets the operator PIN of the display. Nothing changes on the screen.
+
 - **Moves with presets (motion request of version 2.0), off by default:** the access options have the switch and the preset (slow, medium or fast). With it on, and only when the server announces the capability, plain jogs, the joints and the reset of the arm go out as `POST /api/robot/{id}/motion`; the server clips them to the limits of the machine. Jogs that move an axis and carry joints solved by the phone, the XY table and STOP are sent as before. The texts are in the eight languages. Evidence: simulator.
 
 ## [0.8.1.3] - Recent sign-in for the firmware flash switch, sync with the server and current tools
