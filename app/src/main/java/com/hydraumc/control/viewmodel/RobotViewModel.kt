@@ -24,6 +24,7 @@ import com.hydraumc.control.network.AuthManager
 import com.hydraumc.control.network.AuthPrefs
 import com.hydraumc.control.network.AuthStore
 import com.hydraumc.control.network.ListenOnly
+import com.hydraumc.control.network.MotionPresets
 import com.hydraumc.control.network.LoginCheck
 import com.hydraumc.control.network.SignInResult
 import com.hydraumc.control.network.SessionRenewer
@@ -313,6 +314,10 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     val confirmPlay = mutableStateOf(true)
     @Volatile private var confirmPlayTouched = false
     /** Listen only: no command leaves the app except STOP and the safe-mode disable. Off by default; kept across restarts. */
+    /** Motion requests of version 2.0: off by default. [motionAnnounced] is what the server said (null before it was asked). */
+    val motionV2 = mutableStateOf(false)
+    val motionPreset = mutableStateOf("slow")
+    val motionAnnounced = mutableStateOf<Boolean?>(null)
     val listenOnly = mutableStateOf(false)
     @Volatile private var listenOnlyTouched = false
     /** The general switch and the servers that have their own: [listenOnly] is what holds for the server in use (either of them). */
@@ -874,6 +879,9 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             val listenOnlySaved = prefs.loadListenOnly()
             val listenOnlyServersSaved = prefs.loadListenOnlyServers()
             if (!listenOnlyTouched) { listenOnlyGeneral = listenOnlySaved; listenOnlyServers.value = listenOnlyServersSaved; refreshListenOnly() }
+            val motionPresetSaved = prefs.loadMotionPreset()
+            loadSwitchUnlessTouched("motion_preset", true) { motionPreset.value = motionPresetSaved; MotionPresets.preset = motionPresetSaved }
+            loadSwitchUnlessTouched(ConnectionPrefs.Flags.MOTION_V2, prefs.loadFlag(ConnectionPrefs.Flags.MOTION_V2, false)) { motionV2.value = it; MotionPresets.enabled = it }
             val homeResetSaved = prefs.loadHomeReset(RobotCommandContract.HOME_RESET_ENABLED_BY_DEFAULT)
             if (!homeResetTouched) homeResetEnabled.value = homeResetSaved
             loadSwitchUnlessTouched(ConnectionPrefs.Flags.DEAD_MAN_JOG, prefs.loadFlag(ConnectionPrefs.Flags.DEAD_MAN_JOG, RobotCommandContract.DEAD_MAN_JOG_ENABLED_BY_DEFAULT)) { deadMan.enabled.value = it }
@@ -1905,6 +1913,19 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     }
 
     /** Switches Listen only and keeps the choice. A jog that is held stops when it is switched on. */
+    fun setMotionV2(on: Boolean) {
+        touchSwitch(ConnectionPrefs.Flags.MOTION_V2) { motionV2.value = on; MotionPresets.enabled = on }
+        motionAnnounced.value = null
+        saveInOrder { prefs.saveFlag(ConnectionPrefs.Flags.MOTION_V2, on) }
+        if (on) refreshAccess()
+    }
+
+    fun setMotionPreset(preset: String) {
+        val chosen = MotionPresets.cleanPreset(preset)
+        touchSwitch("motion_preset") { motionPreset.value = chosen; MotionPresets.preset = chosen }
+        saveInOrder { prefs.saveMotionPreset(chosen) }
+    }
+
     fun setListenOnly(on: Boolean) {
         listenOnlyTouched = true
         listenOnlyGeneral = on
@@ -2346,6 +2367,18 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                     val list = client.getClaims()
                     if (stale(client)) return@launch
                     claims.value = list
+                } catch (e: HydraApiException) {
+                    if (stale(client)) return@launch
+                    if (e.isSessionProblem) renewSessionOrLogout()
+                } catch (_: Exception) {
+                }
+            }
+            // Only asked while the option is on.
+            if (motionV2.value) {
+                try {
+                    val announced = client.refreshMotionCapability()
+                    if (stale(client)) return@launch
+                    motionAnnounced.value = announced
                 } catch (e: HydraApiException) {
                     if (stale(client)) return@launch
                     if (e.isSessionProblem) renewSessionOrLogout()

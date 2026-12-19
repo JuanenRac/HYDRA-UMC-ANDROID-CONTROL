@@ -916,4 +916,11 @@
     <string name="server_options_signin_wrong">密码或验证码不正确。</string>
     <string name="server_options_signin_locked">错误尝试次数过多。请稍候再试。</string>
     <string name="server_options_signin_failed">无法核实登录。未做任何更改。</string>
+    <string name="access_motion_label">带预设的运动（2.0 版）</string>
+    <string name="access_motion_hint">默认关闭。当服务器声明支持时，简单点动、关节和机械臂复位会带上此处选择的预设发送，服务器按机器限值进行限制。其他运动和急停照常工作。从未在真实机器人上测试。</string>
+    <string name="access_motion_preset_slow">慢速</string>
+    <string name="access_motion_preset_medium">中速</string>
+    <string name="access_motion_preset_fast">快速</string>
+    <string name="access_motion_server_yes">此服务器接受此类请求。</string>
+    <string name="access_motion_server_no">此服务器不接受此类请求：运动指令按原方式发送。</string>
 </resources>

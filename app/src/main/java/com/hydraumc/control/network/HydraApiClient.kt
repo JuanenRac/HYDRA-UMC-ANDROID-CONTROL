@@ -348,15 +348,43 @@ class HydraApiClient(
      */
     suspend fun postRobotCommand(robotId: Int, payload: JSONObject, urgent: Boolean = false, ifMatch: String? = null): JSONObject =
         withContext(Dispatchers.IO) {
+            val command = numbered(payload)
+            // The motion request of version 2.0 when it is on here and the server announces it (MotionPresets).
+            val motion = if (MotionPresets.enabled && motionAnnounced) MotionPresets.requestFor(command, MotionPresets.preset) else null
+            if (motion != null && command.has("seq")) motion.put("seq", command.get("seq"))
+            // The body of the version 2.0 request is closed: the controller goes in its header only.
+            val body = motion ?: command.put("controllerId", SessionController.id)
             val request = Request.Builder()
-                .url("$baseUrl/api/robot/$robotId/command")
+                .url(if (motion != null) "$baseUrl/api/robot/$robotId/motion" else "$baseUrl/api/robot/$robotId/command")
                 .header("Authorization", "Bearer ${authToken ?: ""}")
                 .header("X-Controller-Id", SessionController.id)
                 .apply { if (ifMatch != null) header("If-Match", ifMatch) }
-                .post(numbered(payload).put("controllerId", SessionController.id).toString().toRequestBody(JSON_MEDIA_TYPE))
+                .post(body.toString().toRequestBody(JSON_MEDIA_TYPE))
                 .build()
-            executeExpectingJson(request, if (urgent) urgentClient() else client)
+            try {
+                executeExpectingJson(request, if (urgent) urgentClient() else client)
+            } catch (e: HydraApiException) {
+                // Switched off on the server in the meantime: nothing moved, and the next command goes out in version 1.
+                if (motion != null && e.serverCode == "motion-v2-disabled") motionAnnounced = false
+                throw e
+            }
         }
+
+    /** Whether this server was last seen to take motion requests of version 2.0 (false until it says so). */
+    @Volatile
+    var motionAnnounced: Boolean = false
+        private set
+
+    /** Asks GET /api/motion/capability; a server without the route, or that cannot be reached, does not announce it. */
+    suspend fun refreshMotionCapability(): Boolean {
+        motionAnnounced = try {
+            typedCall { api -> api.getMotionCapability().motionV2 }
+        } catch (e: HydraApiException) {
+            if (e.isSessionProblem) throw e
+            false
+        }
+        return motionAnnounced
+    }
 
     /** Puts the next `seq` on a motion command (or a stop), so the server can order them; any other command goes out as it is. */
     private fun numbered(payload: JSONObject): JSONObject {

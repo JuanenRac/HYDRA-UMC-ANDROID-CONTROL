@@ -916,4 +916,11 @@
     <string name="server_options_signin_wrong">A palavra-passe ou o código não estão corretos.</string>
     <string name="server_options_signin_locked">Demasiadas tentativas falhadas. Aguarde um momento e tente novamente.</string>
     <string name="server_options_signin_failed">Não foi possível verificar o início de sessão. Nada foi alterado.</string>
+    <string name="access_motion_label">Movimentos com predefinições (versão 2.0)</string>
+    <string name="access_motion_hint">Desligado de origem. Quando o servidor o anuncia, os jogs simples, as articulações e a reposição do braço são enviados com a predefinição escolhida aqui, e o servidor limita-os aos limites da máquina. Os outros movimentos e o STOP funcionam como sempre. Nunca experimentado num robô real.</string>
+    <string name="access_motion_preset_slow">Lento</string>
+    <string name="access_motion_preset_medium">Médio</string>
+    <string name="access_motion_preset_fast">Rápido</string>
+    <string name="access_motion_server_yes">Este servidor aceita-os.</string>
+    <string name="access_motion_server_no">Este servidor não os aceita: os movimentos são enviados como sempre.</string>
 </resources>
