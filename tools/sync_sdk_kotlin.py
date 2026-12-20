@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # =============================================================================
 # HYDRA-UMC-ANDROID-CONTROL - tools/sync_sdk_kotlin.py
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """Keeps the Kotlin code the HYDRA-UMC apps share identical to the one in the SDK (clients/kotlin_app_common).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # =============================================================================
 # HYDRA-UMC-ANDROID-CONTROL - tools/gen_command_contract.py
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """Writes the robot command constants of the app from docs/robot_command_contract.json.
