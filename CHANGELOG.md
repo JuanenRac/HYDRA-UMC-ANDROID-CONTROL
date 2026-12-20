@@ -8,7 +8,6 @@
 
 ### Added
 
-- Test the profile, voice assistant and server options dialogs.
 - Test the thin views over the server state.
 
 ### Changed
