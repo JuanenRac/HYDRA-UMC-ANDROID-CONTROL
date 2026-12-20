@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # =============================================================================
 # HYDRA-UMC-ANDROID-CONTROL - tools/check_rest_routes.py
-# Copyright (C) 2026 JuanenRac (Electro Hobby 3D)
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
 """Fixes the list of server routes this app calls and checks it against the server contract.
