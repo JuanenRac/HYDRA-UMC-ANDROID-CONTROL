@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- **The app tells when the server is stopped only because it restarted:** the server keeps a global stop across a restart and stays stopped until an administrator releases it; the app reads `restoredAfterRestart` in the stop state it receives and shows "Stopped after a server restart: an administrator must release it" (eight languages) until the stop is released or the connection closes. A test covers the reading.
+
+### Added
+
+- Test the thin views over the server state.
+
 ### Changed
 
 - The name and e-mail of the author are now in the file headers.

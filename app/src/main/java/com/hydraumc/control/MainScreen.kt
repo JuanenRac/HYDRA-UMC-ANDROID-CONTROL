@@ -145,6 +145,7 @@ private fun MainScreenContent(
                 ThreeDScreen(viewModel)
                 // ThreeDScreen carries its own STOP button; the result of the last one shows here.
                 StopAllBanner(viewModel, Modifier.align(Alignment.TopCenter))
+                StopRestoredBanner(viewModel, Modifier.align(Alignment.BottomCenter))
             }
         }
         return
@@ -253,6 +254,7 @@ private fun MainScreenContent(
                 HydraTopBar(viewModel, onVoice = { showVoiceAssistantDialog = true }, onProfile = { showProfileDialog = true }, onHelp = openHelp)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 StopAllBanner(viewModel)
+                StopRestoredBanner(viewModel)
             }
         },
         bottomBar = {
