@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Test the profile, voice assistant and server options dialogs.
+- Test the thin views over the server state.
+
 ### Changed
 
 - The name and e-mail of the author are now in the file headers.
