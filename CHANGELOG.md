@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- The README in all eight languages states that the list of actions includes the flash with a signed update manifest, off by default.
+
 ## [0.8.1.4] - Restart-stop notice, motion presets and current tools
 
 - The recorded server answers used by the tests are the current ones of the SDK.
