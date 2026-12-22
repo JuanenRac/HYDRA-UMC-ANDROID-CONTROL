@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.1.4] - Restart-stop notice, motion presets and current tools
 
 ### Added
 
