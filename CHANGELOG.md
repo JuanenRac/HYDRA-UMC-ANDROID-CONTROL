@@ -2,6 +2,8 @@
 
 ## [0.8.1.4] - Restart-stop notice, motion presets and current tools
 
+- The recorded server answers used by the tests are the current ones of the SDK.
+
 ### Added
 
 - **The app tells when the server is stopped only because it restarted:** the server keeps a global stop across a restart and stays stopped until an administrator releases it; the app reads `restoredAfterRestart` in the stop state it receives and shows "Stopped after a server restart: an administrator must release it" (eight languages) until the stop is released or the connection closes. A test covers the reading.
