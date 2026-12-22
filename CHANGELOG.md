@@ -1,6 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.1.4] - Restart-stop notice, motion presets and current tools
+
+- The recorded server answers used by the tests are the current ones of the SDK.
 
 ### Added
 
