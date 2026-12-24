@@ -20,7 +20,7 @@
       ],
       "code": [
         "app/src/main/java/com/hydraumc/control/MainScreen.kt",
-        "app/src/main/java/com/hydraumc/control/ui/ControlScreen.kt"
+        "app/src/main/java/com/hydraumc/control/ControlScreen.kt"
       ]
     },
     {
@@ -46,7 +46,7 @@
         "over the Data Layer"
       ],
       "code": [
-        "app/src/main/java/com/hydraumc/control/wear/WatchVoiceRelayService.kt"
+        "app/src/main/java/com/hydraumc/control/WatchVoiceRelayService.kt"
       ]
     },
     {
@@ -119,7 +119,7 @@
         "reservations, voice turn"
       ],
       "code": [
-        "app/src/main/java/com/hydraumc/control/viewmodel/RobotViewModel.kt"
+        "app/src/main/java/com/hydraumc/control/RobotViewModel.kt"
       ]
     },
     {
@@ -133,7 +133,7 @@
       ],
       "code": [
         "app/src/main/java/com/hydraumc/control/network/HydraBleClient.kt",
-        "app/src/main/java/com/hydraumc/control/network/BleContract.kt"
+        "app/src/main/java/com/hydraumc/control/contracts/BleContract.kt"
       ]
     },
     {

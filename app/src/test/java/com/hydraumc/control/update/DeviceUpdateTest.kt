@@ -5,12 +5,12 @@
 // =============================================================================
 package com.hydraumc.control.update
 
+import com.hydraumc.control.WatchAppUpdateCodec
+import com.hydraumc.control.WatchAppUpdateFailure
+import com.hydraumc.control.WatchAppUpdatePaths
 import com.hydraumc.control.network.HydraApiClient
 import com.hydraumc.control.network.HydraApiException
 import com.hydraumc.control.network.TlsMode
-import com.hydraumc.control.wear.WatchAppUpdateCodec
-import com.hydraumc.control.wear.WatchAppUpdateFailure
-import com.hydraumc.control.wear.WatchAppUpdatePaths
 import hydra.umc.client.HydraAppUpdatePackage
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient

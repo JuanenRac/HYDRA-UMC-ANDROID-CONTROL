@@ -1,7 +1,7 @@
 # Bluetooth LE contract
 
 How this app talks to a HYDRA-UMC device over Bluetooth Low Energy (GATT). This is the contract the
-app implements (`network/BleContract.kt`, `network/HydraBleClient.kt`). The peripheral side is implemented by
+app implements (`contracts/BleContract.kt`, `network/HydraBleClient.kt`). The peripheral side is implemented by
 HYDRA-UMC-SERVER on the CM5 (its `docs/BLE_GATT.md` is the reference for the peripheral: options, codes and
 limits); it is off by default and has not been tried against this app on a phone. The app itself is tested
 against a simulated GATT only (see "What was verified"). Any firmware or gateway that wants to be reachable from

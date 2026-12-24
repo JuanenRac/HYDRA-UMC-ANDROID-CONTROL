@@ -5,6 +5,7 @@
 // =============================================================================
 package com.hydraumc.control.network
 
+import com.hydraumc.control.contracts.RobotCommandContract
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol

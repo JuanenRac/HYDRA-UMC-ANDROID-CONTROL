@@ -5,6 +5,7 @@
 // =============================================================================
 package com.hydraumc.control.network
 
+import com.hydraumc.control.contracts.RobotCommandContract
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

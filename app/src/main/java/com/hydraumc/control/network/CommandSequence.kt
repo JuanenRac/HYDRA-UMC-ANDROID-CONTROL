@@ -5,6 +5,8 @@
 // =============================================================================
 package com.hydraumc.control.network
 
+import com.hydraumc.control.contracts.RobotCommandContract
+
 /**
  * The number this phone puts on its motion commands (`seq`). The server refuses a jog whose number is not above
  * the highest one it has seen from the same account and controller, and a stop raises that mark, so a jog sent

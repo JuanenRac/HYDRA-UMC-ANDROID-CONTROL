@@ -248,14 +248,11 @@ HYDRA-UMC-ANDROID-CONTROL/
 ├── app/src/main/java/com/hydraumc/control/
 │   ├── MainActivity.kt                                          エントリポイント——スプラッシュ、ログイン/メイン画面ゲーティング、コールドスタートセーフなグローバル緊急停止処理
 │   ├── MainScreen.kt                                            下部バー（ホーム、Control、カメラ、その他）、ヘッダー、各画面
-│   ├── kinematics/                                              PAROL6 アームの順運動学と逆運動学
+│   ├── RobotViewModel.kt                                        すべての画面が監視する共有状態
+│   ├── contracts/                                               サーバー・ウォッチ・BLE との契約
 │   ├── model/                                                   アプリが読み取るサーバーの状態
 │   ├── network/                                                 REST クライアント、WebSocket、探索
-│   ├── ui/                                                      画面とウィジェット
 │   ├── update/                                                  アプリ内の更新チャンネル
-│   ├── util/                                                    アプリの純粋なルール
-│   ├── viewmodel/                                               すべての画面が監視する共有状態
-│   ├── wear/                                                    音声・状態の中継
 │   └── widget/                                                  ホーム画面の停止ウィジェット
 ├── docs/                                                        プロジェクトの文書
 ├── images/                                                      README バナー + スプラッシュスクリーンのソースアセット

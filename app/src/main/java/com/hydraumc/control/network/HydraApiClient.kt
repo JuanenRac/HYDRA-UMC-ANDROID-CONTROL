@@ -50,9 +50,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import com.hydraumc.control.BuildConfig
-import com.hydraumc.control.wear.WatchAssistantReply
-import com.hydraumc.control.wear.WatchSystemStatus
-import com.hydraumc.control.wear.WatchVoiceTurn
+import com.hydraumc.control.contracts.RobotCommandContract
+import com.hydraumc.control.contracts.RobotRead
+import com.hydraumc.control.contracts.WatchAssistantReply
+import com.hydraumc.control.contracts.WatchSystemStatus
+import com.hydraumc.control.contracts.WatchVoiceTurn
+import com.hydraumc.control.contracts.revisionOf
 import com.hydraumc.common.optStr
 import org.json.JSONObject
 import java.io.IOException
@@ -434,7 +437,7 @@ class HydraApiClient(
         (System.nanoTime() - started) / 1_000_000L
     }
 
-    /** The names of the work files (trajectories) a folder of the server lists in its index.json; the folder is checked by [com.hydraumc.control.util.WorkFiles]. */
+    /** The names of the work files (trajectories) a folder of the server lists in its index.json; the folder is checked by [com.hydraumc.control.WorkFiles]. */
     suspend fun getWorkIndexBody(folder: String): String = withContext(Dispatchers.IO) {
         executeExpectingText(Request.Builder().url("$baseUrl/$folder/index.json").header("Authorization", "Bearer ${authToken ?: ""}").get().build())
     }
@@ -462,7 +465,7 @@ class HydraApiClient(
      * Passes the two-step confirmation of a spoken order from the watch to the server ([RobotCommandContract.VOICE_CONFIRM_PATH]);
      * the answer is an assistant reply for the new request id. The server still requires the reservation of the robot.
      */
-    suspend fun postVoiceConfirm(confirm: com.hydraumc.control.wear.WatchVoiceConfirm): WatchAssistantReply = withContext(Dispatchers.IO) {
+    suspend fun postVoiceConfirm(confirm: com.hydraumc.control.WatchVoiceConfirm): WatchAssistantReply = withContext(Dispatchers.IO) {
         WatchAssistantReply.fromJson(
             executeExpectingJson(
                 Request.Builder().url("$baseUrl${RobotCommandContract.VOICE_CONFIRM_PATH}")

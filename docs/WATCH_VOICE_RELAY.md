@@ -28,7 +28,7 @@ modifies `HydraState`; a motion-related assistant reply is explicitly marked
 
 The watch can ask for what the server's security options and its history of connections say (`/hydra-umc/server-security-request/v1`). The phone reads
 `GET /api/admin/server-config` and `GET /api/connections/clients` with the session of the person who signed in (an administrator; the server refuses anybody
-else), builds a `WatchServerSecurityStatus` (`wear/WatchServerSecurity.kt`) and answers on `/hydra-umc/server-security/v1`:
+else), builds a `WatchServerSecurityStatus` (`WatchServerSecurity.kt`) and answers on `/hydra-umc/server-security/v1`:
 
 ```json
 {"type": "server_security_status", "protocolVersion": 1, "loweredSwitches": ["health.open"], "lockedSwitches": 2, "activeClients": 3, "failedLogins": 1}
@@ -52,7 +52,7 @@ account and speech-engine behaviour.
 ## Four safety limits on the wrist, readable and changeable only in the safe direction
 
 The watch can ask for four of the safety limits of the server (`/hydra-umc/safety-limits-request/v1`): whether the jog must be armed, whether a reservation must
-name its controller, whether the motion request of version 2.0 is on and the highest preset it allows. The phone reads them (`wear/WatchSafetyLimits.kt`) and
+name its controller, whether the motion request of version 2.0 is on and the highest preset it allows. The phone reads them (`WatchSafetyLimits.kt`) and
 answers on `/hydra-umc/safety-limits/v1`:
 
 ```json
@@ -86,9 +86,9 @@ Three more messages travel between the phone and the watch. Their limits come fr
 
 | Path | Direction | What the phone does |
 | --- | --- | --- |
-| `/hydra-umc/alert/v1` | phone to watch | `{"type":"alert","severity":"CRITICAL\|WARNING\|INFO","message":"<1-280 characters>"}` for a lost connection (and its return), a robot offline or in safe mode and a STOP the server did not confirm (and the one it did), in the language of the phone (`wear/WatchAlerts.kt`, `wear/WearAlertSink.kt`). The same event is not repeated within thirty seconds and the others are spaced and capped at six a minute; a critical alert is never held back. A switch in the Access panel turns it off. |
-| `/hydra-umc/release-notice/v1` | phone to watch | `{"type":"release_notice","protocolVersion":1,"version":"<two to four groups of digits>"}` after an update check found a release the shared gate accepts (`wear/WatchReleaseNoticePush.kt`). Sent once for each version, never for one that is not newer than the last told. The watch does not read the release feed: it shows a line only when its own `updates.notice_enabled` switch is on (off by default) and downloads and installs nothing. The phone sends it only while its switch "Tell the watch when a newer version exists" is on (off by default). |
-| `/hydra-umc/presence/v1` | watch to phone | The heartbeat of the operator is read (`wear/WatchBridge.kt`), the heartbeats that never arrived are counted from the gaps in `sequence` and it is passed to `POST /api/operator/presence` with `missed`. It never retries and what a lost heartbeat means is the server's to decide. Off by default (a switch in the Access panel). A server that answers 404 is remembered until the service starts again. |
+| `/hydra-umc/alert/v1` | phone to watch | `{"type":"alert","severity":"CRITICAL\|WARNING\|INFO","message":"<1-280 characters>"}` for a lost connection (and its return), a robot offline or in safe mode and a STOP the server did not confirm (and the one it did), in the language of the phone (`WatchAlerts.kt`, `WearAlertSink.kt`). The same event is not repeated within thirty seconds and the others are spaced and capped at six a minute; a critical alert is never held back. A switch in the Access panel turns it off. |
+| `/hydra-umc/release-notice/v1` | phone to watch | `{"type":"release_notice","protocolVersion":1,"version":"<two to four groups of digits>"}` after an update check found a release the shared gate accepts (`WatchReleaseNoticePush.kt`). Sent once for each version, never for one that is not newer than the last told. The watch does not read the release feed: it shows a line only when its own `updates.notice_enabled` switch is on (off by default) and downloads and installs nothing. The phone sends it only while its switch "Tell the watch when a newer version exists" is on (off by default). |
+| `/hydra-umc/presence/v1` | watch to phone | The heartbeat of the operator is read (`WatchBridge.kt`), the heartbeats that never arrived are counted from the gaps in `sequence` and it is passed to `POST /api/operator/presence` with `missed`. It never retries and what a lost heartbeat means is the server's to decide. Off by default (a switch in the Access panel). A server that answers 404 is remembered until the service starts again. |
 | `/hydra-umc/voice-confirm/v1` | watch to phone | The second tap of a spoken order is passed to `POST /api/voice/confirm` and the assistant reply for the new request id goes back to the watch. Off by default; with it off, or when the call fails, the watch gets a sentence instead. The one-use token is never logged or printed; the server still requires the session and the reservation of the robot. |
 
 The reply to a voice turn may carry `confirmationToken` (16 to 1024 characters of `A-Za-z0-9._~+/=-`) and `confirmationValiditySeconds` (1 to 300);

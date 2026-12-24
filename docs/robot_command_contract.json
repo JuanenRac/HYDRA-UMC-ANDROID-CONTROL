@@ -1,7 +1,7 @@
 {
   "contract": "robot-commands",
   "protocolVersion": 1,
-  "note": "The control commands of POST /api/robot/{id}/command that this app sends, with the limits the server enforces. HYDRA-UMC-IOS-CONTROL keeps an identical copy; a change starts here, in both. tools/gen_command_contract.py writes app/src/main/java/com/hydraumc/control/network/RobotCommandContract.kt from this file and the validation fails when they differ.",
+  "note": "The control commands of POST /api/robot/{id}/command that this app sends, with the limits the server enforces. HYDRA-UMC-IOS-CONTROL keeps an identical copy; a change starts here, in both. tools/gen_command_contract.py writes app/src/main/java/com/hydraumc/control/contracts/RobotCommandContract.kt from this file and the validation fails when they differ.",
   "commands": [
     {"name": "stop", "constant": "STOP", "numbered": true, "continuous": false},
     {"name": "play", "constant": "PLAY", "numbered": false, "continuous": false},

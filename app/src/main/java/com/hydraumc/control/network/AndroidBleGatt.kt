@@ -5,6 +5,10 @@
 // =============================================================================
 package com.hydraumc.control.network
 
+import com.hydraumc.control.contracts.BleContract
+import com.hydraumc.control.contracts.BleError
+import com.hydraumc.control.contracts.BleErrorKind
+import com.hydraumc.control.contracts.BleException
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice

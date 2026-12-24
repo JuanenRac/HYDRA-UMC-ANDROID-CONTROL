@@ -109,7 +109,7 @@
         <!-- The push messages of the server (Firebase Cloud Messaging). A build without the Firebase configuration never
              starts Firebase, so this is never called. No token is made until the person switches the messages on. -->
         <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
-        <service android:name=".push.HydraPushService" android:exported="false">
+        <service android:name=".HydraPushService" android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
@@ -120,7 +120,7 @@
              text through the normal authenticated Server session; it never
              exposes the Server JWT to the Watch. -->
         <service
-            android:name=".wear.WatchVoiceRelayService"
+            android:name=".WatchVoiceRelayService"
             android:exported="true">
             <intent-filter>
                 <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />

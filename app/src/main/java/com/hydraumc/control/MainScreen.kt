@@ -6,8 +6,8 @@
 package com.hydraumc.control
 
 import android.content.res.Configuration
-import com.hydraumc.control.ui.LocalStopViewModel
-import com.hydraumc.control.ui.StopAlertDialog
+import com.hydraumc.control.update.AppUpdateState
+import com.hydraumc.control.update.AppUpdateViewModel
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import com.hydraumc.control.ui.theme.HydraColors
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -30,11 +29,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.hydraumc.control.R
-import com.hydraumc.control.ui.*
-import com.hydraumc.control.viewmodel.RobotViewModel
-import com.hydraumc.control.viewmodel.AppUpdateState
-import com.hydraumc.control.viewmodel.AppUpdateViewModel
 
 /**
  * The screens of the app.
@@ -81,7 +75,7 @@ fun MainScreen(
     onEnableBluetooth: () -> Unit = {},
     onStartVoiceRecognition: () -> Unit = {},
 ) {
-    // Every dialog and menu below carries the global STOP of this view model (ui/StopWindows.kt).
+    // Every dialog and menu below carries the global STOP of this view model (StopWindows.kt).
     CompositionLocalProvider(LocalStopViewModel provides viewModel) {
         MainScreenContent(viewModel, updateViewModel, onEnableBluetooth, onStartVoiceRecognition)
     }
@@ -101,7 +95,7 @@ private fun MainScreenContent(
     var showProfileDialog by remember { mutableStateOf(value = false) }
     var showVoiceAssistantDialog by remember { mutableStateOf(value = false) }
     val updateState by updateViewModel.state.collectAsState()
-    val unseen = com.hydraumc.control.util.Notices.unseen(viewModel.notices.value)
+    val unseen = com.hydraumc.control.Notices.unseen(viewModel.notices.value)
     // The notices screen is filled from what the phone sees while the app is on screen.
     LaunchedEffect(viewModel) {
         while (true) {
@@ -338,7 +332,7 @@ private fun MainScreenContent(
             composable(Screen.Alerts.route) {
                 NoticesScreen(
                     viewModel.notices.value, onMarkSeen = viewModel::markNoticesSeen, onSettings = { openSettings(SettingsTab.NOTICES) },
-                    server = com.hydraumc.control.ui.ServerRecordUi(viewModel.serverRecord.reading, viewModel.serverRecord.busy.value) { viewModel.serverRecord.refresh() },
+                    server = com.hydraumc.control.ServerRecordUi(viewModel.serverRecord.reading, viewModel.serverRecord.busy.value) { viewModel.serverRecord.refresh() },
                 )
             }
             composable(Screen.Help.route) {

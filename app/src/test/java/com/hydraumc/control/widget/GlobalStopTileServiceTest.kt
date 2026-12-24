@@ -5,8 +5,8 @@ package com.hydraumc.control.widget
 import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
+import com.hydraumc.control.GlobalStopRequest
 import com.hydraumc.control.MainActivity
-import com.hydraumc.control.util.GlobalStopRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

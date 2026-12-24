@@ -99,8 +99,8 @@ class TotpRulesTest {
 
     @Test
     fun aKeyOrCodeNeverReachesTheTextOfTheState() {
-        val state = com.hydraumc.control.viewmodel.TotpUiState(
-            step = com.hydraumc.control.viewmodel.TotpStep.RECOVERY,
+        val state = com.hydraumc.control.TotpUiState(
+            step = com.hydraumc.control.TotpStep.RECOVERY,
             secret = "JBSWY3DPEHPK3PXP",
             uri = "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP",
             recoveryCodes = listOf("0a1b2-c3d4e"),

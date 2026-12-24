@@ -5,12 +5,12 @@
 // =============================================================================
 package com.hydraumc.control.network
 
-import com.hydraumc.control.push.PushEndpoint
-import com.hydraumc.control.push.PushPlatform
-import com.hydraumc.control.push.PushRegistration
-import com.hydraumc.control.push.PushResult
-import com.hydraumc.control.push.PushTokenStore
-import com.hydraumc.control.push.pushLocale
+import com.hydraumc.control.PushEndpoint
+import com.hydraumc.control.PushPlatform
+import com.hydraumc.control.PushRegistration
+import com.hydraumc.control.PushResult
+import com.hydraumc.control.PushTokenStore
+import com.hydraumc.control.pushLocale
 import kotlinx.coroutines.runBlocking
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer

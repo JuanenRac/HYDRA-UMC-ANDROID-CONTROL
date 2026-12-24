@@ -248,14 +248,11 @@ HYDRA-UMC-ANDROID-CONTROL/
 ├── app/src/main/java/com/hydraumc/control/
 │   ├── MainActivity.kt                                          入口点——启动画面、登录/主界面门禁、冷启动安全的全局紧急停止处理
 │   ├── MainScreen.kt                                            底部栏（首页、Control、摄像头、更多）、页眉与各屏幕
-│   ├── kinematics/                                              PAROL6 机械臂的正逆运动学
+│   ├── RobotViewModel.kt                                        每个界面监听的共享状态
+│   ├── contracts/                                               与服务器、手表和 BLE 的约定
 │   ├── model/                                                   应用读取到的服务器状态
 │   ├── network/                                                 REST 客户端、WebSocket 和发现
-│   ├── ui/                                                      界面和控件
 │   ├── update/                                                  应用内更新通道
-│   ├── util/                                                    应用的纯规则
-│   ├── viewmodel/                                               每个界面监听的共享状态
-│   ├── wear/                                                    语音和状态中继
 │   └── widget/                                                  主屏幕的停止小组件
 ├── docs/                                                        项目文档
 ├── images/                                                      README 横幅 + 启动画面源资产
