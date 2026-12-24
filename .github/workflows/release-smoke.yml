@@ -1,0 +1,93 @@
+# =============================================================================
+# HYDRA-UMC-ANDROID-CONTROL - the release APK starts in an emulator
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
+# The unit tests and the debug build say nothing about the release build, which can be shrunk and obfuscated and then close as soon as it starts. This builds the
+# release APK, signs it with a throwaway key made in the run (no release key is here), installs it in an emulator (Android API 34) and fails when the app does not
+# stay open. It runs on a pull request that changes the app or its build, by hand, and on a branch named smoke-run/<anything>. A green run says the app
+# starts in the emulator; it says nothing about a real phone or about its server.
+
+name: Release APK starts
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "*.gradle*"
+      - "gradle/**"
+      - "gradle.properties"
+      - "tools/release_smoke.sh"
+      - ".github/workflows/release-smoke.yml"
+  push:
+    branches:
+      - "smoke-run/**"
+    paths:
+      - "app/**"
+      - "*.gradle*"
+      - "gradle/**"
+      - "gradle.properties"
+      - "tools/release_smoke.sh"
+      - ".github/workflows/release-smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-smoke-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  smoke:
+    name: Start the release APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Build the release APK
+        env:
+          HYDRA_UMC_CI: "1"
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleRelease
+
+      - name: Allow the emulator to use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Start the emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" >/dev/null
+          echo no | avdmanager create avd --force --name smoke --package "system-images;android-34;google_apis;x86_64" --device pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on >"$RUNNER_TEMP/emulator.log" 2>&1 &
+          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 5; done' || { tail -n 60 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          sleep 20
+
+      - name: Install the release APK and start it
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          apk="$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)"
+          test -n "$apk" || { echo "::error::Gradle left no release APK"; exit 1; }
+          bash tools/release_smoke.sh "$apk" com.hydraumc.control
