@@ -17,8 +17,8 @@ keytool -genkeypair -keystore "$WORK/smoke.jks" -storepass smoke-only -keypass s
 "${tools}apksigner" sign --ks "$WORK/smoke.jks" --ks-pass pass:smoke-only --key-pass pass:smoke-only "$WORK/smoke.apk"
 
 adb logcat -c
-adb install -r "$WORK/smoke.apk"
-adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+# Every permission is granted at the install: a permission window left on top of the app would take the second launch.
+adb install -r -g "$WORK/smoke.apk"
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell svc power stayon true
 
@@ -35,7 +35,7 @@ case "$ACTIVITY" in "$PACKAGE/"*) ;; *) fail "the package has no launcher screen
 for start in first second; do
   adb shell am force-stop "$PACKAGE"
   sleep 3
-  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$ACTIVITY"
+  adb shell am start -W --activity-clear-task -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$ACTIVITY"
   sleep 25
   adb logcat -d > "$WORK/logcat.txt"
   if grep -qE "Process: ${PACKAGE//./\\.}(:[A-Za-z0-9_.]+)?, PID" "$WORK/logcat.txt"; then fail "the app crashed ($start start)"; fi
