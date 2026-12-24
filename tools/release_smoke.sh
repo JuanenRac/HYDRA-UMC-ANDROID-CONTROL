@@ -24,13 +24,18 @@ adb shell svc power stayon true
 
 fail() {
   echo "::error::$1"
-  adb logcat -d -s AndroidRuntime:* ActivityManager:* DEBUG:* | tail -n 80
+  adb logcat -d -s AndroidRuntime:* ActivityManager:* ActivityTaskManager:* DEBUG:* | tail -n 80
   exit 1
 }
 
+# The screen of the launcher icon. It is started by name: a launch that does nothing is then an error of its own and not a silent miss.
+ACTIVITY="$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$PACKAGE" | tr -d '\r' | tail -n 1)"
+case "$ACTIVITY" in "$PACKAGE/"*) ;; *) fail "the package has no launcher screen ($ACTIVITY)" ;; esac
+
 for start in first second; do
   adb shell am force-stop "$PACKAGE"
-  adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 >/dev/null
+  sleep 3
+  adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$ACTIVITY"
   sleep 25
   adb logcat -d > "$WORK/logcat.txt"
   if grep -qE "Process: ${PACKAGE//./\\.}(:[A-Za-z0-9_.]+)?, PID" "$WORK/logcat.txt"; then fail "the app crashed ($start start)"; fi
