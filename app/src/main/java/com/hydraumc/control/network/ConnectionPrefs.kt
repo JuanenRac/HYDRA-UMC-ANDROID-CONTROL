@@ -5,6 +5,7 @@
 // =============================================================================
 package com.hydraumc.control.network
 
+import com.hydraumc.control.contracts.ConditionalMode
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit

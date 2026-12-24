@@ -12,8 +12,8 @@ import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import com.hydraumc.control.GlobalStopRequest
 import com.hydraumc.control.MainActivity
-import com.hydraumc.control.util.GlobalStopRequest
 import com.hydraumc.control.R
 
 /**

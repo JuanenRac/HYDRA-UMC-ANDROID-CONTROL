@@ -71,26 +71,49 @@
           }
         },
         {
-          "name": "kinematics/",
+          "name": "RobotViewModel.kt",
           "desc": {
-            "en": "forward and inverse kinematics",
-            "es": "cinemática directa e inversa del brazo",
-            "de": "Vorwärts- und Rückwärtskinematik des",
-            "fr": "cinématique directe et inverse du bras",
-            "it": "cinematica diretta e inversa del braccio",
-            "ja": "PAROL6 アームの順運動学と逆運動学",
-            "zh": "PAROL6 机械臂的正逆运动学",
-            "pt": "cinemática direta e inversa do braço PAROL6"
+            "en": "the shared state every screen listens to",
+            "es": "el estado compartido que escucha cada",
+            "de": "der gemeinsame Zustand",
+            "fr": "l'état partagé que chaque écran écoute",
+            "it": "lo stato condiviso che ogni schermata",
+            "ja": "すべての画面が監視する共有状態",
+            "zh": "每个界面监听的共享状态",
+            "pt": "o estado partilhado que cada ecrã escuta"
           },
           "tree_desc": {
-            "en": "forward and inverse kinematics of the PAROL6 arm",
-            "es": "cinemática directa e inversa del brazo PAROL6",
-            "de": "Vorwärts- und Rückwärtskinematik des PAROL6-Arms",
-            "fr": "cinématique directe et inverse du bras PAROL6",
-            "it": "cinematica diretta e inversa del braccio PAROL6",
-            "ja": "PAROL6 アームの順運動学と逆運動学",
-            "zh": "PAROL6 机械臂的正逆运动学",
-            "pt": "cinemática direta e inversa do braço PAROL6"
+            "en": "the shared state every screen listens to",
+            "es": "el estado compartido que escucha cada pantalla",
+            "de": "der gemeinsame Zustand, den jede Ansicht beobachtet",
+            "fr": "l'état partagé que chaque écran écoute",
+            "it": "lo stato condiviso che ogni schermata ascolta",
+            "ja": "すべての画面が監視する共有状態",
+            "zh": "每个界面监听的共享状态",
+            "pt": "o estado partilhado que cada ecrã escuta"
+          }
+        },
+        {
+          "name": "contracts/",
+          "desc": {
+            "en": "contracts: server, watch, BLE",
+            "es": "contratos: servidor, reloj, BLE",
+            "de": "Verträge: Server, Uhr, BLE",
+            "fr": "contrats : serveur, montre, BLE",
+            "it": "contratti: server, orologio, BLE",
+            "ja": "契約：サーバー、ウォッチ、BLE",
+            "zh": "约定：服务器、手表、BLE",
+            "pt": "contratos: servidor, relógio, BLE"
+          },
+          "tree_desc": {
+            "en": "contracts with the server, the watch and BLE",
+            "es": "contratos con el servidor, el reloj y BLE",
+            "de": "Verträge mit Server, Uhr und BLE",
+            "fr": "contrats avec le serveur, la montre et le BLE",
+            "it": "contratti con server, orologio e BLE",
+            "ja": "サーバー・ウォッチ・BLE との契約",
+            "zh": "与服务器、手表和 BLE 的约定",
+            "pt": "contratos com o servidor, o relógio e o BLE"
           }
         },
         {
@@ -140,29 +163,6 @@
           }
         },
         {
-          "name": "ui/",
-          "desc": {
-            "en": "screens and widgets",
-            "es": "pantallas y widgets",
-            "de": "Ansichten und Widgets",
-            "fr": "écrans et widgets",
-            "it": "schermate e widget",
-            "ja": "画面とウィジェット",
-            "zh": "界面和控件",
-            "pt": "ecrãs e widgets"
-          },
-          "tree_desc": {
-            "en": "screens and widgets",
-            "es": "pantallas y widgets",
-            "de": "Ansichten und Widgets",
-            "fr": "écrans et widgets",
-            "it": "schermate e widget",
-            "ja": "画面とウィジェット",
-            "zh": "界面和控件",
-            "pt": "ecrãs e widgets"
-          }
-        },
-        {
           "name": "update/",
           "desc": {
             "en": "the in-app update channel",
@@ -183,75 +183,6 @@
             "ja": "アプリ内の更新チャンネル",
             "zh": "应用内更新通道",
             "pt": "o canal de atualização da aplicação"
-          }
-        },
-        {
-          "name": "util/",
-          "desc": {
-            "en": "pure rules of the app",
-            "es": "reglas puras de la aplicación",
-            "de": "reine Regeln der App",
-            "fr": "règles pures de l'application",
-            "it": "regole pure dell'app",
-            "ja": "アプリの純粋なルール",
-            "zh": "应用的纯规则",
-            "pt": "regras puras da aplicação"
-          },
-          "tree_desc": {
-            "en": "pure rules of the app",
-            "es": "reglas puras de la aplicación",
-            "de": "reine Regeln der App",
-            "fr": "règles pures de l'application",
-            "it": "regole pure dell'app",
-            "ja": "アプリの純粋なルール",
-            "zh": "应用的纯规则",
-            "pt": "regras puras da aplicação"
-          }
-        },
-        {
-          "name": "viewmodel/",
-          "desc": {
-            "en": "the shared state every screen listens to",
-            "es": "el estado compartido que escucha cada",
-            "de": "der gemeinsame Zustand",
-            "fr": "l'état partagé que chaque écran écoute",
-            "it": "lo stato condiviso che ogni schermata",
-            "ja": "すべての画面が監視する共有状態",
-            "zh": "每个界面监听的共享状态",
-            "pt": "o estado partilhado que cada ecrã escuta"
-          },
-          "tree_desc": {
-            "en": "the shared state every screen listens to",
-            "es": "el estado compartido que escucha cada pantalla",
-            "de": "der gemeinsame Zustand, den jede Ansicht beobachtet",
-            "fr": "l'état partagé que chaque écran écoute",
-            "it": "lo stato condiviso che ogni schermata ascolta",
-            "ja": "すべての画面が監視する共有状態",
-            "zh": "每个界面监听的共享状态",
-            "pt": "o estado partilhado que cada ecrã escuta"
-          }
-        },
-        {
-          "name": "wear/",
-          "desc": {
-            "en": "voice and status relay",
-            "es": "relé de voz y estado",
-            "de": "Sprach- und Status-Relay",
-            "fr": "relais de voix et d'état",
-            "it": "relay di voce e stato",
-            "ja": "音声・状態の中継",
-            "zh": "语音和状态中继",
-            "pt": "reencaminhamento de voz e estado"
-          },
-          "tree_desc": {
-            "en": "voice and status relay",
-            "es": "relé de voz y estado",
-            "de": "Sprach- und Status-Relay",
-            "fr": "relais de voix et d'état",
-            "it": "relay di voce e stato",
-            "ja": "音声・状態の中継",
-            "zh": "语音和状态中继",
-            "pt": "reencaminhamento de voz e estado"
           }
         },
         {

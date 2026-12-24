@@ -8,6 +8,7 @@
 
 ### Changed
 
+- The Kotlin sources are laid out like those of the other Android console of the author: the application itself (screens, view model, watch relay, push, helpers) in `com.hydraumc.control`, with `contracts/`, `model/`, `network/` and `update/` beside it. The two classes of `widget/` keep their place because Android stores their names (home screen widget, quick settings tile). Tests moved with their classes; no change in behaviour, texts or dependencies.
 - The README in all eight languages states that the list of actions includes the flash with a signed update manifest, off by default.
 
 ## [0.8.1.4] - Restart-stop notice, motion presets and current tools

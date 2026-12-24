@@ -249,14 +249,11 @@ HYDRA-UMC-ANDROID-CONTROL/
 ├── app/src/main/java/com/hydraumc/control/
 │   ├── MainActivity.kt                                          Point d'entrée - écran de démarrage, contrôle d'accès login/écran principal, gestion sûre de l'E-STOP global au démarrage à froid
 │   ├── MainScreen.kt                                            Barre inférieure (Accueil, Control, Caméras, Plus), en-tête et écrans
-│   ├── kinematics/                                              cinématique directe et inverse du bras PAROL6
+│   ├── RobotViewModel.kt                                        l'état partagé que chaque écran écoute
+│   ├── contracts/                                               contrats avec le serveur, la montre et le BLE
 │   ├── model/                                                   l'état du serveur tel que l'application le lit
 │   ├── network/                                                 client REST, WebSocket et découverte
-│   ├── ui/                                                      écrans et widgets
 │   ├── update/                                                  le canal de mise à jour de l'application
-│   ├── util/                                                    règles pures de l'application
-│   ├── viewmodel/                                               l'état partagé que chaque écran écoute
-│   ├── wear/                                                    relais de voix et d'état
 │   └── widget/                                                  le widget ARRÊT de l'écran d'accueil
 ├── docs/                                                        documents du projet
 ├── images/                                                      Ressources sources de la bannière README + écran de démarrage

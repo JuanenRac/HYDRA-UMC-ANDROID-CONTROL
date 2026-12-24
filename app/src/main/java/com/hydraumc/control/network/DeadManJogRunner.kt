@@ -5,7 +5,8 @@
 // =============================================================================
 package com.hydraumc.control.network
 
-import com.hydraumc.control.util.DeadManJog
+import com.hydraumc.control.DeadManJog
+import com.hydraumc.control.contracts.RobotCommandContract
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

@@ -14,7 +14,8 @@ import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import com.hydraumc.control.ui.ObscuredTouchPolicy
+import com.hydraumc.control.update.AppUpdateViewModel
+import com.hydraumc.control.widget.refreshGlobalStopWidgets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,17 +26,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
-import com.hydraumc.control.util.GlobalStopRequest
-import com.hydraumc.control.widget.refreshGlobalStopWidgets
 import android.net.wifi.WifiManager
 import androidx.activity.result.contract.ActivityResultContracts
-import com.hydraumc.control.ui.CustomSplashScreen
-import com.hydraumc.control.ui.NoticesStep
-import com.hydraumc.control.ui.SignInFlow
-import com.hydraumc.control.util.FirstRun
-import com.hydraumc.control.ui.theme.HydraTheme
-import com.hydraumc.control.viewmodel.RobotViewModel
-import com.hydraumc.control.viewmodel.AppUpdateViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
@@ -253,7 +245,7 @@ class MainActivity : FragmentActivity() {
                         )
                     }
                     // Over any screen, also the sign-in: what a pairing link says, before anything is kept.
-                    com.hydraumc.control.ui.PairingDialog(robotViewModel)
+                    com.hydraumc.control.PairingDialog(robotViewModel)
                 }
             }
         }
@@ -296,7 +288,7 @@ class MainActivity : FragmentActivity() {
         // nothing is kept before the person confirms, and nothing is read while the pairing switch is off.
         if (intent?.action == Intent.ACTION_VIEW) {
             val link = intent.dataString
-            if (link != null && com.hydraumc.control.util.PairingLink.looksLikePairing(link)) {
+            if (link != null && com.hydraumc.control.PairingLink.looksLikePairing(link)) {
                 lifecycleScope.launch { robotViewModel.receivePairing(link) }
             }
         }

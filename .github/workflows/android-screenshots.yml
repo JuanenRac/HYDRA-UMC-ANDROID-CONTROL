@@ -47,7 +47,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest --tests 'com.hydraumc.control.ui.ScreenshotsTest'
+          ./gradlew --no-daemon testDebugUnitTest --tests 'com.hydraumc.control.ScreenshotsTest'
       - name: Keep the pictures
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

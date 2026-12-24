@@ -12,9 +12,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import com.hydraumc.control.GlobalStopRequest
 import com.hydraumc.control.MainActivity
 import com.hydraumc.control.R
-import com.hydraumc.control.util.GlobalStopRequest
 
 /**
  * Implementation of App Widget functionality.

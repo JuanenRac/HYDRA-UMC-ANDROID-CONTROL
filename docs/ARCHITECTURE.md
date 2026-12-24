@@ -49,7 +49,7 @@ The contract (service and characteristic UUIDs, message framing, connection sequ
 transport cannot talk to a robot today.
 
 - `BleContract.kt`: UUIDs, `BleFraming` (messages cut into frames that fit the MTU) and `BleReassembler`,
-  the error kinds (`BleErrorKind`, turned into text in the phone's language by `util/BleErrorText.kt`) and
+  the error kinds (`BleErrorKind`, turned into text in the phone's language by `BleErrorText.kt`) and
   the reconnect timing (`BleReconnectPolicy`).
 - `BleGatt.kt`: the three small interfaces (`BleGattConnector`, `BleGattLink`, `BleGattEvents`) between the
   logic and the platform. `HydraBleClient.kt` is the logic: MTU, discovery, contract check, notifications,
@@ -63,7 +63,7 @@ transport cannot talk to a robot today.
 
 ## 3b. TLS toward the server (optional, configurable)
 
-Settings > Security (`ui/SecuritySettings.kt`, `network/TlsSettings.kt`, `network/HydraHttp.kt`,
+Settings > Security (`SecuritySettings.kt`, `network/TlsSettings.kt`, `network/HydraHttp.kt`,
 `network/TlsPrefs.kt`):
 
 - **Mode**: *Automatic* (the default and the behaviour the app always had: plain HTTP first, HTTPS when only
@@ -91,7 +91,7 @@ Settings > Security (`ui/SecuritySettings.kt`, `network/TlsSettings.kt`, `networ
 ## 4. Other industrial features
 
 - **Biometric login**: `BiometricHelper.kt` + `androidx.biometric`, fingerprint/face unlock gating `LoginScreen.kt`.
-- **Global STOP** (`ui/GlobalStop.kt`, `RobotViewModel.globalStop()`, `HydraApiClient.postStopAll()`): the red STOP button in
+- **Global STOP** (`GlobalStop.kt`, `RobotViewModel.globalStop()`, `HydraApiClient.postStopAll()`): the red STOP button in
   the top bar of `MainScreen`, the round `EStopButton` of the control console and of the 3D view, the home-screen widget and the
   notification action all end in `globalStop()`. One tap, no long press, no confirmation. It POSTs `/api/stop-all` at once
   (2 s timeouts, bearer token, no body; the server ignores reservations), retries once when nobody answers, renews an expired
@@ -100,17 +100,17 @@ Settings > Security (`ui/SecuritySettings.kt`, `network/TlsSettings.kt`, `networ
   or a robot reserved by someone else stays visible, and `StopAllStatus.NotConfirmed` ("STOP NOT CONFIRMED") stays and cannot be
   dismissed until a later STOP succeeds.
 - **Home-screen widget and notification action** (`widget/GlobalStopWidget.kt`, a classic `AppWidgetProvider` with
-  `RemoteViews`; `util/NotificationHelper.kt`): a tap fires an `ACTION_GLOBAL_ESTOP` intent (carrying a random value kept
+  `RemoteViews`; `NotificationHelper.kt`): a tap fires an `ACTION_GLOBAL_ESTOP` intent (carrying a random value kept
   in the private storage of the app: `MainActivity` is exported, and an intent without it, from another app, is ignored) that reaches `MainActivity`
   (`singleTop`). `MainActivity` sets `pendingGlobalEstop`; a `LaunchedEffect` waits for the server connection (`apiClient`
   non-null, at most `GLOBAL_ESTOP_TIMEOUT_MS`, 15 s) and then calls `globalStop()`, which needs no robot list. With no connection
   it records STOP NOT CONFIRMED instead of leaving the tap silently pending. This still opens the Activity rather than sending
   the stop from a Service/WorkManager path, which remains a future implementation.
-- **Mission notifications**: `util/NotificationHelper.kt`, high-priority channels for job completion / hardware
+- **Mission notifications**: `NotificationHelper.kt`, high-priority channels for job completion / hardware
   fault alerts.
-- **Real-time MJPEG streaming**: `ui/MjpegPlayer.kt` decodes frames from `/api/camera/:id/stream` onto a Compose
+- **Real-time MJPEG streaming**: `MjpegPlayer.kt` decodes frames from `/api/camera/:id/stream` onto a Compose
   `Canvas` (no WebView involved for video).
-- **3D visualization**: `ui/ThreeDScreen.kt` embeds the server's own 3D scene in a WebView with `?hideUI=true` to
+- **3D visualization**: `ThreeDScreen.kt` embeds the server's own 3D scene in a WebView with `?hideUI=true` to
   hide the server-side chrome. Its `update` block pushes token/IP/robotId changes into the WebView after the first
   load (previously a new value never reached an already-loaded page).
 
@@ -118,69 +118,64 @@ Settings > Security (`ui/SecuritySettings.kt`, `network/TlsSettings.kt`, `networ
 
 ```text
 app/src/main/java/com/hydraumc/control/
-├── MainActivity.kt             # Entry point - splash, login flow, deferred global STOP handling
-├── MainScreen.kt                # Navigation scaffold wiring the screens below
-├── ui/
-│   ├── SplashScreen.kt          # Animated splash screen
-│   ├── LoginScreen.kt           # Biometric-aware access control
-│   ├── DashboardScreen.kt       # Home: state, next steps, robot list; server health card
-│   ├── ControlScreen.kt         # Jog controls + I/O (valves/pumps) + speed/acceleration sliders
-│   ├── CameraScreen.kt          # MJPEG viewer screen wrapping MjpegPlayer
-│   ├── MjpegPlayer.kt           # Canvas-based MJPEG frame decoder/renderer
-│   ├── ThreeDScreen.kt          # Embedded 3D scene (WebView, headless mode)
-│   ├── TelemetryScreen.kt       # Terminal-style real-time log console
-│   ├── SettingsScreen.kt        # Manual IP/port + Bluetooth device picker
-│   ├── UserProfileDialog.kt     # Account management + biometric toggle
-│   ├── AboutDialog.kt           # Credits/version dialog
-│   ├── Joystick3D.kt            # Reusable 2-axis joystick control component
-│   ├── PlaybackConsole.kt       # Shared floating STOP/play/pause/stop console
-│   ├── GlobalStop.kt            # Global STOP button (top bar) + result banner
-│   ├── VoiceAssistantDialog.kt  # In-app mic/text button to HYDRA-UMC-VOICE-UI
-│   └── theme/
-│       ├── Color.kt
-│       ├── Theme.kt
-│       ├── Typography.kt
-│       ├── HydraButton.kt          # Shared industrial-styled button
-│       └── IndustrialComponents.kt / IndustrialStyle.kt   # Shared industrial-look Compose primitives
-├── kinematics/
-│   └── Parol6Kinematics.kt      # Parol6-specific forward/inverse kinematics
+├── MainActivity.kt                # Entry point - splash, login flow, deferred global STOP handling
+├── MainScreen.kt                  # Navigation scaffold wiring the screens below
+├── SplashScreen.kt                # Animated splash screen
+├── LoginScreen.kt                 # Biometric-aware access control
+├── DashboardScreen.kt             # Home: state, next steps, robot list; server health card
+├── ControlScreen.kt               # Jog controls + I/O (valves/pumps) + speed/acceleration sliders
+├── CameraScreen.kt                # MJPEG viewer screen wrapping MjpegPlayer
+├── MjpegPlayer.kt                 # Canvas-based MJPEG frame decoder/renderer
+├── ThreeDScreen.kt                # Embedded 3D scene (WebView, headless mode)
+├── TelemetryScreen.kt             # Terminal-style real-time log console
+├── SettingsScreen.kt              # Manual IP/port + Bluetooth device picker
+├── UserProfileDialog.kt           # Account management + biometric toggle
+├── AboutDialog.kt                 # Credits/version dialog
+├── Joystick3D.kt                  # Reusable 2-axis joystick control component
+├── PlaybackConsole.kt             # Shared floating STOP/play/pause/stop console
+├── GlobalStop.kt                  # Global STOP button (top bar) + result banner
+├── VoiceAssistantDialog.kt        # In-app mic/text button to HYDRA-UMC-VOICE-UI
+├── Color.kt                       #
+├── Theme.kt                       #
+├── Typography.kt                  #
+├── HydraButton.kt                 # Shared industrial-styled button
+├── IndustrialComponents.kt / IndustrialStyle.kt # Shared industrial-look Compose primitives
+├── BiometricHelper.kt             # Fingerprint/face authentication manager
+├── NotificationHelper.kt          # High-priority mission alert dispatcher
+├── NotificationPrefs.kt           # Persistent storage for the in-app notifications toggle
+├── BoundedRequestScope.kt         # Per-requestId in-flight job scope; a superseded attempt is cancelled
+├── WatchVoiceRelayService.kt      # Wear OS voice relay service - see docs/WATCH_VOICE_RELAY.md
+├── RobotViewModel.kt              # Central orchestration: connectJob-guarded connect/reconnect, metrics polling
+├── contracts/
+│   ├── BleContract.kt                 # UUIDs, framing/reassembly, error kinds, reconnect timing
+│   ├── WatchCompanionProtocol.kt      # Watch companion version-status wire contract
+│   └── WatchVoiceRelayContract.kt     # Authenticated Watch voice relay wire contract
 ├── model/
-│   ├── HydraState.kt            # JSONObject views (pos.tx/ty mirroring)
-│   └── BleDevice.kt             # Discovered BLE device (name/address/rssi)
+│   ├── Parol6Kinematics.kt            # Parol6-specific forward/inverse kinematics
+│   ├── HydraState.kt                  # JSONObject views (pos.tx/ty mirroring)
+│   └── BleDevice.kt                   # Discovered BLE device (name/address/rssi)
 ├── network/
-│   ├── HydraApiClient.kt        # REST client, atomic command support
-│   ├── HydraWebSocket.kt        # Live sync, echo-guard, reconnectJob-based auto-reconnect
-│   ├── HydraBleClient.kt        # BLE logic: MTU, discovery, notifications, framed writes, retry (runs against a fake GATT in tests)
-│   ├── BleContract.kt           # UUIDs, framing/reassembly, error kinds, reconnect timing
-│   ├── BleGatt.kt               # GATT abstraction (connector, link, events)
-│   ├── AndroidBleGatt.kt        # BluetoothGatt implementation (never run on a phone)
-│   ├── BlePermissions.kt        # Permissions per Android version, scan result list
-│   ├── TlsSettings.kt           # TLS modes, fingerprint/CA validation, plain-remote warning rule
-│   ├── HydraHttp.kt             # OkHttp client with the pinned fingerprint or custom CA
-│   ├── TlsPrefs.kt              # DataStore persistence of the TLS settings
-│   ├── Discovery.kt             # Subnet scan + NSD listener for server discovery
-│   ├── StateCache.kt            # Persistent DataStore state storage (offline/cold-start view)
-│   ├── StopAllResult.kt         # Global STOP answer (per-robot result) and the status the banner shows
-│   ├── AuthPrefs.kt             # Encrypted (security-crypto) credential + biometric settings persistence
-│   ├── SessionFields.kt         # Rules of the stored session shared with the other mobile apps
-│   └── ConnectionPrefs.kt       # DataStore persistence for manually entered IP/port
+│   ├── HydraApiClient.kt              # REST client, atomic command support
+│   ├── HydraWebSocket.kt              # Live sync, echo-guard, reconnectJob-based auto-reconnect
+│   ├── HydraBleClient.kt              # BLE logic: MTU, discovery, notifications, framed writes, retry (runs against a fake GATT in tests)
+│   ├── BleGatt.kt                     # GATT abstraction (connector, link, events)
+│   ├── AndroidBleGatt.kt              # BluetoothGatt implementation (never run on a phone)
+│   ├── BlePermissions.kt              # Permissions per Android version, scan result list
+│   ├── TlsSettings.kt                 # TLS modes, fingerprint/CA validation, plain-remote warning rule
+│   ├── HydraHttp.kt                   # OkHttp client with the pinned fingerprint or custom CA
+│   ├── TlsPrefs.kt                    # DataStore persistence of the TLS settings
+│   ├── Discovery.kt                   # Subnet scan + NSD listener for server discovery
+│   ├── StateCache.kt                  # Persistent DataStore state storage (offline/cold-start view)
+│   ├── StopAllResult.kt               # Global STOP answer (per-robot result) and the status the banner shows
+│   ├── AuthPrefs.kt                   # Encrypted (security-crypto) credential + biometric settings persistence
+│   ├── SessionFields.kt               # Rules of the stored session shared with the other mobile apps
+│   └── ConnectionPrefs.kt             # DataStore persistence for manually entered IP/port
 ├── update/
-│   ├── GitHubReleaseUpdater.kt  # Safe GitHub Release update client - see docs/GITHUB_RELEASE_UPDATES.md
-│   └── ControlRelease.kt        # Names this app's APK asset; the gate itself is in the shared Kotlin module (common/, copied from the SDK)
-├── util/
-│   ├── BiometricHelper.kt       # Fingerprint/face authentication manager
-│   ├── NotificationHelper.kt    # High-priority mission alert dispatcher
-│   └── NotificationPrefs.kt     # Persistent storage for the in-app notifications toggle
-├── wear/
-│   ├── BoundedRequestScope.kt      # Per-requestId in-flight job scope; a superseded attempt is cancelled
-│   ├── WatchCompanionProtocol.kt   # Watch companion version-status wire contract
-│   ├── WatchVoiceRelayContract.kt  # Authenticated Watch voice relay wire contract
-│   └── WatchVoiceRelayService.kt   # Wear OS voice relay service - see docs/WATCH_VOICE_RELAY.md
-├── widget/
-│   └── GlobalStopWidget.kt      # Home-screen widget (RemoteViews), launches ACTION_GLOBAL_ESTOP -> globalStop()
-└── viewmodel/
-    ├── AppUpdateViewModel.kt    # Lifecycle-aware application update state
-    └── RobotViewModel.kt        # Central orchestration: connectJob-guarded connect/reconnect, metrics polling
+│   ├── GitHubReleaseUpdater.kt        # Safe GitHub Release update client - see docs/GITHUB_RELEASE_UPDATES.md
+│   ├── ControlRelease.kt              # Names this app's APK asset; the gate itself is in the shared Kotlin module (common/, copied from the SDK)
+│   └── AppUpdateViewModel.kt          # Lifecycle-aware application update state
+└── widget/
+    └── GlobalStopWidget.kt            # Home-screen widget (RemoteViews), launches ACTION_GLOBAL_ESTOP -> globalStop()
 ```
 
 ## 6. Build tooling
