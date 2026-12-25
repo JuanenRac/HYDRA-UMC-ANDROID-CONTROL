@@ -23,6 +23,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -65,6 +66,16 @@ class WatchRelayHandlerTest {
         val flags = Flags()
         val logs = mutableListOf<String>()
         val requests = BoundedRequestScope(CoroutineScope(StandardTestDispatcher(scope.testScheduler)))
+    }
+
+    /**
+     * `runTest` fails the test that starts it with every exception no coroutine handled before it, also one left by an earlier test of
+     * the run. They are taken out here, so these tests are not blamed for them. Nothing is hidden: UncaughtCoroutineRecorder has written
+     * them down, and the test task still fails the run with the stack of their real source.
+     */
+    @Before
+    fun takeOutFailuresOfEarlierTests() {
+        runCatching { runTest { } }
     }
 
     private fun TestScope.rig(texts: WatchRelayTexts, timeoutMs: Long = 1_000L): Pair<Rig, WatchRelayHandler> {
