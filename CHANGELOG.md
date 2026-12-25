@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.8.1.5] - Start check of the release APK and new source layout
+
 ### Added
 
 - Workflow `Release APK starts` (`.github/workflows/release-smoke.yml`, with `tools/release_smoke.sh`): builds the release APK, signs it with a throwaway key made in the run, starts it twice in an emulator and fails when the app closes. It runs on pull requests that change the app or its build, and by hand. No release key is in it.
