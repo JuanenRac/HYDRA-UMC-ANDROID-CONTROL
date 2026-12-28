@@ -61,7 +61,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Interface et protocoles | 🟡 | Les routes ou les messages proposés sont documentés et testés avec un client ; tous les clients ne les ont pas encore utilisés |
 | Intégration | 🟡 | Ses messages et ses routes sont vérifiés par rapport aux contrats partagés du SDK ; il n'a pas fonctionné avec l'équipement réel |
 | Sécurité | 🟡 | Le contrôle d'accès, les limites d'entrée ou les signatures sont implémentés et testés sur un ordinateur ; personne hors du projet ne les a relus |
-| Déploiement | 🟠 | Un APK signé est publié avec chaque release ; aucune installation sur un téléphone ou une montre n'est consignée pour cette version |
+| Déploiement | 🟠 | Un APK signé est publié avec chaque release ; le Bluetooth, le widget et le bouton STOP ont été essayés sur un vrai téléphone, pas l'invite biométrique |
 | Mises à jour | 🟠 | Mise à jour en installant l'APK signé de la release ; la mise à jour d'une app installée n'est pas consignée sur un appareil |
 | Arrêt et sécurité | 🟠 | Le chemin d'arrêt et ses limites sont implémentés et testés avec des simulateurs ; ils n'ont jamais fonctionné sur une vraie machine, et ce n'est pas un système de sécurité certifié |
 | Langues et accessibilité | 🟡 | L'interface et son aide sont en huit langues ; l'usage au clavier et avec un lecteur d'écran n'a pas été testé |
@@ -281,7 +281,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 
 ## 🗺️ Feuille de route et limites connues
 
-Le Bluetooth LE reste expérimental tant qu'un appareil n'implémente pas le côté périphérique de `docs/BLE_CONTRACT.md`. TLS et l'empreinte épinglée ont été testés avec de vraies poignées de main contre un serveur de test local, pas contre un serveur HYDRA-UMC avec TLS. La vue 3D intégrée ne suit pas encore les réglages TLS. Le stockage dans le Keystore, l'invite biométrique et le transport Bluetooth n'ont pas été revérifiés sur matériel depuis leur écriture.
+Le Bluetooth LE reste expérimental tant qu'un appareil n'implémente pas le côté périphérique de `docs/BLE_CONTRACT.md`. TLS et l'empreinte épinglée ont été testés avec de vraies poignées de main contre un serveur de test local, pas contre un serveur HYDRA-UMC avec TLS. La vue 3D intégrée ne suit pas encore les réglages TLS. Sur un vrai téléphone, le Bluetooth, le widget et le bouton STOP ont été essayés ; le stockage dans le Keystore et l'invite biométrique n'ont pas été revérifiés sur matériel depuis leur écriture.
 
 ## 🌍 Langues
 

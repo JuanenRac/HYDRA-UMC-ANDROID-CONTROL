@@ -61,7 +61,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Interface e protocolos | 🟡 | As rotas ou mensagens que oferece estão documentadas e testadas com um cliente; ainda nem todos os clientes as usaram |
 | Integração | 🟡 | As suas mensagens e rotas são verificadas contra os contratos partilhados do SDK; ainda não funcionou em conjunto com o equipamento real |
 | Segurança | 🟡 | O controlo de acesso, os limites de entrada ou as assinaturas estão implementados e testados num computador; ninguém fora do projeto os reviu |
-| Implantação | 🟠 | É publicado um APK assinado com cada release; não há registo de instalação num telemóvel ou relógio para esta versão |
+| Implantação | 🟠 | É publicado um APK assinado com cada release; num telemóvel real foram experimentados o Bluetooth, o widget e o botão STOP, o pedido biométrico não |
 | Atualizações | 🟠 | Atualiza-se instalando o APK assinado da release; a atualização de uma app instalada não está registada num dispositivo |
 | Paragem e segurança | 🟠 | O caminho de paragem e os seus limites estão implementados e testados com simuladores; nunca funcionaram numa máquina real, e isto não é um sistema de segurança certificado |
 | Idiomas e acessibilidade | 🟡 | A interface e a sua ajuda estão em oito idiomas; a utilização com teclado e leitor de ecrã não foi testada |
@@ -281,7 +281,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 
 ## 🗺️ Roteiro e limites conhecidos
 
-O Bluetooth LE continua experimental até que um dispositivo implemente o lado periférico de `docs/BLE_CONTRACT.md`. O TLS e a impressão digital fixada foram testados com handshakes reais contra um servidor de testes local, não contra um servidor HYDRA-UMC com TLS. A vista 3D incorporada ainda não segue as definições de TLS. O armazenamento no Keystore, o pedido biométrico e o transporte Bluetooth não foram verificados de novo em hardware desde que foram escritos.
+O Bluetooth LE continua experimental até que um dispositivo implemente o lado periférico de `docs/BLE_CONTRACT.md`. O TLS e a impressão digital fixada foram testados com handshakes reais contra um servidor de testes local, não contra um servidor HYDRA-UMC com TLS. A vista 3D incorporada ainda não segue as definições de TLS. Num telemóvel real foram experimentados o Bluetooth, o widget e o botão STOP; o armazenamento no Keystore e o pedido biométrico não voltaram a ser verificados em hardware desde que foram escritos.
 
 ## 🌍 Idiomas
 

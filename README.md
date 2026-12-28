@@ -61,7 +61,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Interface and protocols | 🟡 | The routes or messages it offers are documented and tested with a client; not every client has used them yet |
 | Integration | 🟡 | Its messages and routes are checked against the shared contracts of the SDK; it has not run together with the real equipment |
 | Security | 🟡 | Access control, input limits or signatures are implemented and tested on a computer; nobody outside the project has reviewed them |
-| Deployment | 🟠 | A signed APK is published with each release; no installation on a phone or watch is recorded for this version |
+| Deployment | 🟠 | A signed APK is published with each release; Bluetooth, the home screen widget and the STOP button have been tried on a real phone, the biometric prompt has not |
 | Updates | 🟠 | Updated by installing the signed APK of the release; the update of an installed app is not recorded on a device |
 | Stop and safety | 🟠 | The stop path and its limits are implemented and tested against simulators; they have never run on a real machine, and this is not a certified safety system |
 | Languages and accessibility | 🟡 | The interface and its help are in eight languages; keyboard and screen-reader use has not been tested |
@@ -280,7 +280,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 
 ## 🗺️ Roadmap & Known limits
 
-Bluetooth LE stays experimental until a device implements the peripheral side of `docs/BLE_CONTRACT.md`. TLS and the pinned fingerprint were tested with real handshakes against a local test server, not against a HYDRA-UMC server with TLS. The embedded 3D view does not follow the TLS settings yet. The Keystore storage, the biometric prompt and the Bluetooth transport have not been checked again on hardware since they were written.
+Bluetooth LE stays experimental until a device implements the peripheral side of `docs/BLE_CONTRACT.md`. TLS and the pinned fingerprint were tested with real handshakes against a local test server, not against a HYDRA-UMC server with TLS. The embedded 3D view does not follow the TLS settings yet. On a real phone, Bluetooth, the home screen widget and the STOP button have been tried; the Keystore storage and the biometric prompt have not been checked again on hardware since they were written.
 
 ## 🌍 Languages
 

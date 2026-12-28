@@ -61,7 +61,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Schnittstelle und Protokolle | 🟡 | Die angebotenen Routen oder Nachrichten sind dokumentiert und mit einem Client getestet; noch nicht jeder Client hat sie benutzt |
 | Integration | 🟡 | Seine Nachrichten und Routen werden gegen die gemeinsamen Verträge des SDK geprüft; es lief noch nicht zusammen mit der echten Ausrüstung |
 | Sicherheit | 🟡 | Zugriffskontrolle, Eingabegrenzen oder Signaturen sind umgesetzt und auf einem Rechner getestet; niemand außerhalb des Projekts hat sie geprüft |
-| Bereitstellung | 🟠 | Mit jedem Release wird ein signiertes APK veröffentlicht; für diese Version ist keine Installation auf Telefon oder Uhr vermerkt |
+| Bereitstellung | 🟠 | Mit jedem Release wird ein signiertes APK veröffentlicht; auf einem echten Telefon wurden Bluetooth, das Widget und die STOP-Taste ausprobiert, die biometrische Abfrage nicht |
 | Aktualisierungen | 🟠 | Wird durch Installieren des signierten APK des Releases aktualisiert; die Aktualisierung einer installierten App ist auf keinem Gerät vermerkt |
 | Stopp und Sicherheit | 🟠 | Der Stoppweg und seine Grenzen sind umgesetzt und gegen Simulatoren getestet; sie liefen nie an einer echten Maschine, und dies ist kein zertifiziertes Sicherheitssystem |
 | Sprachen und Barrierefreiheit | 🟡 | Oberfläche und Hilfe gibt es in acht Sprachen; die Bedienung per Tastatur und Screenreader wurde nicht getestet |
@@ -280,7 +280,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 
 ## 🗺️ Roadmap und bekannte Grenzen
 
-Bluetooth LE bleibt experimentell, bis ein Gerät die Peripherieseite von `docs/BLE_CONTRACT.md` umsetzt. TLS und der festgelegte Fingerabdruck wurden mit echten Handshakes gegen einen lokalen Testserver geprüft, nicht gegen einen HYDRA-UMC-Server mit TLS. Die eingebettete 3D-Ansicht folgt den TLS-Einstellungen noch nicht. Der Keystore-Speicher, die biometrische Abfrage und der Bluetooth-Transport wurden seit ihrer Entstehung nicht erneut auf Hardware geprüft.
+Bluetooth LE bleibt experimentell, bis ein Gerät die Peripherieseite von `docs/BLE_CONTRACT.md` umsetzt. TLS und der festgelegte Fingerabdruck wurden mit echten Handshakes gegen einen lokalen Testserver geprüft, nicht gegen einen HYDRA-UMC-Server mit TLS. Die eingebettete 3D-Ansicht folgt den TLS-Einstellungen noch nicht. Auf einem echten Telefon wurden Bluetooth, das Widget und die STOP-Taste ausprobiert; der Keystore-Speicher und die biometrische Abfrage wurden seit ihrer Entstehung nicht erneut auf Hardware geprüft.
 
 ## 🌍 Sprachen
 

@@ -61,7 +61,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Interfaz y protocolos | 🟡 | Las rutas o los mensajes que ofrece están documentados y probados con un cliente; aún no los han usado todos los clientes |
 | Integración | 🟡 | Sus mensajes y rutas se comprueban contra los contratos compartidos del SDK; no ha funcionado junto con el equipo real |
 | Seguridad | 🟡 | El control de acceso, los límites de entrada o las firmas están implementados y probados en un ordenador; nadie ajeno al proyecto los ha revisado |
-| Despliegue | 🟠 | Con cada release se publica un APK firmado; no consta ninguna instalación en un móvil o reloj para esta versión |
+| Despliegue | 🟠 | Con cada release se publica un APK firmado; en un móvil real se han probado Bluetooth, el widget y el botón STOP, la petición biométrica no |
 | Actualizaciones | 🟠 | Se actualiza instalando el APK firmado de la release; la actualización de una app instalada no consta en un dispositivo |
 | Parada y seguridad | 🟠 | El camino de parada y sus límites están implementados y probados con simuladores; nunca han funcionado en una máquina real, y esto no es un sistema de seguridad certificado |
 | Idiomas y accesibilidad | 🟡 | La interfaz y su ayuda están en ocho idiomas; el uso con teclado y lector de pantalla no se ha probado |
@@ -281,7 +281,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 
 ## 🗺️ Hoja de ruta y límites conocidos
 
-Bluetooth LE sigue siendo experimental hasta que un dispositivo implemente el lado periférico de `docs/BLE_CONTRACT.md`. TLS y la huella fijada se probaron con apretones de manos reales contra un servidor de pruebas local, no contra un servidor HYDRA-UMC con TLS. La vista 3D incrustada aún no sigue los ajustes de TLS. El almacenamiento en el Keystore, la petición biométrica y el transporte Bluetooth no se han vuelto a comprobar en hardware desde que se escribieron.
+Bluetooth LE sigue siendo experimental hasta que un dispositivo implemente el lado periférico de `docs/BLE_CONTRACT.md`. TLS y la huella fijada se probaron con apretones de manos reales contra un servidor de pruebas local, no contra un servidor HYDRA-UMC con TLS. La vista 3D incrustada aún no sigue los ajustes de TLS. En un móvil real se han probado Bluetooth, el widget y el botón STOP; el almacenamiento en el Keystore y la petición biométrica no se han vuelto a comprobar en hardware desde que se escribieron.
 
 ## 🌍 Idiomas
 
