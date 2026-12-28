@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- README (eight languages): Bluetooth, the home screen widget and the STOP button have been tried on a real phone; the Keystore storage and the biometric prompt have not.
+
 ## [0.8.1.5] - Start check of the release APK and new source layout
 
 ### Added
