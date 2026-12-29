@@ -263,24 +263,24 @@
         {
           "name": "images/",
           "desc": {
-            "en": "README banner + splash screen source assets",
-            "es": "Recursos fuente del banner del README +",
-            "de": "Quellressourcen für das README-Banner + den",
-            "fr": "Ressources sources de la bannière README +",
-            "it": "Asset sorgente del banner del README +",
-            "ja": "README バナー + スプラッシュスクリ",
-            "zh": "README 横幅 + 启动画面源资产",
-            "pt": "Faixa do README + ativos de origem do ecrã"
+            "en": "README banner and screenshots",
+            "es": "Banner y capturas del README",
+            "de": "README-Banner und Screenshots",
+            "fr": "Bannière et captures du README",
+            "it": "Banner e schermate del README",
+            "ja": "README のバナーとスクリーンショット",
+            "zh": "README 横幅和截图",
+            "pt": "Banner e capturas do README"
           },
           "tree_desc": {
-            "en": "README banner + splash screen source assets",
-            "es": "Recursos fuente del banner del README + pantalla de bienvenida",
-            "de": "Quellressourcen für das README-Banner + den Splashscreen",
-            "fr": "Ressources sources de la bannière README + écran de démarrage",
-            "it": "Asset sorgente del banner del README + schermata di avvio",
-            "ja": "README バナー + スプラッシュスクリーンのソースアセット",
-            "zh": "README 横幅 + 启动画面源资产",
-            "pt": "Faixa do README + ativos de origem do ecrã de abertura"
+            "en": "README banner and screenshots",
+            "es": "Banner y capturas del README",
+            "de": "README-Banner und Screenshots",
+            "fr": "Bannière et captures du README",
+            "it": "Banner e schermate del README",
+            "ja": "README のバナーとスクリーンショット",
+            "zh": "README 横幅和截图",
+            "pt": "Banner e capturas do README"
           }
         },
         {

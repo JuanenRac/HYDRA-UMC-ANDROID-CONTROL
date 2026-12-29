@@ -83,6 +83,16 @@ Pantallas de la app: una barra inferior con **Inicio** (estado de la célula, si
   <img src="images/architecture.svg" alt="HYDRA-UMC-ANDROID-CONTROL architecture" width="100%">
 </p>
 
+## 🖼️ Capturas de pantalla
+
+Capturadas en un banco de pruebas con datos de ejemplo inventados y sin ninguna instalación real detrás.
+
+<p align="center">
+  <img src="images/screenshots/screens.png" alt="Pantallas de la app" width="100%">
+</p>
+
+<p align="center"><em>Entrada, inicio, control del robot y menú, dibujados en el ordenador con datos inventados (sin teléfono, robot ni servidor).</em></p>
+
 ## ✨ Funciones
 
 - **Control de Acceso y Biometría** (`LoginScreen.kt`, `BiometricHelper.kt`) - Sistema de login profesional con soporte de **Huella y Desbloqueo Facial** (`androidx.biometric`), más campos de IP/puerto justo en la misma pantalla para poder apuntar a un servidor sin pasar antes por Ajustes. Incluye la función "Recordarme", un mecanismo seguro de **Cerrar Sesión**, y está totalmente localizado en **8 idiomas**. El usuario/contraseña/token cacheados (`network/AuthPrefs.kt`) viven en **EncryptedSharedPreferences** respaldadas por Keystore (AES256-GCM), no en texto plano - un servidor de desarrollo (`NODE_ENV` sin definir) siembra una cuenta `admin`/`admin` por defecto en el primer arranque; un servidor de producción (`NODE_ENV=production`) exige en su lugar `HYDRA_UMC_BOOTSTRAP_ADMIN_USERNAME`/`HYDRA_UMC_BOOTSTRAP_ADMIN_PASSWORD` y nunca recurre a `admin`/`admin` en silencio - ver el propio README de HYDRA-UMC-SERVER para la configuración completa de producción. Las cuentas adicionales de menor privilegio de tipo **operator** son creables desde el lado del servidor en Config > Users en ambos casos.
@@ -256,7 +266,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 │   ├── update/                                                  el canal de actualización de la aplicación
 │   └── widget/                                                  el widget de PARO de la pantalla de inicio
 ├── docs/                                                        documentos del proyecto
-├── images/                                                      Recursos fuente del banner del README + pantalla de bienvenida
+├── images/                                                      Banner y capturas del README
 ├── tools/                                                       herramientas del proyecto y comprobaciones del CI
 ├── .github/                                                     flujo de CI y plantillas de incidencias
 ├── gradle/                                                      ficheros del contenedor de Gradle

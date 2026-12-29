@@ -83,6 +83,16 @@ Bildschirme der App: eine untere Leiste mit **Start** (Zustand der Zelle, nächs
   <img src="images/architecture.svg" alt="HYDRA-UMC-ANDROID-CONTROL architecture" width="100%">
 </p>
 
+## 🖼️ Screenshots
+
+Aufgenommen auf einem Prüfstand mit erfundenen Beispieldaten und ohne eine echte Anlage dahinter.
+
+<p align="center">
+  <img src="images/screenshots/screens.png" alt="Bildschirme der App" width="100%">
+</p>
+
+<p align="center"><em>Anmeldung, Startseite, Robotersteuerung und Menü, auf dem Rechner mit erfundenen Daten gezeichnet (ohne Telefon, Roboter oder Server), hier auf Spanisch.</em></p>
+
 ## ✨ Funktionen
 
 - **Zugriffskontrolle & Biometrie** (`LoginScreen.kt`, `BiometricHelper.kt`) - Professionelles Login-System mit Unterstützung für **Fingerabdruck und Face Unlock** (`androidx.biometric`), plus IP-/Port-Felder direkt auf demselben Bildschirm, damit ein Server angesteuert werden kann, ohne zuerst einen separaten Umweg über die Einstellungen zu nehmen. Enthält eine "Angemeldet bleiben"-Funktion, einen sicheren **Logout**-Mechanismus und ist vollständig in **8 Sprachen** lokalisiert. Der zwischengespeicherte Benutzername/das Passwort/Token (`network/AuthPrefs.kt`) liegen in Keystore-gestützten **EncryptedSharedPreferences** (AES256-GCM), nicht im Klartext - ein Entwicklungsserver (`NODE_ENV` nicht gesetzt) legt beim ersten Start ein Standardkonto `admin`/`admin` an; ein Produktionsserver (`NODE_ENV=production`) verlangt stattdessen `HYDRA_UMC_BOOTSTRAP_ADMIN_USERNAME`/`HYDRA_UMC_BOOTSTRAP_ADMIN_PASSWORD` und greift nie stillschweigend auf `admin`/`admin` zurück - siehe das eigene README von HYDRA-UMC-SERVER für die vollständige Produktionskonfiguration. Zusätzliche, weniger privilegierte **operator**-Konten lassen sich in beiden Fällen serverseitig unter Config > Users erstellen.
@@ -255,7 +265,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 │   ├── update/                                                  der App-eigene Update-Kanal
 │   └── widget/                                                  das STOPP-Widget des Startbildschirms
 ├── docs/                                                        Dokumente des Projekts
-├── images/                                                      Quellressourcen für das README-Banner + den Splashscreen
+├── images/                                                      README-Banner und Screenshots
 ├── tools/                                                       Projektwerkzeuge und CI-Prüfungen
 ├── .github/                                                     CI-Workflow und Issue-Vorlagen
 ├── gradle/                                                      Dateien des Gradle-Wrappers

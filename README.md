@@ -83,6 +83,16 @@ Screens of the app: a bottom bar with **Home** (state of the cell, next steps, r
   <img src="images/architecture.svg" alt="HYDRA-UMC-ANDROID-CONTROL architecture" width="100%">
 </p>
 
+## 🖼️ Screenshots
+
+Captured on a test bench with made-up sample data and no real installation behind them.
+
+<p align="center">
+  <img src="images/screenshots/screens.png" alt="Screens of the app" width="100%">
+</p>
+
+<p align="center"><em>Sign in, home, robot control and the menu, drawn on the computer with invented data (no phone, robot or server), here in Spanish.</em></p>
+
 ## ✨ Features
 
 - **Access Control & Biometrics** (`LoginScreen.kt`, `BiometricHelper.kt`) - Professional login system with **Fingerprint and Face Unlock** support (`androidx.biometric`), plus IP/port fields right on the same screen so a server can be pointed at without a separate trip through Settings first. Includes "Remember me" functionality, a secure **Logout** mechanism, and fully localized in **8 languages**. The cached username/password/token (`network/AuthPrefs.kt`) live in Keystore-backed **EncryptedSharedPreferences** (AES256-GCM), not plaintext - a development server (`NODE_ENV` unset) seeds a default `admin`/`admin` account on first start; a production server (`NODE_ENV=production`) requires `HYDRA_UMC_BOOTSTRAP_ADMIN_USERNAME`/`HYDRA_UMC_BOOTSTRAP_ADMIN_PASSWORD` instead and never falls back to `admin`/`admin` silently - see HYDRA-UMC-SERVER's own README for the full production setup. Additional lower-privilege **operator** accounts are creatable server-side from Config > Users either way.
@@ -255,7 +265,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 │   ├── update/                                                  the in-app update channel
 │   └── widget/                                                  the home-screen STOP widget
 ├── docs/                                                        documents of the project
-├── images/                                                      README banner + splash screen source assets
+├── images/                                                      README banner and screenshots
 ├── tools/                                                       project tools and CI checks
 ├── .github/                                                     CI workflow and issue templates
 ├── gradle/                                                      Gradle wrapper files
