@@ -189,7 +189,8 @@ fun ControlScreen(viewModel: RobotViewModel, onOpenThreeD: (() -> Unit)? = null)
                     Text(stringResource(R.string.robot_control_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
                     Row {
                         Text(
-                            text = stringResource(R.string.status_label).uppercase(),
+                            // the space is added here: Android drops the one at the end of a string resource
+                            text = stringResource(R.string.status_label).trimEnd().uppercase() + " ",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color.LightGray,
                             fontWeight = FontWeight.Bold
