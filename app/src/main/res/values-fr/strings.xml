@@ -66,6 +66,8 @@
     <string name="error_stale_sequence">Une commande de mouvement plus récente de ce téléphone avait déjà atteint le robot : la commande %1$s n’a PAS été appliquée, car elle est arrivée dans le désordre. Répétez-la si vous la voulez toujours.</string>
     <string name="error_home_rejected">Le serveur a refusé la commande %1$s et le robot n’a pas bougé : la pose n’est pas la pose d’origine de son modèle, ou une articulation sortirait de sa plage.</string>
     <string name="error_jog_out_of_reach">Ce mouvement est hors de portée du robot : rien n\'a été envoyé.</string>
+    <string name="error_jog_no_kinematics">Cette application ne sait pas calculer X, Y et Z pour ce modèle : déplacez ses articulations.</string>
+    <string name="error_jog_swing">Ce pas ferait trop pivoter une articulation : rien n\'a été envoyé.</string>
     <string name="stale_data_banner">Pas de connexion - données de %1$s. L\'état des robots peut être obsolète.</string>
     <string name="stale_data_banner_unknown">Pas de connexion - données enregistrées. L\'état des robots peut être obsolète.</string>
     <string name="error_permission_denied">Permission refusée : ce compte ne peut pas faire cela</string>

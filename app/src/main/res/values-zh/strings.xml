@@ -66,6 +66,8 @@
     <string name="error_stale_sequence">此手机较新的运动指令已先到达机器人，因此乱序到达的 %1$s 指令未被执行。如仍需要，请重新发送。</string>
     <string name="error_home_rejected">服务器拒绝了 %1$s 指令，机器人没有移动：该姿态不是此型号的原点姿态，或某个关节会超出其范围。</string>
     <string name="error_jog_out_of_reach">该动作超出机器人的工作范围：未发送任何指令。</string>
+    <string name="error_jog_no_kinematics">本应用无法为该型号计算 X、Y、Z：请改为移动关节。</string>
+    <string name="error_jog_swing">该步进会使某个关节转动过大：未发送任何指令。</string>
     <string name="stale_data_banner">无连接 - 显示 %1$s 的数据。机器人状态可能已过时。</string>
     <string name="stale_data_banner_unknown">无连接 - 显示已保存的数据。机器人状态可能已过时。</string>
     <string name="error_permission_denied">权限被拒绝：此账户无法执行该操作</string>

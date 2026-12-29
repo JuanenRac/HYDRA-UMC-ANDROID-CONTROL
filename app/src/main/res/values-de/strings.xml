@@ -66,6 +66,8 @@
     <string name="error_stale_sequence">Ein neuerer Bewegungsbefehl dieses Telefons hatte den Roboter bereits erreicht, daher wurde der Befehl %1$s NICHT angewendet, weil er außer der Reihe eintraf. Wiederholen Sie ihn, wenn Sie ihn noch möchten.</string>
     <string name="error_home_rejected">Der Server hat den Befehl %1$s abgelehnt und der Roboter hat sich nicht bewegt: Die Stellung ist nicht die Grundstellung seines Modells, oder ein Gelenk würde seinen Bereich verlassen.</string>
     <string name="error_jog_out_of_reach">Diese Bewegung liegt außerhalb der Reichweite des Roboters: Es wurde nichts gesendet.</string>
+    <string name="error_jog_no_kinematics">Diese App kann X, Y und Z für dieses Modell nicht berechnen: Bewege stattdessen die Gelenke.</string>
+    <string name="error_jog_swing">Dieser Schritt würde ein Gelenk zu weit schwenken: Es wurde nichts gesendet.</string>
     <string name="stale_data_banner">Keine Verbindung - Daten von %1$s. Die Roboterzustände können veraltet sein.</string>
     <string name="stale_data_banner_unknown">Keine Verbindung - gespeicherte Daten. Die Roboterzustände können veraltet sein.</string>
     <string name="error_permission_denied">Zugriff verweigert: dieses Konto darf das nicht</string>
