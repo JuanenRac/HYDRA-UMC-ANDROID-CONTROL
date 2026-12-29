@@ -72,6 +72,10 @@ class RobotViewModelHomeResetTest {
         assertTrue("condition not met within ${timeoutMs}ms", condition())
     }
 
+    /** The message is written before the answer is fully handled; restoring the pose is the last thing done. */
+    private fun waitForRefusal(viewModel: RobotViewModel) =
+        waitUntil { viewModel.lastError.value != null && viewModel.state.robotById(1)!!.posAxis("x") == 10.0 }
+
     private fun jwt(role: String): String {
         fun part(s: String) = Base64.encodeToString(s.toByteArray(), Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
         return part("""{"alg":"none"}""") + "." + part("""{"role":"$role"}""") + ".sig"
@@ -138,7 +142,7 @@ class RobotViewModelHomeResetTest {
         viewModel.setHomeResetEnabled(true)
 
         viewModel.homeReset()
-        waitUntil { viewModel.lastError.value != null }
+        waitForRefusal(viewModel)
 
         assertFalse(viewModel.homeResetServerSupports.value)
         assertEquals(HomeReset.Block.NOT_SUPPORTED, viewModel.homeResetBlock(1))
@@ -155,7 +159,7 @@ class RobotViewModelHomeResetTest {
         viewModel.setHomeResetEnabled(true)
 
         viewModel.homeReset()
-        waitUntil { viewModel.lastError.value != null }
+        waitForRefusal(viewModel)
 
         assertEquals(10.0, viewModel.state.robotById(1)!!.posAxis("x"), 0.0)
         assertTrue(viewModel.homeResetServerSupports.value)
