@@ -222,3 +222,14 @@ fun parol6CartesianToJointsOrNull(x: Double, y: Double, z: Double, a: Double, b:
     val err = hypot(r - sqrt(x * x + y * y) / 1000.0, h - (z + Z_OFFSET_MM) / 1000.0)
     return if (err > REACH_TOLERANCE_M) null else joints
 }
+
+/**
+ * Forward kinematics, port of parol6JointsToCartesian(): where the tool is for these joints (j1..j6 in degrees),
+ * as {x, y, z, a, b, c}. A jog starts here: the position the server stores may be older than the joints.
+ */
+fun parol6JointsToCartesian(joints: DoubleArray): DoubleArray {
+    val p = fkPosition(doubleArrayOf(joints[0], joints[1], joints[2], 0.0, 0.0, 0.0))
+    val radius = sqrt(p[0] * p[0] + p[2] * p[2]) * 1000.0
+    val j1 = joints[0] * DEG
+    return doubleArrayOf(radius * cos(j1), radius * sin(j1), p[1] * 1000.0 - Z_OFFSET_MM, joints[3], joints[4], joints[5])
+}

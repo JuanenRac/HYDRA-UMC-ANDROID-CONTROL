@@ -66,6 +66,8 @@
     <string name="error_stale_sequence">Um comando de movimento mais recente deste telemóvel já tinha chegado ao robô, por isso o comando %1$s NÃO foi aplicado, porque chegou fora de ordem. Repita-o se ainda o quiser.</string>
     <string name="error_home_rejected">O servidor recusou o comando %1$s e o robô não se moveu: a pose não é a pose de casa do seu modelo, ou uma articulação sairia do seu intervalo.</string>
     <string name="error_jog_out_of_reach">Este movimento está fora do alcance do robô: não foi enviado nada.</string>
+    <string name="error_jog_no_kinematics">Esta aplicação não sabe calcular X, Y e Z para este modelo: mova as articulações.</string>
+    <string name="error_jog_swing">Esse passo rodaria demasiado uma articulação: não foi enviado nada.</string>
     <string name="stale_data_banner">Sem ligação - dados das %1$s. Os estados dos robôs podem estar desatualizados.</string>
     <string name="stale_data_banner_unknown">Sem ligação - dados guardados. Os estados dos robôs podem estar desatualizados.</string>
     <string name="error_permission_denied">Permissão negada: esta conta não pode fazer isso</string>

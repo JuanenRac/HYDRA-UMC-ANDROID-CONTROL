@@ -27,7 +27,6 @@ import com.hydraumc.control.model.JOINT_NAMES
 import com.hydraumc.control.model.PAROL6_JOINT_LIMITS_DEG
 import com.hydraumc.control.model.RobotView
 import com.hydraumc.control.model.ServerInfo
-import com.hydraumc.control.model.parol6CartesianToJointsOrNull
 import com.hydraumc.control.network.AuthManager
 import com.hydraumc.control.network.AuthPrefs
 import com.hydraumc.control.network.AuthStore
@@ -2592,6 +2591,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             sendAtomicCommand(RobotCommandContract.TABLE, move) { r -> r.setXyTableAxis(axis, r.xyTablePos.optDouble(axis, 0.0) + amount) }
             return
         }
+        if (target == "robot" && axis in JogPlanner.AXES && jogByKinematics(mapOf(axis to amount))) return
         val params = JSONObject().put("axis", axis).put("amount", amount).put("target", target)
         sendAtomicCommand(RobotCommandContract.JOG, params) { r ->
             if (target == "robot") {
@@ -2614,50 +2614,54 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
      * kinematics chain. See server.ts's own jog case comment and
      * Parol6Kinematics.kt's own header for the full rationale.
      *
-     * Only Parol6 has a real Kotlin port of that per-model IK today - the
-     * same gap every non-STUDIO client (iOS, DSI, SUITE) still has for
-     * every other model, not a regression this introduces. Every other
-     * model/target keeps jogging pos.x/y/z exactly as this app always
-     * has, via the plain jog() calls below - no worse than before.
+     * Only Parol6 has a Kotlin port of that per-model IK: it starts from where
+     * its joints put the tool. A model that needs kinematics this app lacks is
+     * not jogged in x/y/z/a/b/c at all; a generic arm is solved by the server.
      */
     fun jogXYZ(target: String, dx: Int, dy: Int, dz: Int, jogStep: Double) {
         val robotId = selectedRobotId.value
         if (jogBlocked(robotId)) return // the previous tick is still on the wire, or a trajectory is running
         val robot = robotId?.let { state.robotById(it) }
-        if (target == "robot" && robot != null && robot.model == "Parol6 (6-DOF)") {
-            val x = robot.posAxis("x") + dx * jogStep
-            val y = robot.posAxis("y") + dy * jogStep
-            val z = robot.posAxis("z") + dz * jogStep
-            val a = robot.posAxis("a")
-            val b = robot.posAxis("b")
-            val c = robot.posAxis("c")
-            val newJoints = parol6CartesianToJointsOrNull(x, y, z, a, b, c)
-            if (newJoints == null) {
-                // Out of reach: sending clamped joints next to a position that does not match them
-                // would store an incoherent pose on the server, so the jog is refused instead.
-                lastError.value = getApplication<Application>().getString(R.string.error_jog_out_of_reach)
-                return
-            }
-            val axes = listOf(
-                Triple("x", dx * jogStep, x),
-                Triple("y", dy * jogStep, y),
-                Triple("z", dz * jogStep, z),
-            ).filter { it.second != 0.0 }
-            for ((axis, amount, value) in axes) {
-                val jointsParam = JSONObject()
-                JOINT_NAMES.forEachIndexed { i, name -> jointsParam.put(name, newJoints[i]) }
-                val params = JSONObject().put("axis", axis).put("amount", amount).put("target", target).put("joints", jointsParam)
-                sendAtomicCommand(RobotCommandContract.JOG, params) { r ->
-                    r.setPosAxis(axis, value)
-                    JOINT_NAMES.forEachIndexed { i, name -> r.setJoint(name, newJoints[i]) }
-                }
-            }
-            return
+        if (target == "robot" && robot != null) {
+            val delta = listOf("x" to dx * jogStep, "y" to dy * jogStep, "z" to dz * jogStep).filter { it.second != 0.0 }.toMap()
+            if (delta.isEmpty() || jogByKinematics(delta)) return
         }
 
         if (dx != 0) jogAxis(target, "x", dx * jogStep)
         if (dy != 0) jogAxis(target, "y", dy * jogStep)
         if (dz != 0) jogAxis(target, "z", dz * jogStep)
+    }
+
+    /** Handles a Cartesian jog of the arm when its model needs kinematics of its own; false for a generic arm. */
+    private fun jogByKinematics(delta: Map<String, Double>): Boolean {
+        val robot = selectedRobotId.value?.let { state.robotById(it) } ?: return false
+        if (!JogPlanner.needsOwnKinematics(robot.model)) return false
+        val app = getApplication<Application>()
+        if (!robot.model.equals(JogPlanner.PAROL6, ignoreCase = true)) {
+            lastError.value = app.getString(R.string.error_jog_no_kinematics)
+            return true
+        }
+        val joints = DoubleArray(JOINT_NAMES.size) { robot.joints.optDouble(JOINT_NAMES[it], 0.0) }
+        when (val plan = JogPlanner.parol6(joints, delta) { robot.posAxis(it) }) {
+            // Out of reach or a long swing: nothing is sent, rather than a pose the operator did not ask for.
+            JogPlan.OutOfReach -> lastError.value = app.getString(R.string.error_jog_out_of_reach)
+            JogPlan.Swing -> lastError.value = app.getString(R.string.error_jog_swing)
+            is JogPlan.Send -> sendPosedJog(plan.joints, plan.axes)
+        }
+        return true
+    }
+
+    /** One absolute jog per axis, all with the same joints, so the stored position says where those joints put the tool. */
+    private fun sendPosedJog(joints: DoubleArray, axes: List<Pair<String, Double>>) {
+        for ((axis, value) in axes) {
+            val jointsParam = JSONObject()
+            JOINT_NAMES.forEachIndexed { i, name -> jointsParam.put(name, joints[i]) }
+            val params = JSONObject().put("axis", axis).put("amount", value).put("absolute", true).put("target", "robot").put("joints", jointsParam)
+            sendAtomicCommand(RobotCommandContract.JOG, params) { r ->
+                r.setPosAxis(axis, value)
+                JOINT_NAMES.forEachIndexed { i, name -> r.setJoint(name, joints[i]) }
+            }
+        }
     }
 
     /**
@@ -2672,13 +2676,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
      * has for every other model); every other model uses the same
      * [-180, 180] generic fallback STUDIO's own jointLimitsFor() uses.
      *
-     * Does NOT attempt to keep [RobotState.pos]'s Cartesian fields
-     * consistent locally the way STUDIO's own fix does (that needs a
-     * per-model forward-kinematics port this app doesn't have for most
-     * models) - `joints` is what's actually authoritative server-side and
-     * what every other real cartesian computation in this app already
-     * re-derives fresh from, so a stale local `pos` display value here is
-     * cosmetic, not a correctness bug.
+     * A Parol6 also gets its new position, which the next x/y/z jog of
+     * another client may start from.
      */
     fun jogJ1(direction: Int, jogStep: Double) {
         val robotId = selectedRobotId.value
@@ -2700,6 +2699,14 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         // the real desired state is the `joints` override, same sanctioned
         // mechanism jogXYZ() already uses above.
         val params = JSONObject().put("axis", "x").put("amount", 0.0).put("target", "robot").put("joints", jointsParam)
+        if (robot.model.equals(JogPlanner.PAROL6, ignoreCase = true)) {
+            val turned = DoubleArray(JOINT_NAMES.size) { newJoints.getValue(JOINT_NAMES[it]) }
+            val stale = JogPlanner.parol6Position(turned) { robot.posAxis(it) }
+            if (stale.isNotEmpty()) {
+                sendPosedJog(turned, stale)
+                return
+            }
+        }
         sendAtomicCommand(RobotCommandContract.JOG, params) { r -> r.setJoint("j1", newJ1) }
     }
 

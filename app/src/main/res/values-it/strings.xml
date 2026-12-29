@@ -66,6 +66,8 @@
     <string name="error_stale_sequence">Un comando di movimento più recente di questo telefono aveva già raggiunto il robot, quindi il comando %1$s NON è stato applicato perché è arrivato fuori ordine. Ripetilo se lo vuoi ancora.</string>
     <string name="error_home_rejected">Il server ha rifiutato il comando %1$s e il robot non si è mosso: la posa non è la posa di casa del suo modello, oppure un giunto uscirebbe dal suo intervallo.</string>
     <string name="error_jog_out_of_reach">Questo movimento è fuori dalla portata del robot: non è stato inviato nulla.</string>
+    <string name="error_jog_no_kinematics">Questa app non sa calcolare X, Y e Z per questo modello: muovi i suoi giunti.</string>
+    <string name="error_jog_swing">Questo passo farebbe ruotare troppo un giunto: non è stato inviato nulla.</string>
     <string name="stale_data_banner">Nessuna connessione - dati delle %1$s. Lo stato dei robot potrebbe non essere aggiornato.</string>
     <string name="stale_data_banner_unknown">Nessuna connessione - dati salvati. Lo stato dei robot potrebbe non essere aggiornato.</string>
     <string name="error_permission_denied">Permesso negato: questo account non può farlo</string>
