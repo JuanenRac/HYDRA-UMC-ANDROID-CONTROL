@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Control screen: the status label and its value are separated again, in the eight languages (Android dropped the space at the end of the string).
+
 ### Added
 
 - Pictures of four screens in the README, in the eight languages, drawn on the computer with invented data.

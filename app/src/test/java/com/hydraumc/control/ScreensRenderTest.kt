@@ -49,6 +49,16 @@ class ScreensRenderTest {
     }
 
     @Test
+    fun theControlScreenKeepsASpaceBetweenTheStatusLabelAndItsValue() {
+        val model = viewModel()
+        composeTestRule.setContent { ControlScreen(model) }
+        composeTestRule.waitForIdle()
+
+        val label = text(R.string.status_label).trimEnd().uppercase() + " "
+        assertTrue("no '$label' on the screen", composeTestRule.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
     fun theLoginScreenAsksForTheServerAndTheAccount() {
         val model = viewModel()
         composeTestRule.setContent { LoginScreen(model) }
