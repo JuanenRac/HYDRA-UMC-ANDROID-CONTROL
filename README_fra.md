@@ -83,6 +83,16 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
   <img src="images/architecture.svg" alt="HYDRA-UMC-ANDROID-CONTROL architecture" width="100%">
 </p>
 
+## 🖼️ Captures d'écran
+
+Capturées sur un banc d'essai avec des données d'exemple fictives et sans installation réelle derrière.
+
+<p align="center">
+  <img src="images/screenshots/screens.png" alt="Écrans de l'application" width="100%">
+</p>
+
+<p align="center"><em>Connexion, accueil, contrôle du robot et menu, dessinés sur ordinateur avec des données inventées (sans téléphone, robot ni serveur), ici en espagnol.</em></p>
+
 ## ✨ Fonctionnalités
 
 - **Contrôle d'Accès et Biométrie** (`LoginScreen.kt`, `BiometricHelper.kt`) - Système de connexion professionnel avec prise en charge de l'**empreinte digitale et du déverrouillage facial** (`androidx.biometric`), plus des champs IP/port directement sur le même écran pour pouvoir cibler un serveur sans passer d'abord par les Réglages. Comprend une fonction "Se souvenir de moi", un mécanisme de **déconnexion** sécurisé, et est entièrement localisé en **8 langues**. Le nom d'utilisateur/mot de passe/jeton mis en cache (`network/AuthPrefs.kt`) résident dans des **EncryptedSharedPreferences** adossées au Keystore (AES256-GCM), pas en texte clair - un serveur de développement (`NODE_ENV` non défini) initialise un compte `admin`/`admin` par défaut au premier démarrage ; un serveur de production (`NODE_ENV=production`) exige à la place `HYDRA_UMC_BOOTSTRAP_ADMIN_USERNAME`/`HYDRA_UMC_BOOTSTRAP_ADMIN_PASSWORD` et ne retombe jamais silencieusement sur `admin`/`admin` - voir le README de HYDRA-UMC-SERVER pour la configuration complète de production. Des comptes supplémentaires à privilège réduit de type **operator** restent créables côté serveur depuis Config > Users dans les deux cas.
@@ -256,7 +266,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 │   ├── update/                                                  le canal de mise à jour de l'application
 │   └── widget/                                                  le widget ARRÊT de l'écran d'accueil
 ├── docs/                                                        documents du projet
-├── images/                                                      Ressources sources de la bannière README + écran de démarrage
+├── images/                                                      Bannière et captures du README
 ├── tools/                                                       outils du projet et vérifications de la CI
 ├── .github/                                                     workflow de CI et modèles de tickets
 ├── gradle/                                                      fichiers de l'enveloppe Gradle

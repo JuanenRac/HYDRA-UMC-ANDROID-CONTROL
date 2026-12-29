@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Pictures of four screens in the README, in the eight languages, drawn on the computer with invented data.
+
 - READMEs: the safety note says which real machines motion commands have moved (a 3D printer and a pick and place machine, not a CNC or a laser).
 
 - README (eight languages): Bluetooth, the home screen widget and the STOP button have been tried on a real phone; the Keystore storage and the biometric prompt have not.

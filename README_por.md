@@ -83,6 +83,16 @@ A **HYDRA-UMC-ANDROID-CONTROL** é a consola nativa de operador Android do HYDRA
   <img src="images/architecture.svg" alt="HYDRA-UMC-ANDROID-CONTROL architecture" width="100%">
 </p>
 
+## 🖼️ Capturas de ecrã
+
+Capturadas numa bancada de testes com dados de exemplo inventados e sem qualquer instalação real por trás.
+
+<p align="center">
+  <img src="images/screenshots/screens.png" alt="Ecrãs da aplicação" width="100%">
+</p>
+
+<p align="center"><em>Início de sessão, ecrã inicial, controlo do robô e menu, desenhados no computador com dados inventados (sem telemóvel, robô nem servidor), aqui em espanhol.</em></p>
+
 ## ✨ Funcionalidades
 
 - **Controlo de acesso e biometria** (`LoginScreen.kt`, `BiometricHelper.kt`) - sistema profissional de início de sessão com suporte a **impressão digital e desbloqueio facial** (`androidx.biometric`), mais campos de IP/porta no mesmo ecrã para que se possa apontar a um servidor sem uma ida separada às Definições. Inclui a funcionalidade «Lembrar-me», um mecanismo seguro de **Terminar sessão** e está totalmente localizada em **8 idiomas**. O utilizador/palavra-passe/token em cache (`network/AuthPrefs.kt`) vivem em **EncryptedSharedPreferences** apoiadas no Keystore (AES256-GCM), não em texto simples - um servidor de desenvolvimento (`NODE_ENV` por definir) cria uma conta `admin`/`admin` por defeito no primeiro arranque; um servidor de produção (`NODE_ENV=production`) exige em vez disso `HYDRA_UMC_BOOTSTRAP_ADMIN_USERNAME`/`HYDRA_UMC_BOOTSTRAP_ADMIN_PASSWORD` e nunca recorre em silêncio a `admin`/`admin` - ver o README do próprio HYDRA-UMC-SERVER para a configuração de produção completa. Contas adicionais de **operador**, com menos privilégios, podem ser criadas no servidor em Config > Users de qualquer das formas.
@@ -256,7 +266,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 │   ├── update/                                                  o canal de atualização da aplicação
 │   └── widget/                                                  o widget de PARAGEM do ecrã inicial
 ├── docs/                                                        documentos do projeto
-├── images/                                                      Faixa do README + ativos de origem do ecrã de abertura
+├── images/                                                      Banner e capturas do README
 ├── tools/                                                       ferramentas do projeto e verificações da CI
 ├── .github/                                                     fluxo de CI e modelos de problemas
 ├── gradle/                                                      ficheiros do wrapper do Gradle

@@ -83,6 +83,16 @@ GPL-3.0-or-later - see LICENSE
   <img src="images/architecture.svg" alt="HYDRA-UMC-ANDROID-CONTROL architecture" width="100%">
 </p>
 
+## 🖼️ 屏幕截图
+
+在测试台上使用虚构的示例数据截取，背后没有真实的安装。
+
+<p align="center">
+  <img src="images/screenshots/screens.png" alt="应用界面" width="100%">
+</p>
+
+<p align="center"><em>登录、主页、机器人控制和菜单，在电脑上用虚构数据绘制（没有手机、机器人或服务器），此处为西班牙语界面。</em></p>
+
 ## ✨ 功能
 
 - **访问控制与生物识别**（`LoginScreen.kt`、`BiometricHelper.kt`）—— 专业级登录系统，支持**指纹和面部解锁**（`androidx.biometric`），并在同一界面上直接提供 IP/端口字段,无需先单独跳转到设置页面才能指定服务器。包含“记住我”功能、安全的**退出登录**机制,并完全支持**8 种语言**本地化。缓存的用户名/密码/令牌（`network/AuthPrefs.kt`）存放在由 Keystore 支持的**加密 SharedPreferences**（AES256-GCM）中,而非明文——开发服务器(未设置 `NODE_ENV`)会在首次启动时预置默认的 `admin`/`admin` 账户;生产服务器(`NODE_ENV=production`)则要求改用 `HYDRA_UMC_BOOTSTRAP_ADMIN_USERNAME`/`HYDRA_UMC_BOOTSTRAP_ADMIN_PASSWORD`,绝不会静默回退到 `admin`/`admin` —— 完整的生产环境配置请参见 HYDRA-UMC-SERVER 自身的 README。无论哪种情况,额外的低权限**操作员**账户都可以在服务端从 Config > Users 创建。
@@ -255,7 +265,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 │   ├── update/                                                  应用内更新通道
 │   └── widget/                                                  主屏幕的停止小组件
 ├── docs/                                                        项目文档
-├── images/                                                      README 横幅 + 启动画面源资产
+├── images/                                                      README 横幅和截图
 ├── tools/                                                       项目工具和 CI 检查
 ├── .github/                                                     CI 工作流和 Issue 模板
 ├── gradle/                                                      Gradle 包装器文件

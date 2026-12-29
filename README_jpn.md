@@ -83,6 +83,16 @@ Wi-Fi または Bluetooth 経由で [HYDRA-UMC](https://github.com/JuanenRac/HYD
   <img src="images/architecture.svg" alt="HYDRA-UMC-ANDROID-CONTROL architecture" width="100%">
 </p>
 
+## 🖼️ スクリーンショット
+
+テストベンチで架空のサンプルデータを使って撮影したもので、実際の設備は接続されていません。
+
+<p align="center">
+  <img src="images/screenshots/screens.png" alt="アプリの画面" width="100%">
+</p>
+
+<p align="center"><em>ログイン、ホーム、ロボット操作、メニューの画面を、架空のデータを使ってコンピュータ上で描画したものです（電話、ロボット、サーバーなし）。表示はスペイン語です。</em></p>
+
 ## ✨ 機能
 
 - **アクセス制御と生体認証**（`LoginScreen.kt`、`BiometricHelper.kt`）—— **指紋認証と顔認証**（`androidx.biometric`）に対応したプロフェッショナルなログインシステムで、同じ画面上に IP/ポートフィールドを直接配置しているため、先に設定画面を経由しなくてもサーバーを指定できます。「ログイン情報を記憶する」機能、安全な**ログアウト**機構を備え、**8 言語**で完全にローカライズされています。キャッシュされたユーザー名/パスワード/トークン（`network/AuthPrefs.kt`）は、平文ではなく、Keystore に裏打ちされた**暗号化 SharedPreferences**（AES256-GCM）に保存されます——開発用サーバー（`NODE_ENV` 未設定）は初回起動時にデフォルトの `admin`/`admin` アカウントを用意しますが、本番用サーバー（`NODE_ENV=production`）は代わりに `HYDRA_UMC_BOOTSTRAP_ADMIN_USERNAME`/`HYDRA_UMC_BOOTSTRAP_ADMIN_PASSWORD` を必須とし、`admin`/`admin` に黙って戻ることはありません — 本番構成の詳細は HYDRA-UMC-SERVER 自身の README を参照してください。追加の低権限**オペレーター**アカウントはいずれの場合もサーバー側の Config > Users から作成できます。
@@ -255,7 +265,7 @@ HYDRA-UMC-ANDROID-CONTROL/
 │   ├── update/                                                  アプリ内の更新チャンネル
 │   └── widget/                                                  ホーム画面の停止ウィジェット
 ├── docs/                                                        プロジェクトの文書
-├── images/                                                      README バナー + スプラッシュスクリーンのソースアセット
+├── images/                                                      README のバナーとスクリーンショット
 ├── tools/                                                       プロジェクトのツールと CI の検査
 ├── .github/                                                     CI ワークフローと Issue テンプレート
 ├── gradle/                                                      Gradle ラッパーのファイル

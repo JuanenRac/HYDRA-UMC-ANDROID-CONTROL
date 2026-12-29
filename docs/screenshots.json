@@ -1,0 +1,27 @@
+{
+  "screens": [
+    {
+      "file": "screens.png",
+      "alt": {
+        "en": "Screens of the app",
+        "es": "Pantallas de la app",
+        "fr": "Écrans de l'application",
+        "it": "Schermate dell'app",
+        "de": "Bildschirme der App",
+        "zh": "应用界面",
+        "ja": "アプリの画面",
+        "pt": "Ecrãs da aplicação"
+      },
+      "caption": {
+        "en": "Sign in, home, robot control and the menu, drawn on the computer with invented data (no phone, robot or server), here in Spanish.",
+        "es": "Entrada, inicio, control del robot y menú, dibujados en el ordenador con datos inventados (sin teléfono, robot ni servidor).",
+        "fr": "Connexion, accueil, contrôle du robot et menu, dessinés sur ordinateur avec des données inventées (sans téléphone, robot ni serveur), ici en espagnol.",
+        "it": "Accesso, schermata iniziale, controllo del robot e menu, disegnati sul computer con dati inventati (senza telefono, robot o server), qui in spagnolo.",
+        "de": "Anmeldung, Startseite, Robotersteuerung und Menü, auf dem Rechner mit erfundenen Daten gezeichnet (ohne Telefon, Roboter oder Server), hier auf Spanisch.",
+        "zh": "登录、主页、机器人控制和菜单，在电脑上用虚构数据绘制（没有手机、机器人或服务器），此处为西班牙语界面。",
+        "ja": "ログイン、ホーム、ロボット操作、メニューの画面を、架空のデータを使ってコンピュータ上で描画したものです（電話、ロボット、サーバーなし）。表示はスペイン語です。",
+        "pt": "Início de sessão, ecrã inicial, controlo do robô e menu, desenhados no computador com dados inventados (sem telemóvel, robô nem servidor), aqui em espanhol."
+      }
+    }
+  ]
+}
