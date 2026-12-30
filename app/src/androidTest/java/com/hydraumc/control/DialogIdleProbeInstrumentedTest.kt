@@ -1,6 +1,19 @@
 package com.hydraumc.control
 
 import android.app.Application
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.SystemClock
@@ -58,14 +71,22 @@ class DialogIdleProbeInstrumentedTest {
     @Test
     fun report() {
         shell("settings put global animator_duration_scale 1.0")
-        val lines = listOf(
-            measure("empty") { Text("x") },
-            measure("alert+field") { AlertDialog({}, {}, text = { OutlinedTextField("", {}) }) },
-            measure("profile") { UserProfileDialog(it, {}) },
-            measure("voice") { VoiceAssistantDialog(it, {}, {}) },
-            measure("stop-button") { GlobalStopButton(it) },
-            measure("profile+stop") { CompositionLocalProvider(LocalStopViewModel provides it) { UserProfileDialog(it, {}) } },
-        )
+        val lines = (1..2).flatMap {
+            listOf(
+                measure("old-shape") { OldShape() },
+                measure("stop-button") { GlobalStopButton(it) },
+                measure("estop-button") { EStopButton(it) },
+                measure("profile+stop") { CompositionLocalProvider(LocalStopViewModel provides it) { UserProfileDialog(it, {}) } },
+            )
+        }
         throw AssertionError("PROBE " + lines.joinToString(" | "))
     }
+}
+
+@Composable
+private fun OldShape() {
+    val glow by rememberInfiniteTransition(label = "old").animateFloat(
+        0.75f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing), RepeatMode.Reverse), label = "old-glow",
+    )
+    Text("STOP", Modifier.size(112.dp, 52.dp).background(Color.Red.copy(alpha = glow), RoundedCornerShape(26.dp)))
 }
