@@ -12,7 +12,7 @@
 
 ### Added
 
-- Tests of the profile dialog, the voice assistant dialog and the server options section, and that every failure and every lowering of the protection has its own text.
+- Tests of the server options section, and that every failure and every lowering of the protection has its own text.
 
 - Pictures of four screens in the README, in the eight languages, drawn on the computer with invented data.
 

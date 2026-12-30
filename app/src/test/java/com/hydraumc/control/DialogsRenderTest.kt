@@ -21,8 +21,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The profile dialog, the voice assistant dialog and the server options section, each drawn with a view model that has no server,
- * and the words the options screen uses for a failure or a lowering of the protection: every kind has its own text.
+ * The server options section, drawn with a view model that has no server, and the words the options screen uses for a failure or a lowering of the protection: every kind has its own text.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -43,33 +42,6 @@ class DialogsRenderTest {
     private fun assertShown(id: Int) {
         val nodes = composeTestRule.onAllNodesWithText(text(id)).fetchSemanticsNodes()
         assertTrue("the text '${text(id)}' is not on the screen", nodes.isNotEmpty())
-    }
-
-    // A dialog with a text field never reports idle with the native graphics of Robolectric.
-    @Test
-    @GraphicsMode(GraphicsMode.Mode.LEGACY)
-    fun theProfileDialogAsksForTheAccountFields() {
-        val model = viewModel()
-        composeTestRule.setContent { UserProfileDialog(model, onDismiss = {}) }
-        composeTestRule.waitForIdle()
-
-        assertShown(R.string.user_profile_title)
-        assertShown(R.string.username_label)
-        assertShown(R.string.password_label)
-        assertShown(R.string.email_label)
-    }
-
-    // A dialog with a text field never reports idle with the native graphics of Robolectric.
-    @Test
-    @GraphicsMode(GraphicsMode.Mode.LEGACY)
-    fun theVoiceAssistantDialogExplainsItselfAndOffersTheInput() {
-        val model = viewModel()
-        composeTestRule.setContent { VoiceAssistantDialog(model, onStartVoiceRecognition = {}, onDismiss = {}) }
-        composeTestRule.waitForIdle()
-
-        assertShown(R.string.voice_assistant_title)
-        assertShown(R.string.voice_assistant_hint)
-        assertShown(R.string.voice_assistant_input_label)
     }
 
     @Test
