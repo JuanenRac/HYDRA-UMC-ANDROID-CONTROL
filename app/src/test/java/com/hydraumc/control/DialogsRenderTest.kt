@@ -22,6 +22,9 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The server options section, drawn with a view model that has no server, and the words the options screen uses for a failure or a lowering of the protection: every kind has its own text.
+ *
+ * The profile and voice assistant dialogs are not drawn here: under Robolectric a text field inside a dialog window never becomes idle
+ * (a real Android does). They are checked on an emulator, in DialogsInstrumentedTest of app/src/androidTest.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

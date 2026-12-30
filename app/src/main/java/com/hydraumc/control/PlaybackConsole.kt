@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.widget.Toast
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -20,7 +19,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -52,6 +50,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -106,7 +106,8 @@ fun EStopButton(viewModel: RobotViewModel, modifier: Modifier = Modifier) {
     // Continuous pulse - never stops, never gated on `enabled`. A real
     // physical E-STOP is always live; this one reads the same way.
     val infiniteTransition = rememberInfiniteTransition(label = "estop-pulse")
-    val pulseAlpha by infiniteTransition.animateFloat(
+    // Read only while drawing (drawBehind): the pulse repaints the button without recomposing it on every frame.
+    val pulseAlpha = infiniteTransition.animateFloat(
         initialValue = 0.15f,
         targetValue = 0.55f,
         animationSpec = infiniteRepeatable(
@@ -115,17 +116,17 @@ fun EStopButton(viewModel: RobotViewModel, modifier: Modifier = Modifier) {
         ),
         label = "estop-pulse-alpha",
     )
-    val pulseBorder by animateColorAsState(
-        targetValue = Color.Red.copy(alpha = 0.6f + pulseAlpha * 0.4f),
-        label = "estop-pulse-border",
-    )
     val stopDescription = stringResource(R.string.stop_all_description)
     Box(
         modifier = modifier
             .stopTouchZone()
             .size(84.dp)
-            .background(Color.Red.copy(alpha = pulseAlpha), CircleShape)
-            .border(2.dp, pulseBorder, CircleShape)
+            .drawBehind {
+                val alpha = pulseAlpha.value
+                val ring = 2.dp.toPx()
+                drawCircle(Color.Red, alpha = alpha)
+                drawCircle(Color.Red, radius = (size.minDimension - ring) / 2f, alpha = 0.6f + alpha * 0.4f, style = Stroke(ring))
+            }
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

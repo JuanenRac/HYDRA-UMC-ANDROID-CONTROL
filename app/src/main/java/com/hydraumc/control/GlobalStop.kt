@@ -28,10 +28,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -64,7 +65,8 @@ fun GlobalStopButton(viewModel: RobotViewModel, modifier: Modifier = Modifier, t
     val vibrator = remember { context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator }
     val description = stringResource(R.string.stop_all_description)
     val pulse = rememberInfiniteTransition(label = "stop-all-pulse")
-    val glow by pulse.animateFloat(
+    // Read only while drawing (drawBehind): the pulse repaints the button without recomposing it on every frame.
+    val glow = pulse.animateFloat(
         initialValue = 0.75f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(durationMillis = 700, easing = LinearEasing), RepeatMode.Reverse),
@@ -75,7 +77,7 @@ fun GlobalStopButton(viewModel: RobotViewModel, modifier: Modifier = Modifier, t
             .let { if (touchZone) it.stopTouchZone() else it }
             .height(52.dp)
             .widthIn(min = 112.dp)
-            .background(StopRed.copy(alpha = glow), RoundedCornerShape(26.dp))
+            .drawBehind { drawRoundRect(StopRed, alpha = glow.value, cornerRadius = CornerRadius(26.dp.toPx())) }
             .border(2.dp, Color(0xFFFF8A80), RoundedCornerShape(26.dp))
             .clickable {
                 vibrateOn(vibrator, longArrayOf(0, 80, 40, 80))
