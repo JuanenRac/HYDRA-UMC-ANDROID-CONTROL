@@ -6,6 +6,7 @@
 package com.hydraumc.control
 
 import android.app.Application
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.core.app.ApplicationProvider
@@ -45,11 +46,17 @@ class DialogsRenderTest {
         assertTrue("the text '${text(id)}' is not on the screen", nodes.isNotEmpty())
     }
 
+    /** A dialog with a text field never reports idle under Robolectric with the clock running on its own, so the clock is moved by hand. */
+    private fun showDialog(content: @Composable () -> Unit) {
+        composeTestRule.mainClock.autoAdvance = false
+        composeTestRule.setContent(content)
+        composeTestRule.mainClock.advanceTimeBy(1_000)
+    }
+
     @Test
     fun theProfileDialogAsksForTheAccountFields() {
         val model = viewModel()
-        composeTestRule.setContent { UserProfileDialog(model, onDismiss = {}) }
-        composeTestRule.waitForIdle()
+        showDialog { UserProfileDialog(model, onDismiss = {}) }
 
         assertShown(R.string.user_profile_title)
         assertShown(R.string.username_label)
@@ -60,8 +67,7 @@ class DialogsRenderTest {
     @Test
     fun theVoiceAssistantDialogExplainsItselfAndOffersTheInput() {
         val model = viewModel()
-        composeTestRule.setContent { VoiceAssistantDialog(model, onStartVoiceRecognition = {}, onDismiss = {}) }
-        composeTestRule.waitForIdle()
+        showDialog { VoiceAssistantDialog(model, onStartVoiceRecognition = {}, onDismiss = {}) }
 
         assertShown(R.string.voice_assistant_title)
         assertShown(R.string.voice_assistant_hint)
