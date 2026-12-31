@@ -67,6 +67,7 @@
     <string name="error_home_rejected">サーバーが %1$s コマンドを拒否し、ロボットは動いていません。指定の姿勢がこの機種のホーム姿勢ではないか、関節が可動範囲を超えます。</string>
     <string name="error_jog_out_of_reach">この動きはロボットの可動範囲外です。何も送信されていません。</string>
     <string name="error_jog_no_kinematics">このアプリはこのモデルの X・Y・Z を計算できません。関節を動かしてください。</string>
+    <string name="error_selected_robot_gone">選択したロボットがなくなりました。ロボットを選んでください</string>
     <string name="error_jog_swing">このステップでは関節が大きく回りすぎます。何も送信されていません。</string>
     <string name="stale_data_banner">接続なし - %1$s 時点のデータを表示中。ロボットの状態は古い可能性があります。</string>
     <string name="stale_data_banner_unknown">接続なし - 保存済みのデータを表示中。ロボットの状態は古い可能性があります。</string>

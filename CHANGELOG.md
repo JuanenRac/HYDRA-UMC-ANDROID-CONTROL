@@ -8,6 +8,9 @@
 - The test of a refused HOME/RESET waits until the whole answer is handled, so it no longer fails at random on a busy machine.
 - **A jog of the arm starts where its joints put the tool,** not at the stored position: after HOME or after turning the base, a small step no longer swings the base or the shoulder. A step that would swing a joint more than 20 degrees is not sent.
 - **Turning the base of a generic arm also sends the new position,** so the next X, Y or Z step no longer turns it back.
+- **A Parol6 folded back over its base is jogged from where the tool really is:** a 5 mm step no longer moves it by many centimetres; of the poses that reach a point the nearest one is chosen.
+- **STOP drops everything that was waiting for that robot** (PLAY, HOME, a trajectory, a jog), not only the jogs, so nothing queued before it starts the robot again.
+- **When the chosen robot disappears, the controls do not move on to another one by themselves:** what was held stops and the app asks you to choose a robot, in the eight languages.
 - **A model this app has no kinematics for is not jogged in X, Y, Z:** the app says so and sends nothing. Turning the base of a Parol6 also sends the new position.
 
 - Control screen: the status label and its value are separated again, in the eight languages (Android dropped the space at the end of the string).

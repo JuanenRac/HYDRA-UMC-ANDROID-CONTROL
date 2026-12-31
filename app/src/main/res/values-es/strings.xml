@@ -67,6 +67,7 @@
     <string name="error_home_rejected">El servidor rechazó el comando %1$s y el robot no se movió: la pose no es la pose de casa de su modelo, o una articulación saldría de su rango.</string>
     <string name="error_jog_out_of_reach">Ese movimiento queda fuera del alcance del robot: no se ha enviado nada.</string>
     <string name="error_jog_no_kinematics">Esta app no sabe calcular X, Y y Z para este modelo: mueve sus articulaciones.</string>
+    <string name="error_selected_robot_gone">El robot elegido ya no está: elige un robot</string>
     <string name="error_jog_swing">Ese paso giraría demasiado una articulación: no se ha enviado nada.</string>
     <string name="stale_data_banner">Sin conexión - datos de las %1$s. Los estados de los robots pueden estar desactualizados.</string>
     <string name="stale_data_banner_unknown">Sin conexión - datos guardados. Los estados de los robots pueden estar desactualizados.</string>

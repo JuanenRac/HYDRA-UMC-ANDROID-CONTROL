@@ -25,8 +25,8 @@ class RobotCommandQueueTest {
         val log = mutableListOf<String>()
         val gate = CompletableDeferred<Unit>()
 
-        queue.submit(scope, 1, urgent = false, cancellable = false) { log += "a-start"; gate.await(); log += "a-end" }
-        queue.submit(scope, 1, urgent = false, cancellable = false) { log += "b" }
+        queue.submit(scope, 1, urgent = false) { log += "a-start"; gate.await(); log += "a-end" }
+        queue.submit(scope, 1, urgent = false) { log += "b" }
         scope.runCurrent()
         assertEquals(listOf("a-start"), log)
         assertEquals(1, queue.waitingCount(1))
@@ -44,8 +44,8 @@ class RobotCommandQueueTest {
         val log = mutableListOf<String>()
         val gate = CompletableDeferred<Unit>()
 
-        queue.submit(scope, 1, urgent = false, cancellable = false) { gate.await(); log += "slow" }
-        queue.submit(scope, 2, urgent = false, cancellable = false) { log += "other" }
+        queue.submit(scope, 1, urgent = false) { gate.await(); log += "slow" }
+        queue.submit(scope, 2, urgent = false) { log += "other" }
         scope.runCurrent()
         assertEquals(listOf("other"), log)
 
@@ -55,31 +55,30 @@ class RobotCommandQueueTest {
     }
 
     @Test
-    fun `a stop skips the line and drops the jogs that wait but not the one on the wire`() {
+    fun `a stop skips the line and drops what waits but not the one on the wire`() {
         val scope = TestScope(StandardTestDispatcher())
         val queue = RobotCommandQueue()
         val log = mutableListOf<String>()
         val dropped = mutableListOf<String>()
         val gate = CompletableDeferred<Unit>()
 
-        queue.submit(scope, 1, urgent = false, cancellable = true, onDropped = { dropped += "on-wire" }) { log += "jog1"; gate.await(); log += "jog1-answered" }
-        queue.submit(scope, 1, urgent = false, cancellable = true, onDropped = { dropped += "jog2" }) { log += "jog2" }
-        queue.submit(scope, 1, urgent = false, cancellable = false, onDropped = { dropped += "speed" }) { log += "speed" }
+        queue.submit(scope, 1, urgent = false, onDropped = { dropped += "on-wire" }) { log += "jog1"; gate.await(); log += "jog1-answered" }
+        queue.submit(scope, 1, urgent = false, onDropped = { dropped += "jog2" }) { log += "jog2" }
+        queue.submit(scope, 1, urgent = false, onDropped = { dropped += "play" }) { log += "play" }
         scope.runCurrent()
         assertEquals(listOf("jog1"), log)
         assertEquals(2, queue.waitingCount(1))
 
-        queue.submit(scope, 1, urgent = true, cancellable = false) { log += "stop" }
+        queue.submit(scope, 1, urgent = true) { log += "stop" }
         scope.runCurrent()
-        // The stop went out at once; the second jog was dropped (and told so); the speed change (not a jog) still waits.
+        // The stop went out at once; everything that waited behind it was dropped (and told so).
         assertEquals(listOf("jog1", "stop"), log)
-        assertEquals(listOf("jog2"), dropped)
-        assertEquals(1, queue.waitingCount(1))
+        assertEquals(listOf("jog2", "play"), dropped)
+        assertEquals(0, queue.waitingCount(1))
 
         gate.complete(Unit)
         scope.runCurrent()
-        assertEquals(listOf("jog1", "stop", "jog1-answered", "speed"), log)
-        assertEquals(listOf("jog2"), dropped)
+        assertEquals(listOf("jog1", "stop", "jog1-answered"), log)
     }
 
     @Test
@@ -89,10 +88,10 @@ class RobotCommandQueueTest {
         val log = mutableListOf<String>()
         val gate = CompletableDeferred<Unit>()
 
-        queue.submit(scope, 2, urgent = false, cancellable = true) { gate.await() }
-        queue.submit(scope, 2, urgent = false, cancellable = true) { log += "jog-of-2" }
+        queue.submit(scope, 2, urgent = false) { gate.await() }
+        queue.submit(scope, 2, urgent = false) { log += "jog-of-2" }
         scope.runCurrent()
-        assertEquals(0, queue.cancelWaitingJogs(1))
+        assertEquals(0, queue.cancelWaiting(1))
         assertEquals(1, queue.waitingCount(2))
 
         gate.complete(Unit)
@@ -107,9 +106,9 @@ class RobotCommandQueueTest {
         val dropped = mutableListOf<Int>()
         val gate = CompletableDeferred<Unit>()
 
-        queue.submit(scope, 1, urgent = false, cancellable = false) { gate.await() }
-        queue.submit(scope, 1, urgent = false, cancellable = false, onDropped = { dropped += 1 }) { }
-        queue.submit(scope, 1, urgent = false, cancellable = true, onDropped = { dropped += 2 }) { }
+        queue.submit(scope, 1, urgent = false) { gate.await() }
+        queue.submit(scope, 1, urgent = false, onDropped = { dropped += 1 }) { }
+        queue.submit(scope, 1, urgent = false, onDropped = { dropped += 2 }) { }
         scope.runCurrent()
         queue.cancelAllWaiting()
         scope.runCurrent()

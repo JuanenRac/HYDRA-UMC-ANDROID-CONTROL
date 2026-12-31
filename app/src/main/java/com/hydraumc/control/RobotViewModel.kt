@@ -269,6 +269,9 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     val isLoadingEcosystemStatus = mutableStateOf(value = false)
     val selectedRobotId = mutableStateOf<Int?>(null)
 
+    /** The chosen robot disappeared: no other one is chosen for the operator. */
+    private var selectedRobotLost = false
+
     // Reservations and safety limits of the server (contract v2, block 1). The controller id is
     // sent with every claim, release, jog-arm and command, so a reservation belongs to this
     // installation and not to the whole account.
@@ -585,7 +588,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         val last = lastServerId ?: return
         if (last == next) return
         deadMan.interrupt() // its stop goes to the server the jog started on
-        state.allRobots.forEach { commandQueue.cancelWaitingJogs(it.id) }
+        state.allRobots.forEach { commandQueue.cancelWaiting(it.id) }
+        selectedRobotLost = false
         serverGeneration++
         lastServerId = next
         reloginJob?.cancel()
@@ -1492,7 +1496,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
      * since the last call; only their display rows are rebuilt and every other
      * row is reused. null (the default) means a full replace: rebuild all.
      */
-    private fun applyState(newState: HydraState, isFromCache: Boolean = false, changedRobotIds: Set<Int>? = null) {
+    internal fun applyState(newState: HydraState, isFromCache: Boolean = false, changedRobotIds: Set<Int>? = null) {
         val oldState = state
         state = newState
         if (!isFromCache) {
@@ -1566,7 +1570,15 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             }
         }
 
-        if ((selectedRobotId.value == null) || (robots.value.none { it.id == selectedRobotId.value })) {
+        // The first robot is chosen only when none ever was. When the chosen one disappears, the controls do not move
+        // on to another robot by themselves: what was held stops and the operator chooses again.
+        val chosen = selectedRobotId.value
+        if (chosen != null && robots.value.none { it.id == chosen }) {
+            deadMan.interrupt()
+            selectedRobotLost = true
+            selectedRobotId.value = null
+            lastError.value = getApplication<Application>().getString(R.string.error_selected_robot_gone)
+        } else if (chosen == null && !selectedRobotLost) {
             selectedRobotId.value = robots.value.firstOrNull()?.id
         }
     }
@@ -1757,8 +1769,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             if (isJog) commands.jogStarted(robotId)
             val skipsLine = CommandPreflight.interruptsHeldJog(command)
             commandQueue.submit(
-                viewModelScope, robotId, urgent = skipsLine, cancellable = isJog,
-                // A jog that waited and was dropped by a stop: the screen goes back to what the robot really is.
+                viewModelScope, robotId, urgent = skipsLine,
+                // A command that waited and was dropped by a stop: the screen goes back to what the robot really is.
                 onDropped = { viewModelScope.launch { rollback(); if (isJog) commands.jogEnded(robotId) } },
             ) {
                 try {
@@ -2492,8 +2504,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         val app = getApplication<Application>()
         // First of all: a held continuous jog ends and its axis is stopped.
         deadMan.interrupt()
-        // The jogs that still wait their turn behind another write are dropped: they must not move a robot after the stop.
-        state.allRobots.forEach { commandQueue.cancelWaitingJogs(it.id) }
+        // What still waits its turn behind another write is dropped: none of it may move a robot after the stop.
+        state.allRobots.forEach { commandQueue.cancelWaiting(it.id) }
         val first = apiClient
         stopAllServer.value = first?.let { serverLabel(it.serverId) }
         if (first == null) {
