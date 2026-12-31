@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- The X, Y and Z jog of a Parol6 keeps the administrator's maximum step again: a step above it is not sent and the reason is shown.
 - **The version code guard no longer passes when it cannot read the version of the latest release:** a refused read or a release without a readable version is now a failure.
 
 ## [0.8.1.7] - Safer PLAY, pause and stale data
