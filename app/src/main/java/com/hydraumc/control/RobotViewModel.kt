@@ -349,7 +349,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             val stopStatus = stopAllStatus.value
             DeadManJog.Situation(
                 switchedOn = switchedOn,
-                connected = apiClient != null,
+                connected = apiClient != null && !isShowingStaleData,
                 robotOnline = robot?.online == true,
                 robotEnabled = robot?.isEnabled != false,
                 robotPlaying = robot?.isPlaying == true,
@@ -495,6 +495,14 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             connected = connectionState.value == WsStatus.CONNECTED,
             hasRobots = robots.value.isNotEmpty(),
         )
+    /** After asking for a pause, "continue" waits at least this long. */
+    private val RESUME_GUARD_MS = 1_500L
+
+    /** The phone clock; a test sets its own. */
+    internal var nowMs: () -> Long = { System.currentTimeMillis() }
+    private val pauseInFlight = mutableSetOf<Int>()
+    private val pauseAskedAtMs = mutableMapOf<Int, Long>()
+
     var apiClient: HydraApiClient? = null
         set(value) {
             field = value
@@ -1692,6 +1700,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         propagateToCombined: Boolean = false,
         debounceMs: Long = 0,
         explicitRobotId: Int? = null,
+        onFinished: () -> Unit = {},
         localMutate: (RobotView) -> Unit,
     ) {
         // Listen only (a switch in the access panel, off by default): nothing but STOP and the safe-mode disable goes out.
@@ -1709,6 +1718,13 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         // show as applied and do nothing.
         val client = apiClient ?: run {
             lastError.value = getApplication<Application>().getString(R.string.error_not_connected)
+            return
+        }
+        // Nothing that starts or continues a movement goes out on data that is not live; pause and STOP always do.
+        val starts = CommandPreflight.isMotion(command) || command == RobotCommandContract.PLAY || command == RobotCommandContract.RESET ||
+            (command == RobotCommandContract.PAUSE && params?.optBoolean("paused") == false)
+        if (starts && isShowingStaleData) {
+            lastError.value = getApplication<Application>().getString(R.string.error_stale_data)
             return
         }
         // A stop (or safe mode) of the robot ends a continuous jog that is held.
@@ -1771,7 +1787,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             commandQueue.submit(
                 viewModelScope, robotId, urgent = skipsLine,
                 // A command that waited and was dropped by a stop: the screen goes back to what the robot really is.
-                onDropped = { viewModelScope.launch { rollback(); if (isJog) commands.jogEnded(robotId) } },
+                onDropped = { viewModelScope.launch { onFinished(); rollback(); if (isJog) commands.jogEnded(robotId) } },
             ) {
                 try {
                     val answer = commands.send(robotId, command, payload) { id, body, urgent, ifMatch -> client.postRobotCommand(id, body, urgent, ifMatch) }
@@ -1845,6 +1861,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                     )
                     rollback()
                 } finally {
+                    onFinished()
                     if (isJog) commands.jogEnded(robotId)
                 }
             }
@@ -2200,7 +2217,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         val stopStatus = stopAllStatus.value
         return WorkFiles.blockOf(
             WorkFiles.Situation(
-                connected = apiClient != null,
+                connected = apiClient != null && !isShowingStaleData,
                 robotOnline = robot?.online == true,
                 robotEnabled = robot?.isEnabled != false,
                 robotPlaying = robot?.isPlaying == true,
@@ -2300,7 +2317,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         return HomeReset.blockOf(
             HomeReset.Situation(
                 switchedOn = homeResetEnabled.value,
-                connected = apiClient != null,
+                connected = apiClient != null && !isShowingStaleData,
                 robotOnline = robot?.online == true,
                 robotEnabled = robot?.isEnabled != false,
                 robotPlaying = robot?.isPlaying == true,
@@ -2568,7 +2585,16 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
 
     fun sendCommand(command: String) {
         when (command) {
-            "play" -> sendAtomicCommand(command, propagateToCombined = true) { it.setPlaying(true) }
+            // With a trajectory running or paused, the server would start it again from point 1: PLAY does nothing then.
+            // Starting again is its own, always confirmed, action (restartFromFirstPoint).
+            "play" -> {
+                val robotId = selectedRobotId.value ?: return
+                if (movingRobots(robotId).any { it.isPlaying || it.isPaused }) {
+                    lastError.value = getApplication<Application>().getString(R.string.error_play_while_running)
+                    return
+                }
+                sendAtomicCommand(command, propagateToCombined = true) { it.setPlaying(true) }
+            }
             // Pause is an explicit desired state, computed once from the
             // selected robot and applied identically to its combined group.
             // Toggling every member independently allowed a stale A1/A2 pair
@@ -2577,8 +2603,19 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             "pause" -> {
                 val robotId = selectedRobotId.value ?: return
                 val paused = !(state.robotById(robotId)?.isPaused ?: false)
+                // Pause and continue share one button: a second touch must not undo a pause that was just asked for.
+                if (!paused && (robotId in pauseInFlight || nowMs() - (pauseAskedAtMs[robotId] ?: 0L) < RESUME_GUARD_MS)) {
+                    lastError.value = getApplication<Application>().getString(R.string.error_resume_too_soon)
+                    return
+                }
                 val params = JSONObject().put("paused", paused)
-                sendAtomicCommand(command, params, propagateToCombined = true) { it.setPaused(paused) }
+                sendAtomicCommand(command, params, propagateToCombined = true, onFinished = { pauseInFlight.remove(robotId) }) {
+                    it.setPaused(paused)
+                    if (paused) {
+                        pauseInFlight.add(robotId)
+                        pauseAskedAtMs[robotId] = nowMs()
+                    }
+                }
             }
             "stop" -> sendAtomicCommand(command, propagateToCombined = true) { it.stop() }
             // Safe mode of the selected robot (only this robot, never its combined group). `disable` stops it and the
@@ -2589,6 +2626,25 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             else -> lastError.value = getApplication<Application>().getString(R.string.error_unknown_command, command)
         }
     }
+
+    /** Starts the trajectory again at point 1 while it is paused; the screen always asks before calling this. */
+    fun restartFromFirstPoint() {
+        val robotId = selectedRobotId.value ?: return
+        if (movingRobots(robotId).any { it.isPlaying && !it.isPaused }) {
+            lastError.value = getApplication<Application>().getString(R.string.error_play_while_running)
+            return
+        }
+        sendAtomicCommand(RobotCommandContract.PLAY, propagateToCombined = true) { it.setPlaying(true) }
+    }
+
+    /** The robot and the ones combined with it: all of them move on PLAY, pause and HOME/RESET. */
+    private fun movingRobots(robotId: Int): List<com.hydraumc.control.model.RobotView> {
+        val robot = state.robotById(robotId) ?: return emptyList()
+        return CommandPreflight.affectedIds(robotId, robot.raw.optJSONArray("combinedWith"), true).mapNotNull { state.robotById(it) }
+    }
+
+    /** The names to show in a question before a move; the selected robot comes first. */
+    fun movingRobotNames(robotId: Int): List<String> = movingRobots(robotId).map { it.name }
 
     fun jog(target: String, axis: String, amount: Double) {
         if (jogBlocked(selectedRobotId.value)) return
@@ -2653,7 +2709,13 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             lastError.value = app.getString(R.string.error_jog_no_kinematics)
             return true
         }
+        if (!hasAllJoints(robot)) return true
         val joints = DoubleArray(JOINT_NAMES.size) { robot.joints.optDouble(JOINT_NAMES[it], 0.0) }
+        val (j1Min, j1Max) = PAROL6_JOINT_LIMITS_DEG.getValue("j1")
+        if (joints[0] < j1Min || joints[0] > j1Max) {
+            lastError.value = app.getString(R.string.error_joint_outside_range)
+            return true
+        }
         when (val plan = JogPlanner.parol6(joints, delta) { robot.posAxis(it) }) {
             // Out of reach or a long swing: nothing is sent, rather than a pose the operator did not ask for.
             JogPlan.OutOfReach -> lastError.value = app.getString(R.string.error_jog_out_of_reach)
@@ -2691,6 +2753,12 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
      * A Parol6 and a generic arm also get their new position, which the
      * next x/y/z jog (of this app or of another client) starts from.
      */
+    private fun hasAllJoints(robot: com.hydraumc.control.model.RobotView): Boolean {
+        if (JOINT_NAMES.all { !robot.joints.optDouble(it).isNaN() }) return true
+        lastError.value = getApplication<Application>().getString(R.string.home_reset_blocked_no_pose)
+        return false
+    }
+
     fun jogJ1(direction: Int, jogStep: Double) {
         val robotId = selectedRobotId.value
         if (jogBlocked(robotId)) return
@@ -2700,8 +2768,16 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         } else {
             -180.0 to 180.0
         }
+        // Never fill a missing joint with 0: that is a move nobody asked for.
+        if (!hasAllJoints(robot)) return
         val currentJ1 = robot.joints.optDouble("j1", 0.0)
-        val newJ1 = (currentJ1 + direction * jogStep).coerceIn(j1Min, j1Max)
+        // The server holds a wider range than this app. From outside the app's range only the way back is offered:
+        // clamping would turn one touch into a jump of many degrees.
+        if ((currentJ1 > j1Max && direction > 0) || (currentJ1 < j1Min && direction < 0)) {
+            lastError.value = getApplication<Application>().getString(R.string.error_joint_outside_range)
+            return
+        }
+        val newJ1 = (currentJ1 + direction * jogStep).coerceIn(minOf(j1Min, currentJ1), maxOf(j1Max, currentJ1))
         if (newJ1 == currentJ1) return // already at a real limit - no-op, not a clamped-but-sent command
 
         val newJoints = JOINT_NAMES.associateWith { name -> if (name == "j1") newJ1 else robot.joints.optDouble(name, 0.0) }

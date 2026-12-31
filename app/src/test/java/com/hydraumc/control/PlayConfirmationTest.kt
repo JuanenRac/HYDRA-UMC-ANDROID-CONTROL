@@ -11,17 +11,23 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlayConfirmationTest {
-    @Test fun `PLAY asks first when the option is on and the robot is not playing`() {
-        assertTrue(PlayConfirmation.needed(askBeforePlay = true, robotIsPlaying = false))
+    @Test fun `PLAY asks first when the option is on`() {
+        assertTrue(PlayConfirmation.needed(askBeforePlay = true, movingRobots = 1))
     }
 
-    @Test fun `PLAY does not ask when the person turned the option off`() {
-        assertFalse(PlayConfirmation.needed(askBeforePlay = false, robotIsPlaying = false))
+    @Test fun `PLAY does not ask when the person turned the option off and one robot moves`() {
+        assertFalse(PlayConfirmation.needed(askBeforePlay = false, movingRobots = 1))
     }
 
-    @Test fun `a robot that is already playing has no new trajectory to confirm`() {
-        assertFalse(PlayConfirmation.needed(askBeforePlay = true, robotIsPlaying = true))
-        assertFalse(PlayConfirmation.needed(askBeforePlay = false, robotIsPlaying = true))
+    @Test fun `PLAY always asks when combined robots move too`() {
+        assertTrue(PlayConfirmation.needed(askBeforePlay = false, movingRobots = 2))
+    }
+
+    @Test fun `PLAY is off while a trajectory is running or paused`() {
+        assertTrue(PlayConfirmation.allowed(isPlaying = false, isPaused = false))
+        assertFalse(PlayConfirmation.allowed(isPlaying = true, isPaused = false))
+        assertFalse(PlayConfirmation.allowed(isPlaying = true, isPaused = true))
+        assertFalse(PlayConfirmation.allowed(isPlaying = false, isPaused = true))
     }
 
     @Test fun `the speed is shown as a whole percent and a damaged value is 0`() {

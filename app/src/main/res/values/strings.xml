@@ -927,4 +927,11 @@
     <string name="access_motion_preset_fast">Fast</string>
     <string name="access_motion_server_yes">This server accepts them.</string>
     <string name="access_motion_server_no">This server does not accept them: the moves are sent as always.</string>
+    <string name="error_play_while_running">A trajectory is running or paused: PLAY does not start it again</string>
+    <string name="error_resume_too_soon">The pause is still being applied: wait a moment before continuing</string>
+    <string name="error_stale_data">Old data: no movement until the connection is back</string>
+    <string name="error_joint_outside_range">That joint is outside the range of this app: move it back towards the centre</string>
+    <string name="restart_from_first">Start from point 1</string>
+    <string name="restart_from_first_title">Start again from point 1?</string>
+    <string name="combined_moves">These robots will move: %1$s</string>
 </resources>

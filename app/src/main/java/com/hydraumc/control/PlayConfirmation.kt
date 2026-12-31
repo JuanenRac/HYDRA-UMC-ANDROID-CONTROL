@@ -13,7 +13,11 @@ import kotlin.math.roundToInt
  * is resumed or restarted from the console it is already on, with no new trajectory to confirm).
  */
 object PlayConfirmation {
-    fun needed(askBeforePlay: Boolean, robotIsPlaying: Boolean): Boolean = askBeforePlay && !robotIsPlaying
+    /** PLAY starts at point 1, so it is off while a trajectory is running or paused. */
+    fun allowed(isPlaying: Boolean, isPaused: Boolean): Boolean = !isPlaying && !isPaused
+
+    /** Asks when the person wants it, and always when more than one robot is going to move. */
+    fun needed(askBeforePlay: Boolean, movingRobots: Int): Boolean = askBeforePlay || movingRobots > 1
 
     /** The speed of the robot as a whole percent for the summary; a value that is not a number or is negative is 0. */
     fun speedPercent(speed: Double): Int = if (speed.isNaN() || speed.isInfinite() || speed < 0.0) 0 else speed.roundToInt()

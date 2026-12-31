@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PowerOff
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -155,13 +156,19 @@ fun PlaybackConsole(viewModel: RobotViewModel, selectedRobot: RobotState?) {
     if (selectedRobot == null) return
     val stopHoldHint = stringResource(R.string.stop_hold_to_confirm)
     var confirmingPlay by remember { mutableStateOf(false) }
+    var confirmingRestart by remember { mutableStateOf(false) }
+    val movingNames = viewModel.movingRobotNames(selectedRobot.id)
+    val live = !viewModel.isShowingStaleData
+    val restartDescription = stringResource(R.string.restart_from_first)
     var confirmingSafeMode by remember { mutableStateOf(false) }
     val safeModeDescription = stringResource(if (selectedRobot.isEnabled) R.string.safe_mode_disable else R.string.safe_mode_enable)
     val playDescription = stringResource(R.string.play)
     val pauseDescription = stringResource(if (selectedRobot.isPaused) R.string.resume else R.string.pause)
     val stopDescription = stringResource(R.string.stop)
 
-    if (confirmingPlay) {
+    if (confirmingPlay || confirmingRestart) {
+        val restarting = confirmingRestart
+        fun close() { confirmingPlay = false; confirmingRestart = false }
         val standing = viewModel.claimStandingOf(selectedRobot.id)
         val reservation = when (standing) {
             ClaimStanding.FREE -> stringResource(R.string.play_confirm_free)
@@ -169,27 +176,27 @@ fun PlaybackConsole(viewModel: RobotViewModel, selectedRobot: RobotState?) {
             ClaimStanding.OTHER -> stringResource(R.string.play_confirm_other, viewModel.claimOf(selectedRobot.id)?.ownerUsername ?: "")
         }
         StopAlertDialog(
-            onDismissRequest = { confirmingPlay = false },
-            title = { Text(stringResource(R.string.play_confirm_title)) },
+            onDismissRequest = { close() },
+            title = { Text(stringResource(if (restarting) R.string.restart_from_first_title else R.string.play_confirm_title)) },
             text = {
-                Text(
-                    stringResource(
-                        R.string.play_confirm_message,
-                        selectedRobot.name,
-                        selectedRobot.recordedPointsCount,
-                        PlayConfirmation.speedPercent(selectedRobot.speed),
-                        reservation,
-                    ),
+                val message = stringResource(
+                    R.string.play_confirm_message,
+                    selectedRobot.name,
+                    selectedRobot.recordedPointsCount,
+                    PlayConfirmation.speedPercent(selectedRobot.speed),
+                    reservation,
                 )
+                val combined = if (movingNames.size > 1) "\n" + stringResource(R.string.combined_moves, movingNames.joinToString(", ")) else ""
+                Text(message + combined)
             },
             confirmButton = {
                 Button(onClick = {
-                    confirmingPlay = false
+                    close()
                     vibrate()
-                    viewModel.sendCommand("play")
-                }) { Text(stringResource(R.string.play_confirm_button)) }
+                    if (restarting) viewModel.restartFromFirstPoint() else viewModel.sendCommand("play")
+                }) { Text(if (restarting) restartDescription else stringResource(R.string.play_confirm_button)) }
             },
-            dismissButton = { TextButton(onClick = { confirmingPlay = false }) { Text(stringResource(R.string.cancel_button)) } },
+            dismissButton = { TextButton(onClick = { close() }) { Text(stringResource(R.string.cancel_button)) } },
         )
     }
 
@@ -228,17 +235,24 @@ fun PlaybackConsole(viewModel: RobotViewModel, selectedRobot: RobotState?) {
             // long-press protection and the pulse animation.
             EStopButton(viewModel)
 
-            // PLAY
+            // PLAY; while paused the same place offers "start from point 1", and the next button continues.
+            val playEnabled = selectedRobot.online && live &&
+                (selectedRobot.isPaused || PlayConfirmation.allowed(selectedRobot.isPlaying, selectedRobot.isPaused))
             IconButton(
                 onClick = {
                     vibrate()
-                    if (PlayConfirmation.needed(viewModel.confirmPlay.value, selectedRobot.isPlaying)) confirmingPlay = true
+                    if (selectedRobot.isPaused) confirmingRestart = true
+                    else if (PlayConfirmation.needed(viewModel.confirmPlay.value, movingNames.size)) confirmingPlay = true
                     else viewModel.sendCommand("play")
                 },
-                enabled = selectedRobot.online,
-                modifier = Modifier.size(54.dp).background(if (selectedRobot.online) Color(0xFF15803D) else Color.DarkGray, CircleShape),
+                enabled = playEnabled,
+                modifier = Modifier.size(54.dp).background(if (playEnabled) Color(0xFF15803D) else Color.DarkGray, CircleShape),
             ) {
-                Icon(Icons.Default.PlayArrow, contentDescription = playDescription, tint = Color.White)
+                Icon(
+                    if (selectedRobot.isPaused) Icons.Default.Replay else Icons.Default.PlayArrow,
+                    contentDescription = if (selectedRobot.isPaused) restartDescription else playDescription,
+                    tint = Color.White,
+                )
             }
 
             // PAUSE / RESUME

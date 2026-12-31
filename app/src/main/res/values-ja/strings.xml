@@ -927,4 +927,11 @@
     <string name="access_motion_preset_fast">高速</string>
     <string name="access_motion_server_yes">このサーバーは受け付けます。</string>
     <string name="access_motion_server_no">このサーバーは受け付けません。動作はこれまでどおり送られます。</string>
+    <string name="error_play_while_running">軌道は実行中か一時停止中です。PLAY では最初からやり直しません</string>
+    <string name="error_resume_too_soon">一時停止を適用中です。再開する前に少し待ってください</string>
+    <string name="error_stale_data">古いデータです。接続が戻るまで動作しません</string>
+    <string name="error_joint_outside_range">この関節はアプリの可動範囲外です。中央の方へ戻してください</string>
+    <string name="restart_from_first">ポイント1から開始</string>
+    <string name="restart_from_first_title">ポイント1からやり直しますか？</string>
+    <string name="combined_moves">次のロボットが動きます: %1$s</string>
 </resources>

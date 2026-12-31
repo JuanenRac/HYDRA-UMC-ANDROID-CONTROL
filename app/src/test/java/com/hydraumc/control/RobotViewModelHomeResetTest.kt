@@ -61,6 +61,7 @@ class RobotViewModelHomeResetTest {
         """.trimIndent()
         val viewModel = RobotViewModel(ApplicationProvider.getApplicationContext<Application>(), EmptyAuthStore)
         viewModel.apiClient = HydraApiClient("127.0.0.1", server.port)
+        viewModel.connectionState.value = com.hydraumc.control.network.WsStatus.CONNECTED
         viewModel.state = HydraState(JSONObject(json))
         viewModel.selectedRobotId.value = 1
         return viewModel

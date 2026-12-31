@@ -927,4 +927,11 @@
     <string name="access_motion_preset_fast">快速</string>
     <string name="access_motion_server_yes">此服务器接受此类请求。</string>
     <string name="access_motion_server_no">此服务器不接受此类请求：运动指令按原方式发送。</string>
+    <string name="error_play_while_running">轨迹正在运行或已暂停：PLAY 不会从头开始</string>
+    <string name="error_resume_too_soon">暂停仍在执行中：请稍等再继续</string>
+    <string name="error_stale_data">数据已过期：恢复连接前不会移动</string>
+    <string name="error_joint_outside_range">该关节超出本应用的范围：请向中心方向移回</string>
+    <string name="restart_from_first">从第 1 点开始</string>
+    <string name="restart_from_first_title">从第 1 点重新开始？</string>
+    <string name="combined_moves">以下机器人将会移动：%1$s</string>
 </resources>

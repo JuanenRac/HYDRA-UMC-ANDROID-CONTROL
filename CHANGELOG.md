@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- PLAY is off while a trajectory is running or paused. Paused, the same place offers "Start from point 1", which always asks.
+- A second touch on pause no longer continues the trajectory.
+- The PLAY and HOME/RESET questions name every combined robot that will move, and PLAY always asks when there is more than one.
+- No movement or PLAY is sent on data that is not live, or with a joint missing; STOP and pause still are.
+- A network that vanishes without closing the connection is noticed within seconds.
+- A base angle beyond the range of the app is not pulled back by a turn.
+
 ## [0.8.1.6] - Safer manual jog and STOP
 
 ### Fixed

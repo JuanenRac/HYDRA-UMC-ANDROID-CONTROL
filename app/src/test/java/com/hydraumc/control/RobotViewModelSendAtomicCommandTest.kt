@@ -69,8 +69,8 @@ class RobotViewModelSendAtomicCommandTest {
                 {
                   "id": "c1",
                   "robots": [
-                    {"id": 1, "playbackState": {"isPlaying": $robot1Playing}, "combinedWith": [2]},
-                    {"id": 2, "playbackState": {"isPlaying": $robot2Playing}, "combinedWith": [1]}
+                    {"id": 1, "playbackState": {"isPlaying": $robot1Playing}, "joints": {"j1": 0, "j2": 0, "j3": 0, "j4": 0, "j5": 0, "j6": 0}, "combinedWith": [2]},
+                    {"id": 2, "playbackState": {"isPlaying": $robot2Playing}, "joints": {"j1": 0, "j2": 0, "j3": 0, "j4": 0, "j5": 0, "j6": 0}, "combinedWith": [1]}
                   ]
                 }
               ]
@@ -83,6 +83,7 @@ class RobotViewModelSendAtomicCommandTest {
         val application = ApplicationProvider.getApplicationContext<Application>()
         val viewModel = RobotViewModel(application, EmptyAuthStore)
         viewModel.apiClient = HydraApiClient("127.0.0.1", server.port)
+        viewModel.connectionState.value = com.hydraumc.control.network.WsStatus.CONNECTED
         viewModel.state = rawStateWith(robot1Playing = false, robot2Playing = false)
         viewModel.selectedRobotId.value = 1
         return viewModel
@@ -213,6 +214,7 @@ class RobotViewModelSendAtomicCommandTest {
         val application = ApplicationProvider.getApplicationContext<Application>()
         val viewModel = RobotViewModel(application, EmptyAuthStore)
         viewModel.apiClient = HydraApiClient("127.0.0.1", server.port)
+        viewModel.connectionState.value = com.hydraumc.control.network.WsStatus.CONNECTED
         viewModel.state = rawStateWith(robot1Playing = true, robot2Playing = true)
         viewModel.selectedRobotId.value = 1
         return viewModel
@@ -274,5 +276,72 @@ class RobotViewModelSendAtomicCommandTest {
 
         assertTrue("robot 1 must be rolled back to still-playing - the cancel never actually reached the robot", viewModel.state.robotById(1)!!.isPlaying)
         assertTrue("the combinedWith sibling must be rolled back too", viewModel.state.robotById(2)!!.isPlaying)
+    }
+
+    @Test
+    fun `PLAY sends nothing while the trajectory is paused, and starting from point 1 is a separate call`() {
+        server.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
+        val viewModel = newViewModel()
+        viewModel.state.robotById(1)!!.setPlaying(true)
+        viewModel.state.robotById(1)!!.setPaused(true)
+
+        viewModel.sendCommand("play")
+        assertEquals(null, server.takeRequest(300, TimeUnit.MILLISECONDS))
+
+        viewModel.restartFromFirstPoint()
+        assertEquals("play", JSONObject(server.takeRequest(5, TimeUnit.SECONDS)!!.body.readUtf8()).getString("command"))
+    }
+
+    @Test
+    fun `a second touch on pause does not continue the trajectory`() {
+        server.enqueue(MockResponse().setResponseCode(200).setBody("{}").setHeadersDelay(2, TimeUnit.SECONDS))
+        val viewModel = newViewModel()
+        viewModel.state.robotById(1)!!.setPlaying(true)
+
+        viewModel.sendCommand("pause")
+        viewModel.sendCommand("pause")
+
+        val first = JSONObject(server.takeRequest(5, TimeUnit.SECONDS)!!.body.readUtf8())
+        assertTrue(first.getJSONObject("params").getBoolean("paused"))
+        assertEquals(null, server.takeRequest(3, TimeUnit.SECONDS))
+        assertTrue(viewModel.state.robotById(1)!!.isPaused)
+    }
+
+    @Test
+    fun `on data that is not live nothing moves and STOP still goes out`() {
+        server.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
+        val viewModel = newViewModel()
+        viewModel.applyState(viewModel.state, isFromCache = true)
+        viewModel.connectionState.value = com.hydraumc.control.network.WsStatus.DISCONNECTED
+
+        viewModel.sendCommand("play")
+        viewModel.jogJ1(direction = 1, jogStep = 5.0)
+        assertEquals(null, server.takeRequest(300, TimeUnit.MILLISECONDS))
+
+        viewModel.sendCommand("stop")
+        assertEquals("stop", JSONObject(server.takeRequest(5, TimeUnit.SECONDS)!!.body.readUtf8()).getString("command"))
+    }
+
+    @Test
+    fun `a base beyond the range of the app is never pulled back by a turn`() {
+        server.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
+        val viewModel = newViewModel()
+        val robot = viewModel.state.robotById(1)!!
+        robot.raw.put("model", JogPlanner.PAROL6)
+        robot.setJoint("j1", 150.0)
+
+        viewModel.jogJ1(direction = 1, jogStep = 1.0)
+        assertEquals(null, server.takeRequest(300, TimeUnit.MILLISECONDS))
+
+        viewModel.jogJ1(direction = -1, jogStep = 1.0)
+        val params = JSONObject(server.takeRequest(5, TimeUnit.SECONDS)!!.body.readUtf8()).getJSONObject("params")
+        assertEquals(149.0, params.getJSONObject("joints").getDouble("j1"), 0.001)
+    }
+
+    @Test
+    fun `the question before a move can name every combined robot`() {
+        val viewModel = newViewModel()
+
+        assertEquals(listOf("Robot 1", "Robot 2"), viewModel.movingRobotNames(1))
     }
 }
