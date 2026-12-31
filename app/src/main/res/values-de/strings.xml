@@ -927,4 +927,11 @@
     <string name="access_motion_preset_fast">Schnell</string>
     <string name="access_motion_server_yes">Dieser Server nimmt sie an.</string>
     <string name="access_motion_server_no">Dieser Server nimmt sie nicht an: Die Bewegungen werden wie immer gesendet.</string>
+    <string name="error_play_while_running">Eine Bahn läuft oder ist pausiert: PLAY startet sie nicht neu</string>
+    <string name="error_resume_too_soon">Die Pause wird noch ausgeführt: vor dem Fortsetzen kurz warten</string>
+    <string name="error_stale_data">Alte Daten: keine Bewegung, bis die Verbindung wieder da ist</string>
+    <string name="error_joint_outside_range">Diese Achse liegt außerhalb des Bereichs dieser App: zurück zur Mitte fahren</string>
+    <string name="restart_from_first">Ab Punkt 1 starten</string>
+    <string name="restart_from_first_title">Wieder ab Punkt 1 starten?</string>
+    <string name="combined_moves">Diese Roboter werden sich bewegen: %1$s</string>
 </resources>

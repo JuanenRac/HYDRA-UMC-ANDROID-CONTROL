@@ -44,6 +44,7 @@ import org.json.JSONObject
 
 /** Delay before attempting to reconnect a dropped WebSocket. */
 private const val RECONNECT_DELAY_MS = 3_000L
+const val PING_INTERVAL_MS = 5_000L
 
 /** RFC 6455 close code the server sends for a missing/invalid/expired auth token. */
 private const val WS_CLOSE_POLICY_VIOLATION = 1008
@@ -119,6 +120,8 @@ class HydraWebSocket(
     private val onStopState: ((JSONObject) -> Unit)? = null,
     /** The pause before a dropped socket is opened again; a test passes a short one instead of waiting the real seconds. */
     private val reconnectDelayMs: Long = RECONNECT_DELAY_MS,
+    /** A ping this often: a network that vanishes without closing is noticed, instead of showing old data as "connected". */
+    private val pingIntervalMs: Long = PING_INTERVAL_MS,
     private val onError: (String) -> Unit,
 ) {
     /** The underlying OkHttp WebSocket instance. */
@@ -212,7 +215,7 @@ class HydraWebSocket(
         isSocketOpen = false
         var opened = false
         val own = synchronized(attemptLock) { ++attempt }
-        val created = client.newWebSocket(request, object : WebSocketListener() {
+        val created = client.newBuilder().pingInterval(pingIntervalMs, java.util.concurrent.TimeUnit.MILLISECONDS).build().newWebSocket(request, object : WebSocketListener() {
             /** True while this attempt is the current one; its socket is then the one [send] uses, even before `newWebSocket` has returned. */
             private fun adopt(ws: WebSocket): Boolean = synchronized(attemptLock) {
                 if (own != attempt) return@synchronized false

@@ -927,4 +927,11 @@
     <string name="access_motion_preset_fast">Rápido</string>
     <string name="access_motion_server_yes">Este servidor los admite.</string>
     <string name="access_motion_server_no">Este servidor no los admite: los movimientos se envían como siempre.</string>
+    <string name="error_play_while_running">Hay una trayectoria en marcha o en pausa: PLAY no la vuelve a empezar</string>
+    <string name="error_resume_too_soon">La pausa aún se está aplicando: espera un momento antes de continuar</string>
+    <string name="error_stale_data">Datos antiguos: no se mueve nada hasta recuperar la conexión</string>
+    <string name="error_joint_outside_range">Esa articulación está fuera del rango de esta app: llévala de vuelta hacia el centro</string>
+    <string name="restart_from_first">Empezar desde el punto 1</string>
+    <string name="restart_from_first_title">¿Empezar otra vez desde el punto 1?</string>
+    <string name="combined_moves">Se moverán estos robots: %1$s</string>
 </resources>

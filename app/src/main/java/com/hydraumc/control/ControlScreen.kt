@@ -351,7 +351,7 @@ fun ControlScreen(viewModel: RobotViewModel, onOpenThreeD: (() -> Unit)? = null)
                         // While a trajectory runs (playing and not paused) the server's
                         // playback and a jog would both write the same setpoint.
                         // When the administrator requires it, the jog also waits for the explicit arming (AccessPanel).
-                        val jogAllowed = selectedRobot.online && !(selectedRobot.isPlaying && !selectedRobot.isPaused) &&
+                        val jogAllowed = selectedRobot.online && !viewModel.isShowingStaleData && !(selectedRobot.isPlaying && !selectedRobot.isPaused) &&
                             !viewModel.jogNeedsArming(selectedRobot.id, nowMs)
                         Joystick3D(
                             enabled = jogAllowed,

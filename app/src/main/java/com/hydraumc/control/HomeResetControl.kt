@@ -42,7 +42,12 @@ fun HomeResetControl(viewModel: RobotViewModel, robot: RobotState, nowMs: Long) 
         StopAlertDialog(
             onDismissRequest = { confirmation.cancel(); dialog = 0 },
             title = { Text(if (last) stringResource(R.string.home_reset_step2_title) else stringResource(R.string.home_reset_step1_title, robot.name)) },
-            text = { Text(if (last) stringResource(R.string.home_reset_step2_message, robot.name) else stringResource(R.string.home_reset_step1_message)) },
+            text = {
+                val names = viewModel.movingRobotNames(robot.id)
+                val message = if (last) stringResource(R.string.home_reset_step2_message, robot.name) else stringResource(R.string.home_reset_step1_message)
+                val combined = if (names.size > 1) "\n" + stringResource(R.string.combined_moves, names.joinToString(", ")) else ""
+                Text(message + combined)
+            },
             confirmButton = {
                 Button(onClick = {
                     when (val progress = confirmation.advance()) {
