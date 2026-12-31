@@ -2676,8 +2676,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
      * has for every other model); every other model uses the same
      * [-180, 180] generic fallback STUDIO's own jointLimitsFor() uses.
      *
-     * A Parol6 also gets its new position, which the next x/y/z jog of
-     * another client may start from.
+     * A Parol6 and a generic arm also get their new position, which the
+     * next x/y/z jog (of this app or of another client) starts from.
      */
     fun jogJ1(direction: Int, jogStep: Double) {
         val robotId = selectedRobotId.value
@@ -2699,13 +2699,15 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         // the real desired state is the `joints` override, same sanctioned
         // mechanism jogXYZ() already uses above.
         val params = JSONObject().put("axis", "x").put("amount", 0.0).put("target", "robot").put("joints", jointsParam)
-        if (robot.model.equals(JogPlanner.PAROL6, ignoreCase = true)) {
-            val turned = DoubleArray(JOINT_NAMES.size) { newJoints.getValue(JOINT_NAMES[it]) }
-            val stale = JogPlanner.parol6Position(turned) { robot.posAxis(it) }
-            if (stale.isNotEmpty()) {
-                sendPosedJog(turned, stale)
-                return
-            }
+        val turned = DoubleArray(JOINT_NAMES.size) { newJoints.getValue(JOINT_NAMES[it]) }
+        val stale = when {
+            robot.model.equals(JogPlanner.PAROL6, ignoreCase = true) -> JogPlanner.parol6Position(turned) { robot.posAxis(it) }
+            !JogPlanner.needsOwnKinematics(robot.model) -> JogPlanner.genericPosition(turned) { robot.posAxis(it) }
+            else -> emptyList() // no kinematics here, and x/y/z is not offered for it
+        }
+        if (stale.isNotEmpty()) {
+            sendPosedJog(turned, stale)
+            return
         }
         sendAtomicCommand(RobotCommandContract.JOG, params) { r -> r.setJoint("j1", newJ1) }
     }

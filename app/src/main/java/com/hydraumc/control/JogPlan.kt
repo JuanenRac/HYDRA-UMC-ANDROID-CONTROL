@@ -8,6 +8,8 @@ package com.hydraumc.control
 import com.hydraumc.control.model.parol6CartesianToJointsOrNull
 import com.hydraumc.control.model.parol6JointsToCartesian
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** What a jog of the arm has to send, worked out from the joints it has now. */
 sealed interface JogPlan {
@@ -49,6 +51,25 @@ object JogPlanner {
     /** After the base turned: the axes of [stored] that no longer say where the tool of a Parol6 is. */
     fun parol6Position(joints: DoubleArray, stored: (String) -> Double): List<Pair<String, Double>> =
         stale(parol6JointsToCartesian(joints), emptySet(), stored)
+
+    /** After the base turned: the same as [parol6Position] for a generic arm (the two links the server solves). */
+    fun genericPosition(joints: DoubleArray, stored: (String) -> Double): List<Pair<String, Double>> =
+        stale(genericPose(joints), emptySet(), stored)
+
+    /** Where the generic two-link arm puts the tool (x, y, z, a, b, c), the formula of the server. */
+    fun genericPose(joints: DoubleArray): DoubleArray {
+        val shoulder = Math.toRadians(-joints[1])
+        val elbow = Math.toRadians(joints[2])
+        val reach = 160.0 * sin(shoulder) + 200.0 * sin(shoulder + elbow)
+        return doubleArrayOf(
+            reach * cos(Math.toRadians(joints[0])),
+            reach * sin(Math.toRadians(joints[0])),
+            160.0 * cos(shoulder) + 200.0 * cos(shoulder + elbow) + 195.0,
+            joints[3],
+            joints[4] + joints[1] - joints[2] + 180.0,
+            joints[5],
+        )
+    }
 
     private fun stale(to: DoubleArray, moved: Set<String>, stored: (String) -> Double): List<Pair<String, Double>> =
         AXES.indices.filter { AXES[it] in moved || abs(to[it] - stored(AXES[it])) > 0.5 }.map { AXES[it] to to[it] }

@@ -44,6 +44,16 @@ class JogPlanTest {
     }
 
     @Test
+    fun turningTheBaseOfAGenericArmMovesItsStoredPosition() {
+        val bent = doubleArrayOf(90.0, -45.0, 45.0, 0.0, 90.0, 0.0)
+        val before = JogPlanner.genericPose(bent.copyOf().also { it[0] = 0.0 })
+        val changed = JogPlanner.genericPosition(bent) { before[JogPlanner.AXES.indexOf(it)] }.toMap()
+        assertEquals(setOf("x", "y"), changed.keys)
+        assertEquals(0.0, changed.getValue("x"), 0.001)
+        assertEquals(before[0], changed.getValue("y"), 0.001)
+    }
+
+    @Test
     fun onlyAGenericArmIsLeftToTheServer() {
         assertTrue(JogPlanner.needsOwnKinematics("UR5e (6-DOF)"))
         assertTrue(JogPlanner.needsOwnKinematics("parol6 (6-dof)"))
