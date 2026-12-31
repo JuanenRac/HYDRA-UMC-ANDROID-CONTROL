@@ -68,7 +68,7 @@ class RobotViewModelCommandErrorsTest {
         viewModel.state = HydraState(
             JSONObject(
                 """{"activeControllerId":"c1","controllers":[{"id":"c1","robots":[
-                    {"id":1,"playbackState":{"isPlaying":$playing},"joints":{"j1":0},"pos":{"z":555,"b":180}}]}]}""",
+                    {"id":1,"playbackState":{"isPlaying":$playing},"joints":{"j1":0,"j2":0,"j3":0,"j4":0,"j5":0,"j6":0},"pos":{"z":555,"b":180}}]}]}""",
             ),
         )
         viewModel.selectedRobotId.value = 1
