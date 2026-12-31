@@ -11,10 +11,12 @@ Includes the real failure that shipped once: version 0.8.1.0 kept the versionCod
 """
 from __future__ import annotations
 
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -107,6 +109,27 @@ class CommandTests(unittest.TestCase):
     def test_a_folder_without_a_version_is_an_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(cvc.main(["--root", tmp, "--previous", "1:1"]), 2)
+
+
+class PublishedReleaseTests(unittest.TestCase):
+    def fake(self, file_answer):
+        def run(args):
+            if args[0] == "release":
+                return subprocess.CompletedProcess(args, 0, "v0.0.7\n", "")
+            return subprocess.CompletedProcess(args, *file_answer)
+        return run
+
+    def ask(self, file_answer):
+        with mock.patch.object(cvc, "gh", self.fake(file_answer)):
+            return cvc.latest_release_version("owner/name", cvc.SOURCES[0])
+
+    def test_a_refused_read_of_a_published_version_is_an_error(self) -> None:
+        with self.assertRaises(RuntimeError):
+            self.ask((1, "", "gh: API rate limit exceeded (HTTP 403)"))
+
+    def test_a_release_without_a_readable_version_is_an_error(self) -> None:
+        with self.assertRaises(RuntimeError):
+            self.ask((1, "", "gh: Not Found (HTTP 404)"))
 
 
 if __name__ == "__main__":

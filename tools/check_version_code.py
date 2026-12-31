@@ -149,7 +149,9 @@ def latest_release_version(repo: str, rel: str, gradle_text: str = "") -> tuple[
             version = parse_source(got.stdout, gradle_text)
             if version is not None:
                 return tag, version
-    return None
+        elif "http 404" not in got.stderr.lower():
+            raise RuntimeError(f"could not read {source} of release {tag} of {repo}: {got.stderr.strip()}")
+    raise RuntimeError(f"release {tag} of {repo} has no version that can be read, so there is nothing to compare with")
 
 
 def apk_version(apk: Path, aapt2: str) -> Version:
