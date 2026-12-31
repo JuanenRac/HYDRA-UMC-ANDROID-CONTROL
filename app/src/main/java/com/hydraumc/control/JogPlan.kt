@@ -43,7 +43,7 @@ object JogPlanner {
     fun parol6(joints: DoubleArray, delta: Map<String, Double>, stored: (String) -> Double): JogPlan {
         val from = parol6JointsToCartesian(joints)
         val to = DoubleArray(6) { from[it] + (delta[AXES[it]] ?: 0.0) }
-        val next = parol6CartesianToJointsOrNull(to[0], to[1], to[2], to[3], to[4], to[5]) ?: return JogPlan.OutOfReach
+        val next = parol6CartesianToJointsOrNull(to[0], to[1], to[2], to[3], to[4], to[5], near = joints) ?: return JogPlan.OutOfReach
         if (next.indices.any { abs(next[it] - joints[it]) > MAX_JOG_JOINT_DELTA_DEG }) return JogPlan.Swing
         return JogPlan.Send(next, stale(to, delta.keys, stored))
     }

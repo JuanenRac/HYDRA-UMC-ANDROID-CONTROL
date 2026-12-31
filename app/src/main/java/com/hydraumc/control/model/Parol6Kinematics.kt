@@ -119,11 +119,12 @@ private fun fkPosition(jointsDeg: DoubleArray): DoubleArray {
     return doubleArrayOf(m[0][3], m[1][3], m[2][3])
 }
 
-// Radius (horizontal-plane distance) and height for a given (j2,j3), holding j1/j4/j5/j6 at 0 -
-// same reduction to a 2-parameter problem parol6Kinematics.ts's own radiusHeight() documents.
+// Radius and height for a given (j2,j3), holding j1/j4/j5/j6 at 0 - same reduction to a 2-parameter
+// problem parol6Kinematics.ts's own radiusHeight() documents. The radius keeps its sign: it is negative
+// when the arm is folded back and the tool is behind the axis of the base.
 private fun radiusHeight(j2: Double, j3: Double): Pair<Double, Double> {
     val p = fkPosition(doubleArrayOf(0.0, j2, j3, 0.0, 0.0, 0.0))
-    return Pair(sqrt(p[0] * p[0] + p[2] * p[2]), p[1])
+    return Pair(p[0], p[1])
 }
 
 private fun clampD(v: Double, lo: Double, hi: Double): Double = v.coerceIn(lo, hi)
@@ -131,8 +132,9 @@ private fun clampD(v: Double, lo: Double, hi: Double): Double = v.coerceIn(lo, h
 // Newton-Raphson on the 2-parameter (j2,j3) -> (radius,height) system, multi-seeded and
 // clamped to the real joint limits as a last resort - identical structure and constants to
 // solveJ2J3() in parol6Kinematics.ts.
-private fun solveJ2J3(targetRadius: Double, targetHeight: Double): Pair<Double, Double> {
-    val seeds = listOf(-30.0 to 30.0, 0.0 to 0.0, 30.0 to -30.0, -50.0 to 60.0, 50.0 to -60.0)
+private fun solveJ2J3(targetRadius: Double, targetHeight: Double, from: Pair<Double, Double>? = null): Pair<Double, Double> {
+    // The pose the arm has now is tried first: of the poses that reach the point, the nearest one is wanted.
+    val seeds = listOfNotNull(from) + listOf(-30.0 to 30.0, 0.0 to 0.0, 30.0 to -30.0, -50.0 to 60.0, 50.0 to -60.0)
     var bestJ2 = 0.0
     var bestJ3 = 0.0
     var bestErr = Double.POSITIVE_INFINITY
@@ -210,17 +212,28 @@ private const val REACH_TOLERANCE_M = 0.002
  * the clamped shoulder/elbow pair ends more than a couple of millimetres away
  * from the requested point. The caller refuses the jog instead of sending
  * joints that do not match the position it shows.
+ *
+ * A point can be reached facing it or folded back over the base. With [near]
+ * (the joints the arm has) the solution that moves the joints least is chosen.
  */
-fun parol6CartesianToJointsOrNull(x: Double, y: Double, z: Double, a: Double, b: Double, c: Double): DoubleArray? {
-    val j1 = atan2(y, x) * (180.0 / Math.PI)
-    for ((name, value) in listOf("j1" to j1, "j4" to a, "j5" to b, "j6" to c)) {
+fun parol6CartesianToJointsOrNull(x: Double, y: Double, z: Double, a: Double, b: Double, c: Double, near: DoubleArray? = null): DoubleArray? {
+    for ((name, value) in listOf("j4" to a, "j5" to b, "j6" to c)) {
         val (lo, hi) = PAROL6_JOINT_LIMITS_DEG.getValue(name)
         if (value < lo || value > hi) return null
     }
-    val joints = parol6CartesianToJoints(x, y, z, a, b, c)
-    val (r, h) = radiusHeight(joints[1], joints[2])
-    val err = hypot(r - sqrt(x * x + y * y) / 1000.0, h - (z + Z_OFFSET_MM) / 1000.0)
-    return if (err > REACH_TOLERANCE_M) null else joints
+    val radius = sqrt(x * x + y * y) / 1000.0
+    val height = (z + Z_OFFSET_MM) / 1000.0
+    val facing = atan2(y, x) * (180.0 / Math.PI)
+    val behind = if (facing > 0) facing - 180.0 else facing + 180.0
+    val (j1Lo, j1Hi) = PAROL6_JOINT_LIMITS_DEG.getValue("j1")
+    val solutions = listOf(facing to radius, behind to -radius).mapNotNull { (j1, signed) ->
+        if (j1 < j1Lo || j1 > j1Hi) return@mapNotNull null
+        val (j2, j3) = solveJ2J3(signed, height, near?.let { it[1] to it[2] })
+        val (r, h) = radiusHeight(j2, j3)
+        if (hypot(r - signed, h - height) > REACH_TOLERANCE_M) null else doubleArrayOf(j1, j2, j3, a, b, c)
+    }
+    if (near == null) return solutions.firstOrNull()
+    return solutions.minByOrNull { joints -> joints.indices.maxOf { abs(joints[it] - near[it]) } }
 }
 
 /**
@@ -228,8 +241,7 @@ fun parol6CartesianToJointsOrNull(x: Double, y: Double, z: Double, a: Double, b:
  * as {x, y, z, a, b, c}. A jog starts here: the position the server stores may be older than the joints.
  */
 fun parol6JointsToCartesian(joints: DoubleArray): DoubleArray {
-    val p = fkPosition(doubleArrayOf(joints[0], joints[1], joints[2], 0.0, 0.0, 0.0))
-    val radius = sqrt(p[0] * p[0] + p[2] * p[2]) * 1000.0
+    val (radius, height) = radiusHeight(joints[1], joints[2])
     val j1 = joints[0] * DEG
-    return doubleArrayOf(radius * cos(j1), radius * sin(j1), p[1] * 1000.0 - Z_OFFSET_MM, joints[3], joints[4], joints[5])
+    return doubleArrayOf(radius * 1000.0 * cos(j1), radius * 1000.0 * sin(j1), height * 1000.0 - Z_OFFSET_MM, joints[3], joints[4], joints[5])
 }

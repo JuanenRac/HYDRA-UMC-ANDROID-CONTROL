@@ -7,6 +7,7 @@ package com.hydraumc.control
 
 import com.hydraumc.control.model.parol6JointsToCartesian
 import kotlin.math.abs
+import kotlin.math.hypot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -51,6 +52,21 @@ class JogPlanTest {
         assertEquals(setOf("x", "y"), changed.keys)
         assertEquals(0.0, changed.getValue("x"), 0.001)
         assertEquals(before[0], changed.getValue("y"), 0.001)
+    }
+
+    @Test
+    fun aStepOfAnArmFoldedBackMovesTheToolOnlyThatFar() {
+        val folded = doubleArrayOf(0.0, -50.0, 0.0, 0.0, 0.0, 0.0)
+        val from = parol6JointsToCartesian(folded)
+        assertTrue("the tool is behind the axis", from[0] < -30.0)
+        for (axis in listOf("x", "z")) for (step in listOf(5.0, -5.0)) {
+            val plan = JogPlanner.parol6(folded, mapOf(axis to step)) { from[JogPlanner.AXES.indexOf(it)] }
+            if (plan !is JogPlan.Send) continue // refused is as good: nothing moves
+            val to = parol6JointsToCartesian(plan.joints)
+            val travel = hypot(hypot(to[0] - from[0], to[1] - from[1]), to[2] - from[2])
+            assertTrue("$axis $step moved $travel mm", abs(travel - 5.0) <= 2.0)
+        }
+        assertTrue(JogPlanner.parol6(folded, mapOf("x" to 5.0)) { 0.0 } is JogPlan.Send)
     }
 
     @Test

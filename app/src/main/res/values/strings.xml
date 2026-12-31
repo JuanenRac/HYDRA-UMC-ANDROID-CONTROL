@@ -67,6 +67,7 @@
     <string name="error_home_rejected">The server refused the %1$s command and the robot did not move: the pose is not the home pose of its model, or a joint would leave its range.</string>
     <string name="error_jog_out_of_reach">That move is outside the robot\'s reach: nothing was sent.</string>
     <string name="error_jog_no_kinematics">This app cannot work out X, Y and Z for this model: move its joints instead.</string>
+    <string name="error_selected_robot_gone">The chosen robot is no longer there: choose a robot</string>
     <string name="error_jog_swing">That step would swing a joint too far: nothing was sent.</string>
     <string name="stale_data_banner">No connection - showing data from %1$s. Robot states may be out of date.</string>
     <string name="stale_data_banner_unknown">No connection - showing saved data. Robot states may be out of date.</string>

@@ -67,6 +67,7 @@
     <string name="error_home_rejected">Il server ha rifiutato il comando %1$s e il robot non si è mosso: la posa non è la posa di casa del suo modello, oppure un giunto uscirebbe dal suo intervallo.</string>
     <string name="error_jog_out_of_reach">Questo movimento è fuori dalla portata del robot: non è stato inviato nulla.</string>
     <string name="error_jog_no_kinematics">Questa app non sa calcolare X, Y e Z per questo modello: muovi i suoi giunti.</string>
+    <string name="error_selected_robot_gone">Il robot scelto non c’è più: scegli un robot</string>
     <string name="error_jog_swing">Questo passo farebbe ruotare troppo un giunto: non è stato inviato nulla.</string>
     <string name="stale_data_banner">Nessuna connessione - dati delle %1$s. Lo stato dei robot potrebbe non essere aggiornato.</string>
     <string name="stale_data_banner_unknown">Nessuna connessione - dati salvati. Lo stato dei robot potrebbe non essere aggiornato.</string>

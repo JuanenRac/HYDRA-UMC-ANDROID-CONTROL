@@ -191,6 +191,20 @@ class RobotViewModelSendAtomicCommandTest {
         assertTrue(viewModel.state.robotById(1)!!.posAxis("y") > 0.0)
     }
 
+    @Test
+    fun `when the chosen robot disappears no other one takes the controls`() {
+        val viewModel = newViewModel()
+        viewModel.selectedRobotId.value = 2
+        val rest = HydraState(JSONObject("""{"activeControllerId":"c1","controllers":[{"id":"c1","robots":[{"id":1}]}]}"""))
+
+        viewModel.applyState(rest)
+        viewModel.applyState(rest)
+        viewModel.jogXYZ("robot", 1, 0, 0, 5.0)
+
+        assertEquals(null, viewModel.selectedRobotId.value)
+        assertEquals(0, server.requestCount)
+    }
+
     /** Same 2 combined robots as newViewModel(), but already mid-flight
      * (isPlaying=true on both) - the real precondition for a "cancel an
      * in-flight order" test, as opposed to every test above's own
