@@ -27,6 +27,7 @@ import com.hydraumc.control.model.JOINT_NAMES
 import com.hydraumc.control.model.PAROL6_JOINT_LIMITS_DEG
 import com.hydraumc.control.model.RobotView
 import com.hydraumc.control.model.ServerInfo
+import com.hydraumc.control.network.jogLimitExceeded
 import com.hydraumc.control.network.AuthManager
 import com.hydraumc.control.network.AuthPrefs
 import com.hydraumc.control.network.AuthStore
@@ -2710,6 +2711,13 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             return true
         }
         if (!hasAllJoints(robot)) return true
+        // The posed jog travels as an absolute target, which the step limit does not cover: the step is checked here.
+        val stepLimits = safetyByRobot.value[selectedRobotId.value]?.jog
+        val overStep = delta.values.firstNotNullOfOrNull { jogLimitExceeded(it, stepLimits) }
+        if (overStep != null) {
+            lastError.value = app.getString(R.string.error_jog_over_limit, CommandErrorText.formatLimit(overStep))
+            return true
+        }
         val joints = DoubleArray(JOINT_NAMES.size) { robot.joints.optDouble(JOINT_NAMES[it], 0.0) }
         val (j1Min, j1Max) = PAROL6_JOINT_LIMITS_DEG.getValue("j1")
         if (joints[0] < j1Min || joints[0] > j1Max) {

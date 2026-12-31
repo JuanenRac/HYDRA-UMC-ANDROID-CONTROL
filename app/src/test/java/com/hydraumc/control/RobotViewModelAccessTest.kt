@@ -165,6 +165,22 @@ class RobotViewModelAccessTest {
     }
 
     @Test
+    fun `a parol6 xyz step above the limit of the model is not sent`() {
+        val viewModel = newViewModel()
+        viewModel.state = HydraState(
+            JSONObject("""{"activeControllerId":"c1","controllers":[{"id":"c1","robots":[{"id":1,"model":"Parol6","playbackState":{"isPlaying":false},"pos":{"x":200,"y":0,"z":300},"joints":{"j1":0,"j2":-90,"j3":180,"j4":0,"j5":0,"j6":0}}]}]}"""),
+        )
+        viewModel.safetyByRobot.value = mapOf(1 to safety(maxAmount = 5.0))
+
+        viewModel.jogXYZ("robot", 1, 0, 0, 10.0)
+
+        assertNotNull(viewModel.lastError.value)
+        assertTrue(viewModel.lastError.value!!, viewModel.lastError.value!!.contains("limit of 5"))
+        Thread.sleep(200)
+        assertTrue("nothing may reach the server", requestsTo("/command").isEmpty())
+    }
+
+    @Test
     fun `a jog the server requires to be armed is not sent until it is armed`() {
         val viewModel = newViewModel()
         viewModel.safetyByRobot.value = mapOf(1 to safety(armRequired = true))
