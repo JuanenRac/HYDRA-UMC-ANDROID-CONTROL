@@ -83,6 +83,7 @@ class RobotViewModelSendAtomicCommandTest {
         val application = ApplicationProvider.getApplicationContext<Application>()
         val viewModel = RobotViewModel(application, EmptyAuthStore)
         viewModel.apiClient = HydraApiClient("127.0.0.1", server.port)
+        viewModel.connectionState.value = com.hydraumc.control.network.WsStatus.CONNECTED
         viewModel.state = rawStateWith(robot1Playing = false, robot2Playing = false)
         viewModel.selectedRobotId.value = 1
         return viewModel
@@ -213,6 +214,7 @@ class RobotViewModelSendAtomicCommandTest {
         val application = ApplicationProvider.getApplicationContext<Application>()
         val viewModel = RobotViewModel(application, EmptyAuthStore)
         viewModel.apiClient = HydraApiClient("127.0.0.1", server.port)
+        viewModel.connectionState.value = com.hydraumc.control.network.WsStatus.CONNECTED
         viewModel.state = rawStateWith(robot1Playing = true, robot2Playing = true)
         viewModel.selectedRobotId.value = 1
         return viewModel
@@ -310,6 +312,7 @@ class RobotViewModelSendAtomicCommandTest {
         server.enqueue(MockResponse().setResponseCode(200).setBody("{}"))
         val viewModel = newViewModel()
         viewModel.applyState(viewModel.state, isFromCache = true)
+        viewModel.connectionState.value = com.hydraumc.control.network.WsStatus.DISCONNECTED
 
         viewModel.sendCommand("play")
         viewModel.jogJ1(direction = 1, jogStep = 5.0)

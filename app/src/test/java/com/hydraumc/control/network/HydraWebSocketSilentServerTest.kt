@@ -10,7 +10,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import okhttp3.OkHttpClient
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -52,7 +51,6 @@ class HydraWebSocketSilentServerTest {
         val socket = HydraWebSocket(
             host = "127.0.0.1",
             port = listener.localPort,
-            client = OkHttpClient(),
             onStatus = { statuses.trySend(it) },
             onSettings = {},
             pingIntervalMs = 300,

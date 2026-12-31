@@ -97,6 +97,7 @@ class RobotViewModelAccessTest {
         val application = ApplicationProvider.getApplicationContext<Application>()
         val viewModel = RobotViewModel(application, storedLogin)
         viewModel.apiClient = HydraApiClient("127.0.0.1", server.port).also { it.authToken = "tok" }
+        viewModel.connectionState.value = com.hydraumc.control.network.WsStatus.CONNECTED
         viewModel.state = HydraState(
             JSONObject("""{"activeControllerId":"c1","controllers":[{"id":"c1","robots":[{"id":1,"playbackState":{"isPlaying":false},"joints":{"j1":0}}]}]}"""),
         )

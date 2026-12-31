@@ -85,7 +85,7 @@ class HydraWebSocket(
      * WebSocket has no HTTP response of its own to detect TLS-only from. */
     private val useTls: Boolean = false,
     private val token: String? = null,
-    private val client: OkHttpClient = HydraHttp.client(),
+    private val client: OkHttpClient? = null,
     private val onStatus: (WsStatus) -> Unit,
     private val onSettings: (JSONObject) -> Unit,
     /**
@@ -124,6 +124,11 @@ class HydraWebSocket(
     private val pingIntervalMs: Long = PING_INTERVAL_MS,
     private val onError: (String) -> Unit,
 ) {
+    /** The client the socket is opened with: the one given, or the shared one with a ping added. */
+    private val socketClient: OkHttpClient by lazy {
+        client ?: HydraHttp.client().newBuilder().pingInterval(pingIntervalMs, java.util.concurrent.TimeUnit.MILLISECONDS).build()
+    }
+
     /** The underlying OkHttp WebSocket instance. */
     @Volatile
     private var webSocket: WebSocket? = null
@@ -215,7 +220,7 @@ class HydraWebSocket(
         isSocketOpen = false
         var opened = false
         val own = synchronized(attemptLock) { ++attempt }
-        val created = client.newBuilder().pingInterval(pingIntervalMs, java.util.concurrent.TimeUnit.MILLISECONDS).build().newWebSocket(request, object : WebSocketListener() {
+        val created = socketClient.newWebSocket(request, object : WebSocketListener() {
             /** True while this attempt is the current one; its socket is then the one [send] uses, even before `newWebSocket` has returned. */
             private fun adopt(ws: WebSocket): Boolean = synchronized(attemptLock) {
                 if (own != attempt) return@synchronized false
