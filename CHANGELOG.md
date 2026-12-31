@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.8.1.7] - Safer PLAY, pause and stale data
+
 ### Fixed
 - PLAY is off while a trajectory is running or paused. Paused, the same place offers "Start from point 1", which always asks.
 - A second touch on pause no longer continues the trajectory.
