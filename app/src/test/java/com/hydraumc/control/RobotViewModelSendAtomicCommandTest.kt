@@ -176,6 +176,21 @@ class RobotViewModelSendAtomicCommandTest {
         assertEquals("/api/robot/1/command", request?.path)
     }
 
+    @Test
+    fun `turning the base of a generic arm sends the position its joints give`() {
+        repeat(2) { server.enqueue(MockResponse().setResponseCode(200).setBody("{}")) }
+        val viewModel = newViewModel()
+        viewModel.state.robotById(1)!!.setJoint("j2", -45.0)
+        viewModel.state.robotById(1)!!.setJoint("j3", 45.0)
+
+        viewModel.jogJ1(direction = 1, jogStep = 5.0)
+
+        val first = JSONObject(server.takeRequest(5, TimeUnit.SECONDS)!!.body.readUtf8()).getJSONObject("params")
+        assertTrue(first.getBoolean("absolute"))
+        assertEquals(5.0, first.getJSONObject("joints").getDouble("j1"), 0.001)
+        assertTrue(viewModel.state.robotById(1)!!.posAxis("y") > 0.0)
+    }
+
     /** Same 2 combined robots as newViewModel(), but already mid-flight
      * (isPlaying=true on both) - the real precondition for a "cancel an
      * in-flight order" test, as opposed to every test above's own
