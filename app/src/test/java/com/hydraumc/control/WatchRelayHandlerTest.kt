@@ -40,15 +40,17 @@ class WatchRelayHandlerTest {
         var status: suspend () -> WatchSystemStatus = { error("not set") }
         var security: suspend () -> WatchServerSecurityStatus? = { error("not set") }
         var presence: suspend (JSONObject) -> Unit = {}
+        var presenceCounted = true
         var confirm: suspend (WatchVoiceConfirm) -> WatchAssistantReply = { error("not set") }
         val presenceBodies = mutableListOf<JSONObject>()
 
         override suspend fun voiceTurn(turn: WatchVoiceTurn) = voiceTurn.invoke(turn)
         override suspend fun systemStatus() = status.invoke()
         override suspend fun serverSecurity() = security.invoke()
-        override suspend fun presence(body: JSONObject) {
+        override suspend fun presence(body: JSONObject): Boolean {
             presenceBodies += body
             presence.invoke(body)
+            return presenceCounted
         }
         override suspend fun voiceConfirm(confirm: WatchVoiceConfirm) = this.confirm.invoke(confirm)
     }
@@ -205,6 +207,35 @@ class WatchRelayHandlerTest {
         handler.onMessage(WatchBridgePaths.PRESENCE, "n", bytes(beatJson(5)))
         advanceUntilIdle()
         assertEquals(2, rig.backend.presenceBodies.size)
+        // The watch is told what became of each beat: two counted by the server, one the phone did not pass on.
+        assertEquals(listOf("confirmed", "confirmed", "refused"), rig.sent.map { it.json.getString("result") })
+        assertEquals(listOf(1L, 4L, 5L), rig.sent.map { it.json.getLong("sequence") })
+        assertTrue(rig.sent.all { it.path == WatchRelayPaths.PRESENCE_STATUS && it.nodeId == "n" })
+    }
+
+    @Test
+    fun aBeatTheServerRefusesIsToldAsRefused() = runTest {
+        val (rig, handler) = rig(texts)
+        rig.backend.presence = { throw HydraApiException("x", httpCode = 403) }
+        handler.onMessage(WatchBridgePaths.PRESENCE, "n", bytes(beatJson(1)))
+        advanceUntilIdle()
+        assertEquals("refused", rig.sent.single().json.getString("result"))
+    }
+
+    @Test
+    fun aBeatWithNoAnswerOrSetAsideIsNotConfirmed() = runTest {
+        val (rig, handler) = rig(texts)
+        rig.backend.presence = { throw HydraApiException("x", httpCode = 503) }
+        handler.onMessage(WatchBridgePaths.PRESENCE, "n", bytes(beatJson(1)))
+        advanceUntilIdle()
+        rig.backend.presence = { awaitCancellation() }
+        handler.onMessage(WatchBridgePaths.PRESENCE, "n", bytes(beatJson(2)))
+        advanceUntilIdle()
+        rig.backend.presence = {}
+        rig.backend.presenceCounted = false
+        handler.onMessage(WatchBridgePaths.PRESENCE, "n", bytes(beatJson(3)))
+        advanceUntilIdle()
+        assertEquals(3, rig.backend.presenceBodies.size)
         assertTrue(rig.sent.isEmpty())
     }
 

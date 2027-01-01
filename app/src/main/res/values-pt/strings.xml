@@ -930,6 +930,9 @@
     <string name="error_play_while_running">Há uma trajetória em curso ou em pausa: PLAY não a recomeça</string>
     <string name="error_resume_too_soon">A pausa ainda está a ser aplicada: espere um momento antes de continuar</string>
     <string name="error_stale_data">Dados antigos: nada se move até a ligação voltar</string>
+    <string name="error_stop_pending">Há uma paragem pendente ou não confirmada: nada arranca nem se move</string>
+    <string name="error_work_loading">O trabalho ainda está a ser carregado: aguarde que o servidor o aceite</string>
+    <string name="error_global_stop_latched">A paragem geral está ativa: o comando %1$s não foi aplicado. Tem de ser um administrador a retirá-la.</string>
     <string name="error_joint_outside_range">Essa junta está fora do intervalo desta aplicação: leve-a de volta ao centro</string>
     <string name="restart_from_first">Começar no ponto 1</string>
     <string name="restart_from_first_title">Começar de novo no ponto 1?</string>

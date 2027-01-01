@@ -37,6 +37,13 @@ object GlobalStopRequest {
     /** Makes [intent] a global stop request of this app. */
     fun stamp(context: Context, intent: Intent): Intent = intent.setAction(ACTION).putExtra(EXTRA, proof(context))
 
+    /** Like [isOurs], and takes the proof out of [intent], so a screen made again from it does not stop the plant a second time. */
+    fun take(context: Context, intent: Intent?): Boolean {
+        if (intent == null || !isOurs(context, intent)) return false
+        intent.removeExtra(EXTRA)
+        return true
+    }
+
     /** True only for a request that this app made itself. */
     fun isOurs(context: Context, intent: Intent?): Boolean {
         if (intent?.action != ACTION) return false

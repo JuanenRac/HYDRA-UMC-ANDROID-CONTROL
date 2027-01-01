@@ -6,7 +6,9 @@
 package com.hydraumc.control
 
 import android.app.Application
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -142,5 +144,19 @@ class ScreensRenderTest {
         composeTestRule.waitForIdle()
 
         assertTrue(composeTestRule.onAllNodes(androidx.compose.ui.test.isRoot()).fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
+    fun theStopOfARobotThatStandsStillCanBePressed() {
+        val model = viewModel()
+        model.applyState(
+            com.hydraumc.control.model.HydraState(
+                org.json.JSONObject("""{"activeControllerId":"c1","controllers":[{"id":"c1","robots":[{"id":1,"name":"Arm","online":false}]}]}"""),
+            ),
+        )
+        composeTestRule.setContent { PlaybackConsole(model, model.robots.value.first()) }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithContentDescription(text(R.string.stop)).assertIsEnabled()
     }
 }

@@ -283,15 +283,14 @@ fun PlaybackConsole(viewModel: RobotViewModel, selectedRobot: RobotState?) {
             }
 
             // STOP - same long-press protection as E-STOP above.
-            val stopEnabled = selectedRobot.online && (selectedRobot.isPlaying || selectedRobot.isPaused)
+            // Always there: during a held move, a homing or a lost "online" mark it is needed all the same.
             Box(
                 modifier = Modifier
                     .size(54.dp)
-                    .background(if (stopEnabled) Color(0xFF991B1B) else Color.DarkGray, CircleShape)
+                    .background(Color(0xFF991B1B), CircleShape)
                     .combinedClickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                        enabled = stopEnabled,
                         onClick = {
                             vibrate(duration = 30)
                             Toast.makeText(context, stopHoldHint, Toast.LENGTH_SHORT).show()

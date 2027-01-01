@@ -48,9 +48,11 @@ if (-not (Test-Path $apkPath)) {
 
 function Read-VersionProperty([string]$name) {
     $line = Get-Content (Join-Path $repoRoot "app\version.properties") | Where-Object { $_ -match "^$name=" } | Select-Object -First 1
-    return ($line -replace "^$name=", '').Trim()
+    return ("$line" -replace "^$name=", '').Trim()
 }
 $tag = "v" + (Read-VersionProperty "versionMajor") + "." + (Read-VersionProperty "versionMinor") + "." + (Read-VersionProperty "versionPatch")
+$build = Read-VersionProperty "versionBuild"
+if ($build) { $tag = "$tag.$build" }
 
 $headers = @{
     Authorization = "Bearer $token"

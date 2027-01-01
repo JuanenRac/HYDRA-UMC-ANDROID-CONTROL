@@ -122,7 +122,7 @@ class WatchSafetyLimitsTest {
         override suspend fun voiceTurn(turn: WatchVoiceTurn): WatchAssistantReply = error("not used")
         override suspend fun systemStatus(): WatchSystemStatus = error("not used")
         override suspend fun serverSecurity(): WatchServerSecurityStatus? = error("not used")
-        override suspend fun presence(body: JSONObject) = Unit
+        override suspend fun presence(body: JSONObject) = true
         override suspend fun voiceConfirm(confirm: WatchVoiceConfirm): WatchAssistantReply = error("not used")
         override suspend fun safetyLimits() = read.invoke()
         override suspend fun changeSafetyLimits(change: WatchSafetyLimitsChange) = changed.invoke(change)

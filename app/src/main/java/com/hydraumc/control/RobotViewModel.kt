@@ -65,6 +65,8 @@ import com.hydraumc.control.network.StopAllResult
 import com.hydraumc.control.network.StopAllRobot
 import com.hydraumc.control.network.StopAllRunner
 import com.hydraumc.control.network.StopAllStatus
+import com.hydraumc.control.network.holdsMovement
+import com.hydraumc.control.network.isUnconfirmed
 import com.hydraumc.control.network.StopAllTexts
 import com.hydraumc.control.network.TlsMode
 import com.hydraumc.control.network.TlsPolicy
@@ -354,7 +356,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 robotOnline = robot?.online == true,
                 robotEnabled = robot?.isEnabled != false,
                 robotPlaying = robot?.isPlaying == true,
-                stopInProgress = stopStatus is StopAllStatus.Sending || stopStatus is StopAllStatus.NotConfirmed,
+                stopInProgress = stopStatus.holdsMovement(robotId),
                 needsArming = jogNeedsArming(robotId),
                 role = jwtRole(authTokenState.value),
                 linkBlocks = linkBlocks,
@@ -554,6 +556,11 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     // belongs to the server before and changes nothing here.
     private var lastServerId: String? = null
     private var serverGeneration = 0
+    private val playingRobotIds = mutableSetOf<Int>()
+    /** Robots whose chosen work has been sent and not yet answered. */
+    private val trajectoryPending = mutableSetOf<Int>()
+    /** The client kept only for STOP while the screen is on a Bluetooth link. */
+    private var stopOnlyClient: HydraApiClient? = null
     private val jogClients = java.util.concurrent.ConcurrentHashMap<Int, HydraApiClient>()
 
     /** What the screens call the server [id]: its kept name and address. */
@@ -593,7 +600,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
      * The app is about to talk to the server [next]. Nothing of the one before stays on screen, and nothing meant for it
      * (a held jog, a waiting command, a renewal) goes anywhere else. Does nothing when [next] is the same server.
      */
-    private fun leaveServer(next: String) {
+    internal fun leaveServer(next: String) {
         val last = lastServerId ?: return
         if (last == next) return
         deadMan.interrupt() // its stop goes to the server the jog started on
@@ -619,6 +626,10 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         selectedRobotId.value = null
         stateIsLive.value = false
         stateAtMs.value = null
+        playingRobotIds.clear()
+        trajectoryPending.clear()
+        stopOnlyClient = null
+        forgetStopRestored()
         metrics.value = null
         ecosystemProjects.value = emptyList()
         ecosystemAvailable.value = false
@@ -644,7 +655,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         watchAlertRules = WatchAlertRules()
         noticeRules = WatchAlertRules()
         // A STOP that was not confirmed stays on screen, with the name of its server; a finished one is over.
-        if (stopAllStatus.value is StopAllStatus.Done) stopAllStatus.value = null
+        if (stopAllStatus.value is StopAllStatus.Done && !stopAllStatus.value.isUnconfirmed) stopAllStatus.value = null
         lastError.value = null
         renewalBudget.reset()
         sessionRenewer.forgetRefusal()
@@ -992,8 +1003,13 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             authCheckComplete.value = true
 
             stateCache.loadState()?.let { cached ->
-                stateAtMs.value = stateCache.loadSavedAtMs()
-                applyState(HydraState(cached), isFromCache = true)
+                // Only the copy of the server in use, and never over what that server has already said.
+                val from = stateCache.loadServerId()
+                if (from != null && from == (lastServerId ?: currentServerId) && !stateIsLive.value) {
+                    lastServerId = from
+                    stateAtMs.value = stateCache.loadSavedAtMs()
+                    applyState(HydraState(cached), isFromCache = true)
+                }
             }
         }
 
@@ -1122,6 +1138,11 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         liveSocket.close()
         NotificationHelper.hideSafetyNotification(getApplication())
         connectionState.value = WsStatus.DISCONNECTED
+        // The copy for offline viewing ends with the session.
+        stateCacheJob?.cancel()
+        viewModelScope.launch { stateCache.clear() }
+        stopOnlyClient = null
+        forgetStopRestored()
         val client = apiClient
         apiClient = null
         authTokenState.value = null
@@ -1398,7 +1419,10 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                     lastError.value = error.message
                     // The kept session of this server is no longer accepted: its sign-in, not an empty home.
                     if (moving && error.isSessionProblem) isLoggedIn.value = false
-                    onInitialConnectFailed?.invoke()
+                    // No socket is opened after a failed sync, so nothing else would leave "connecting".
+                    connectionState.value = WsStatus.DISCONNECTED
+                    // Only a refused session ends the automatic sign-in; a start with no network does not.
+                    if (error.isSessionProblem) onInitialConnectFailed?.invoke()
                 }
 
                 // No socket against a server the REST sync could not reach: it would only retry forever in the
@@ -1457,7 +1481,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         override fun onClosedIdle() {
             discoveredServers.value = emptyList()
             canOtaProgress.value = null
-            serverStoppedAfterRestart.value = false
+            forgetStopRestored()
             canOtaWatchPolicy.reset()
         }
 
@@ -1477,9 +1501,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             applyClaimsPush(message)
         }
 
-        override fun onStopState(message: JSONObject) {
-            com.hydraumc.control.model.StopStateNotice.restoredAfterRestart(message)?.let { serverStoppedAfterRestart.value = it }
-        }
+        override fun onStopState(message: JSONObject) = onStopStateMessage(message)
 
         // A message with a phase the app does not know leaves what is shown as it was.
         override fun onCanOtaProgress(message: JSONObject) {
@@ -1505,10 +1527,11 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
      * since the last call; only their display rows are rebuilt and every other
      * row is reused. null (the default) means a full replace: rebuild all.
      */
-    internal fun applyState(newState: HydraState, isFromCache: Boolean = false, changedRobotIds: Set<Int>? = null) {
+    internal fun applyState(newState: HydraState, isFromCache: Boolean = false, changedRobotIds: Set<Int>? = null, provisional: Boolean = false) {
         val oldState = state
         state = newState
-        if (!isFromCache) {
+        // A provisional change (what this app hopes the server will do, or its undoing) is not news from the server.
+        if (!isFromCache && !provisional) {
             stateIsLive.value = true
             stateAtMs.value = System.currentTimeMillis()
         }
@@ -1522,7 +1545,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         )
         jobs.value = newState.allJobs.map { JobState(it.name) }
         
-        if (!isFromCache) {
+        if (!isFromCache && !provisional) {
             // Debounced, not written on every single call - applyState()
             // runs on every WS broadcast AND every local optimistic command
             // mutation (sendAtomicCommand calls it directly), so a robot
@@ -1543,7 +1566,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 // Serialized here, on the main thread that also mutates the tree,
                 // not inside DataStore's own thread.
                 try {
-                    stateCache.saveState(newState.toJson().toString())
+                    stateCache.saveState(newState.toJson().toString(), lastServerId.orEmpty())
                 } catch (e: Exception) {
                     if (e is kotlinx.coroutines.CancellationException) throw e
                     logTelemetry("State cache not saved: ${e.message}")
@@ -1551,7 +1574,6 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             }
 
             newState.allRobots.forEach { robot ->
-                val oldRobot = oldState.robotById(robot.id)
                 // Gated on isFinished too, not just the isPlaying:true->false
                 // transition alone - that transition also happens on a plain
                 // manual STOP (from this app, the browser, or SUITE), which
@@ -1568,7 +1590,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 // narrow enough (needs a specific prior-session state) not to
                 // block fixing the common case, and the underlying gap is in
                 // HYDRA-UMC-SERVER's server.ts, not this app.
-                if ((oldRobot != null) && oldRobot.isPlaying && !robot.isPlaying && robot.isFinished) {
+                if (robot.id in playingRobotIds && !robot.isPlaying && robot.isFinished) {
                     noticeLog.add(com.hydraumc.control.NoticeKind.JOB_DONE, robot.name)
                     if (notificationsEnabled.value) NotificationHelper.sendAlert(
                         getApplication(),
@@ -1578,6 +1600,10 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 }
             }
         }
+
+        // Kept apart from the tree: a delta is written into the same object, which then no longer says what the robot did before.
+        playingRobotIds.clear()
+        newState.allRobots.forEach { if (it.isPlaying) playingRobotIds.add(it.id) }
 
         // The first robot is chosen only when none ever was. When the chosen one disappears, the controls do not move
         // on to another robot by themselves: what was held stops and the operator chooses again.
@@ -1654,7 +1680,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             val client = apiClient ?: return
             viewModelScope.launch {
                 try {
-                    applyState(HydraState(client.getSettings()))
+                    val fresh = HydraState(client.getSettings())
+                    if (!stale(client)) applyState(fresh)
                 } catch (_: Exception) {
                     // best-effort - the next broadcast or reconnect will retry
                 }
@@ -1749,6 +1776,15 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         }
 
         val affectedIds = CommandPreflight.affectedIds(robotId, targetRobot.raw.optJSONArray("combinedWith"), propagateToCombined)
+        if (starts && affectedIds.any { stopAllStatus.value.holdsMovement(it) }) {
+            lastError.value = getApplication<Application>().getString(R.string.error_stop_pending)
+            return
+        }
+        // PLAY right after choosing a work would run the one the server still has.
+        if (starts && command != RobotCommandContract.TRAJECTORY && affectedIds.any { it in trajectoryPending }) {
+            lastError.value = getApplication<Application>().getString(R.string.error_work_loading)
+            return
+        }
         // Snapshot every affected robot's raw state as JSON text before
         // mutating, so a failed send can restore it - the mutation below is
         // optimistic (applied to the UI immediately, before the network
@@ -1765,13 +1801,13 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             rawOf = { id -> state.robotById(id)?.raw },
             mutate = { id -> state.robotById(id)?.let(localMutate) },
         )
-        applyState(state, changedRobotIds = affectedIds.toSet())
+        applyState(state, changedRobotIds = affectedIds.toSet(), provisional = true)
 
         val payload = JSONObject().put("command", command).apply { if (params != null) put("params", params) }
 
         fun rollback() {
             edits.rollback { id -> state.robotById(id)?.raw }
-            applyState(state, changedRobotIds = edits.ids)
+            applyState(state, changedRobotIds = edits.ids, provisional = true)
         }
 
         val isJog = CommandPreflight.isMotion(command)
@@ -1782,13 +1818,21 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 lastError.value = getApplication<Application>().getString(R.string.error_stop_not_confirmed_server, serverLabel(client.serverId))
             }
         }
+        if (command == RobotCommandContract.TRAJECTORY) trajectoryPending.add(robotId)
         val send: () -> Unit = {
             if (isJog) commands.jogStarted(robotId)
             val skipsLine = CommandPreflight.interruptsHeldJog(command)
             commandQueue.submit(
                 viewModelScope, robotId, urgent = skipsLine,
                 // A command that waited and was dropped by a stop: the screen goes back to what the robot really is.
-                onDropped = { viewModelScope.launch { onFinished(); rollback(); if (isJog) commands.jogEnded(robotId) } },
+                onDropped = {
+                    viewModelScope.launch {
+                        if (command == RobotCommandContract.TRAJECTORY) trajectoryPending.remove(robotId)
+                        onFinished()
+                        rollback()
+                        if (isJog) commands.jogEnded(robotId)
+                    }
+                },
             ) {
                 try {
                     val answer = commands.send(robotId, command, payload) { id, body, urgent, ifMatch -> client.postRobotCommand(id, body, urgent, ifMatch) }
@@ -1862,6 +1906,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                     )
                     rollback()
                 } finally {
+                    if (command == RobotCommandContract.TRAJECTORY) trajectoryPending.remove(robotId)
                     onFinished()
                     if (isJog) commands.jogEnded(robotId)
                 }
@@ -2121,7 +2166,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         stop = when (stopAllStatus.value) {
             is StopAllStatus.Sending -> WatchAlertStop.SENDING
             is StopAllStatus.NotConfirmed -> WatchAlertStop.NOT_CONFIRMED
-            is StopAllStatus.Done -> WatchAlertStop.DONE
+            is StopAllStatus.Done -> if (stopAllStatus.value.isUnconfirmed) WatchAlertStop.NOT_CONFIRMED else WatchAlertStop.DONE
             else -> WatchAlertStop.NONE
         },
     )
@@ -2175,6 +2220,21 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         }
     }
 
+    /** A `stop-state` of the server: the line of the phone, the status the watch asks for and the notice to the watch. */
+    internal fun onStopStateMessage(message: JSONObject) {
+        val restored = com.hydraumc.control.model.StopStateNotice.restoredAfterRestart(message) ?: return
+        serverStoppedAfterRestart.value = restored
+        com.hydraumc.control.StopStateHolder.restored = restored
+        passStopRestoredToWatch(restored)
+    }
+
+    /** The connection or the server is gone: what it said about its stop no longer holds. */
+    private fun forgetStopRestored() {
+        serverStoppedAfterRestart.value = false
+        com.hydraumc.control.StopStateHolder.restored = null
+        if (stopRestoredWatchPolicy.toldRestored) passStopRestoredToWatch(false)
+    }
+
     /** Tells the watch whether the stop was restored after a restart, once per change; only while the option of the alerts of the watch is on. */
     private fun passStopRestoredToWatch(restored: Boolean) {
         if (!watchAlertsEnabled.value || !stopRestoredWatchPolicy.accept(restored)) return
@@ -2222,7 +2282,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 robotOnline = robot?.online == true,
                 robotEnabled = robot?.isEnabled != false,
                 robotPlaying = robot?.isPlaying == true,
-                stopInProgress = stopStatus is StopAllStatus.Sending || stopStatus is StopAllStatus.NotConfirmed,
+                stopInProgress = stopStatus.holdsMovement(robotId),
                 role = jwtRole(authTokenState.value),
                 tableMissing = tableMissing,
                 serverSupports = workServerSupports.value,
@@ -2250,6 +2310,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 if (stale(client)) return@launch
                 workFiles.value = index
             } catch (e: HydraApiException) {
+                if (stale(client)) return@launch
                 // A folder that does not exist yet is an empty list, not an error.
                 if (WorkFileFlow.listOutcome(e) == WorkFileFlow.ListOutcome.EMPTY_LIST) workFiles.value = emptyList() else lastError.value = getApplication<Application>().getString(R.string.work_load_failed)
                 if (WorkFileFlow.sessionEnded(e)) renewSessionOrLogout()
@@ -2301,6 +2362,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                     }
                 }
             } catch (e: HydraApiException) {
+                if (stale(client)) return@launch
                 lastError.value = if (e.isSessionProblem) app.getString(R.string.error_session_expired) else app.getString(R.string.work_load_failed)
                 if (e.isSessionProblem) renewSessionOrLogout()
             } catch (e: Exception) {
@@ -2323,7 +2385,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 robotEnabled = robot?.isEnabled != false,
                 robotPlaying = robot?.isPlaying == true,
                 jogInFlight = robotId != null && commands.hasJogInFlight(robotId),
-                stopInProgress = stopStatus is StopAllStatus.Sending || stopStatus is StopAllStatus.NotConfirmed,
+                stopInProgress = stopStatus.holdsMovement(robotId),
                 needsArming = jogNeedsArming(robotId, nowMs),
                 role = jwtRole(authTokenState.value),
                 hasPose = robot?.raw?.optJSONObject("pos") != null,
@@ -2440,14 +2502,14 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     /** Releases the selected robot reservation. Also ends the arming of its jog, as the server does. */
     fun releaseSelectedRobot() = runAccessRequest("release") { client, robotId ->
         commands.withRevision(robotId, "release") { ifMatch -> client.postRelease(robotId, ifMatch = ifMatch) }
-            .also { jogArmedUntilMs.value = jogArmedUntilMs.value - robotId }
+            .also { if (!stale(client)) jogArmedUntilMs.value = jogArmedUntilMs.value - robotId }
     }
 
     /** Arms or disarms the jog of the selected robot (only needed when the server requires it). */
     fun setJogArmed(armed: Boolean) = runAccessRequest("jog-arm") { client, robotId ->
         val answer = client.postJogArm(robotId, armed)
         val ttl = answer.optLong("ttlMs", safetyByRobot.value[robotId]?.armTtlMs ?: 60_000L)
-        jogArmedUntilMs.value = JogArming.afterRequest(jogArmedUntilMs.value, robotId, armed, System.currentTimeMillis(), ttl)
+        if (!stale(client)) jogArmedUntilMs.value = JogArming.afterRequest(jogArmedUntilMs.value, robotId, armed, System.currentTimeMillis(), ttl)
         answer
     }
 
@@ -2462,9 +2524,11 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         viewModelScope.launch {
             try {
                 call(client, robotId)
+                if (stale(client)) return@launch
                 logTelemetry("TX OK [$what] -> robot $robotId")
                 lastError.value = null
             } catch (e: HydraApiException) {
+                if (stale(client)) return@launch
                 logTelemetry("TX Error [$what]: ${e.message}")
                 lastError.value = CommandErrorText.describe(getApplication(), what, e)
                 if (e.isRevisionMismatch) refreshRobot(robotId)
@@ -2524,7 +2588,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         deadMan.interrupt()
         // What still waits its turn behind another write is dropped: none of it may move a robot after the stop.
         state.allRobots.forEach { commandQueue.cancelWaiting(it.id) }
-        val first = apiClient
+        val first = apiClient ?: stopOnlyClient
         stopAllServer.value = first?.let { serverLabel(it.serverId) }
         if (first == null) {
             val reason = app.getString(R.string.error_not_connected)
@@ -2542,7 +2606,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 start = first.asStopAllEndpoint(),
                 knownRobots = { if (generation == serverGeneration) state.allRobots.map { it.id to it.name } else robotsThere },
                 relogin = { generation == serverGeneration && attemptSilentRelogin() },
-                currentEndpoint = { if (generation == serverGeneration) apiClient?.asStopAllEndpoint() else first.asStopAllEndpoint() },
+                currentEndpoint = { if (generation == serverGeneration) (apiClient ?: stopOnlyClient)?.asStopAllEndpoint() else first.asStopAllEndpoint() },
                 onSessionLost = { if (generation == serverGeneration) renewSessionOrLogout() },
             )
             stopAllServer.value = server
@@ -2555,6 +2619,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 // Show the stop at once; the next state broadcast confirms or corrects it.
                 outcome.result.robots.filter { it.stopped }.forEach { r -> state.robotById(r.robotId)?.stop() }
                 jogArmedUntilMs.value = emptyMap() // the server disarms every jog on a global stop
+                // A robot stopped by the operator did not finish its job.
+                outcome.result.robots.filter { it.stopped }.forEach { playingRobotIds.remove(it.robotId) }
                 applyState(state, changedRobotIds = outcome.result.robots.filter { it.stopped }.map { it.robotId }.toSet())
                 logTelemetry("TX OK [stop-all] -> ${outcome.result.stoppedCount} stopped, ${outcome.result.failedCount} failed")
                 lastError.value = null
@@ -2581,7 +2647,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
 
     /** Hides the result banner of the global STOP; a STOP that is not confirmed cannot be hidden. */
     fun dismissStopAllStatus() {
-        if (stopAllStatus.value is StopAllStatus.Done) stopAllStatus.value = null
+        if (stopAllStatus.value is StopAllStatus.Done && !stopAllStatus.value.isUnconfirmed) stopAllStatus.value = null
     }
 
     fun sendCommand(command: String) {
@@ -2937,9 +3003,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             return
         }
         stopBtScan()
-        liveSocket.close()
-        apiClient = null
-        authTokenState.value = null
+        releaseServerForBluetooth()
 
         lastError.value = null
         lastBtError.value = null
@@ -2957,6 +3021,17 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             },
             onError = { error -> reportBleError(error) },
         )
+    }
+
+    /** Leaves the live connection for Bluetooth, keeping the client so that STOP still reaches the server. */
+    internal fun releaseServerForBluetooth() {
+        connection.cancelConnect()
+        val kept = apiClient ?: stopOnlyClient
+        stopOnlyClient = kept
+        liveSocket.close()
+        apiClient = null
+        authTokenState.value = null
+        stopTargetName.value = kept?.let { shortNameOf(it.serverId) }.orEmpty()
     }
 
     /** Saves the TLS choices if they are valid; otherwise says what is wrong. They apply to the next connection. */

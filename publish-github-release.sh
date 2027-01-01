@@ -33,7 +33,8 @@ fi
 major="$(grep '^versionMajor=' app/version.properties | cut -d= -f2)"
 minor="$(grep '^versionMinor=' app/version.properties | cut -d= -f2)"
 patch="$(grep '^versionPatch=' app/version.properties | cut -d= -f2)"
-tag="v${major}.${minor}.${patch}"
+build="$(grep '^versionBuild=' app/version.properties | cut -d= -f2 || true)"
+tag="v${major}.${minor}.${patch}${build:+.${build}}"
 
 repo_api="https://api.github.com/repos/JuanenRac/HYDRA-UMC-ANDROID-CONTROL"
 

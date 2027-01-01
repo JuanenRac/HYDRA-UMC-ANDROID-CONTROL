@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.hydraumc.control.ObscuredTouchPolicy.stopTouchZone
 import com.hydraumc.control.network.StopAllResult
 import com.hydraumc.control.network.StopAllStatus
+import com.hydraumc.control.network.isUnconfirmed
 import kotlinx.coroutines.delay
 
 private val StopRed = Color(0xFFD50000)
@@ -133,7 +134,7 @@ fun StopAllBanner(viewModel: RobotViewModel, modifier: Modifier = Modifier) {
             if (result.isClean) Color(0xFF15803D) to bannerLines(result) else StopRed to bannerLines(result)
         }
     }
-    val dismissible = status is StopAllStatus.Done
+    val dismissible = status is StopAllStatus.Done && !status.isUnconfirmed
     Column(
         modifier = modifier
             .fillMaxWidth()

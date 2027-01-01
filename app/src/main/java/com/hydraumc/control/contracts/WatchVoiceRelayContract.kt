@@ -158,6 +158,40 @@ data class WatchServerSecurityStatus(
 }
 
 /**
+ * What became of one presence heartbeat of the watch: `confirmed` when the server counted it, `refused` when it will not (the phone does not pass
+ * presence on, or the server has no such feature or does not accept it). Nothing is sent when no answer arrived: the watch then says by itself that the
+ * plant has not confirmed. Same rules as the watch applies when it receives it (docs/watch_relay_contract.json, "presence_status").
+ */
+data class WatchPresenceStatus(
+    val sequence: Long,
+    val result: String,
+    val protocolVersion: Int = PROTOCOL_VERSION,
+) {
+    init {
+        require(protocolVersion == PROTOCOL_VERSION) { "unsupported presence status protocol version" }
+        require(sequence >= 0) { "sequence must be from 0" }
+        require(result == CONFIRMED || result == REFUSED) { "result must be confirmed or refused" }
+    }
+
+    fun toJson(): JSONObject = JSONObject()
+        .put("type", "presence_status")
+        .put("protocolVersion", protocolVersion)
+        .put("sequence", sequence)
+        .put("result", result)
+
+    companion object {
+        const val PROTOCOL_VERSION = 1
+        const val CONFIRMED = "confirmed"
+        const val REFUSED = "refused"
+
+        fun fromJson(json: JSONObject): WatchPresenceStatus {
+            require(json.getString("type") == "presence_status") { "unexpected presence status type" }
+            return WatchPresenceStatus(sequence = json.getLong("sequence"), result = json.getString("result"), protocolVersion = json.getInt("protocolVersion"))
+        }
+    }
+}
+
+/**
  * Read-only system-health card that can later be forwarded to the watch.
  * [errorCode] is the same mechanism as [WatchAssistantReply]'s own -
  * see that field's header comment.
@@ -172,6 +206,8 @@ data class WatchSystemStatus(
     val robotsRunning: Int? = null,
     /** Whether the phone sees an alarm on the plant, or null when it does not say. */
     val alarmActive: Boolean? = null,
+    /** Whether the server is stopped only because it restarted while stopped, or null when the phone does not know. */
+    val stopRestored: Boolean? = null,
 ) {
     init {
         require(robotsRunning == null || robotsRunning in 0..10000) { "robotsRunning must be from 0 to 10000" }
@@ -186,6 +222,7 @@ data class WatchSystemStatus(
         .apply { errorCode?.let { put("errorCode", it) } }
         .apply { robotsRunning?.let { put("robotsRunning", it) } }
         .apply { alarmActive?.let { put("alarmActive", it) } }
+        .apply { stopRestored?.let { put("stopRestored", it) } }
 
     companion object {
         fun fromJson(json: JSONObject): WatchSystemStatus {
@@ -198,6 +235,7 @@ data class WatchSystemStatus(
                 errorCode = if (json.has("errorCode")) json.getString("errorCode") else null,
                 robotsRunning = if (json.has("robotsRunning")) json.getInt("robotsRunning") else null,
                 alarmActive = if (json.has("alarmActive")) json.getBoolean("alarmActive") else null,
+                stopRestored = if (json.has("stopRestored")) json.getBoolean("stopRestored") else null,
             )
         }
     }

@@ -134,6 +134,17 @@ class SafetyLimitsAdminTest {
     }
 
     @Test
+    fun `a model row that raises what the model gets is a lowering and one that tightens it is not`() {
+        val before = form()
+        val raising = before.copy(rows = before.rows + SafetyModelRow("other", "1000", "", ""))
+        assertEquals(listOf(SafetyLowering.JOG_LIMIT_RAISED), SafetyLimitsAdmin.lowerings(before, raising))
+        val hotter = before.copy(rows = before.rows + SafetyModelRow("other", "", "", "200"))
+        assertEquals(listOf(SafetyLowering.BED_LIMIT_RAISED), SafetyLimitsAdmin.lowerings(before, hotter))
+        val tighter = before.copy(rows = before.rows + SafetyModelRow("other", "10", "100", "50"))
+        assertTrue(SafetyLimitsAdmin.lowerings(before, tighter).isEmpty())
+    }
+
+    @Test
     fun `the motion section lowers a protection when it is turned on, raised or widened`() {
         val before = form()
         val m = before.motion

@@ -930,6 +930,9 @@
     <string name="error_play_while_running">Una traiettoria è in corso o in pausa: PLAY non la ricomincia</string>
     <string name="error_resume_too_soon">La pausa è ancora in corso: attendi un momento prima di riprendere</string>
     <string name="error_stale_data">Dati vecchi: nessun movimento finché non torna la connessione</string>
+    <string name="error_stop_pending">Un arresto è in corso o non confermato: nulla si avvia né si muove</string>
+    <string name="error_work_loading">Il lavoro è ancora in caricamento: attendi che il server lo accetti</string>
+    <string name="error_global_stop_latched">L\'arresto generale è attivo: il comando %1$s non è stato applicato. Deve rimuoverlo un amministratore.</string>
     <string name="error_joint_outside_range">Questo giunto è fuori dall\'intervallo di questa app: riportalo verso il centro</string>
     <string name="restart_from_first">Riparti dal punto 1</string>
     <string name="restart_from_first_title">Ripartire dal punto 1?</string>
