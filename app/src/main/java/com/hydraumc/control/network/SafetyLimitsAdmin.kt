@@ -415,19 +415,14 @@ object SafetyLimitsAdmin {
         if (raised(before.auditMotionSeconds, after.auditMotionSeconds)) add(SafetyLowering.AUDIT_LESS_OFTEN)
         var jogRaised = raised(before.defaultMaxAmount, after.defaultMaxAmount) || raised(before.defaultMaxAbsolute, after.defaultMaxAbsolute)
         var bedRaised = raised(before.defaultBedMaxC, after.defaultBedMaxC)
-        for (row in before.rows) {
-            val key = modelKey(row.model)
+        // What counts is the limit each model really gets: its own value, or the general one when it has none.
+        fun effective(own: String?, general: String) = own?.takeIf { it.isNotBlank() } ?: general
+        for (key in (before.rows + after.rows).map { modelKey(it.model) }.toSet()) {
+            val was = before.rows.firstOrNull { modelKey(it.model) == key }
             val now = after.rows.firstOrNull { modelKey(it.model) == key }
-            val had = listOf(row.maxAmount, row.maxAbsolute, row.bedMaxC).any { it.isNotBlank() }
-            if (now == null) {
-                if (had) {
-                    jogRaised = jogRaised || row.maxAmount.isNotBlank() || row.maxAbsolute.isNotBlank()
-                    bedRaised = bedRaised || row.bedMaxC.isNotBlank()
-                }
-                continue
-            }
-            if (raised(row.maxAmount, now.maxAmount) || raised(row.maxAbsolute, now.maxAbsolute)) jogRaised = true
-            if (raised(row.bedMaxC, now.bedMaxC)) bedRaised = true
+            if (raised(effective(was?.maxAmount, before.defaultMaxAmount), effective(now?.maxAmount, after.defaultMaxAmount))) jogRaised = true
+            if (raised(effective(was?.maxAbsolute, before.defaultMaxAbsolute), effective(now?.maxAbsolute, after.defaultMaxAbsolute))) jogRaised = true
+            if (raised(effective(was?.bedMaxC, before.defaultBedMaxC), effective(now?.bedMaxC, after.defaultBedMaxC))) bedRaised = true
         }
         if (jogRaised) add(SafetyLowering.JOG_LIMIT_RAISED)
         if (bedRaised) add(SafetyLowering.BED_LIMIT_RAISED)

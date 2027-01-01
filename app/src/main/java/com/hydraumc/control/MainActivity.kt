@@ -56,6 +56,7 @@ class MainActivity : FragmentActivity() {
     // the connection is there, or after GLOBAL_ESTOP_TIMEOUT_MS regardless.
     // The global STOP needs no robot list, so nothing else is waited for.
     private var pendingGlobalEstop by mutableStateOf(false)
+    private val KEY_PENDING_STOP = "pending_global_stop"
 
     /** Activity result launcher for enabling Bluetooth. */
     private val enableBluetoothLauncher = registerForActivityResult(
@@ -152,7 +153,9 @@ class MainActivity : FragmentActivity() {
         
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        handleIntent(intent)
+        // A screen made again keeps the STOP still waiting to be sent, and does not read the old request a second time.
+        pendingGlobalEstop = savedInstanceState?.getBoolean(KEY_PENDING_STOP) == true
+        handleIntent(intent, restored = savedInstanceState != null)
         refreshGlobalStopWidgets(this)
 
         // Ask up front, not lazily on first use - see the launcher's own
@@ -283,7 +286,12 @@ class MainActivity : FragmentActivity() {
         appUpdateViewModel.device.resumed()
     }
 
-    private fun handleIntent(intent: Intent?) {
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(KEY_PENDING_STOP, pendingGlobalEstop)
+    }
+
+    private fun handleIntent(intent: Intent?, restored: Boolean = false) {
         // A pairing link (the phone camera read the QR code of the admin page and opened it with this app). It is only shown;
         // nothing is kept before the person confirms, and nothing is read while the pairing switch is off.
         if (intent?.action == Intent.ACTION_VIEW) {
@@ -293,7 +301,7 @@ class MainActivity : FragmentActivity() {
             }
         }
         // The activity is exported: the stop is taken only from the notification, widget and tile of this app.
-        if (GlobalStopRequest.isOurs(this, intent)) {
+        if (GlobalStopRequest.take(this, intent) && !restored) {
             // Just flag it - the LaunchedEffect in setContent{} above sends the
             // global STOP once the connection exists. See pendingGlobalEstop's
             // own comment for why that matters on a cold start.

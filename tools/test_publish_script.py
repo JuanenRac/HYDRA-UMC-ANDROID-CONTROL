@@ -109,6 +109,11 @@ class PublishScriptTokenTest(unittest.TestCase):
         modes = [line.split(":", 1)[1] for line in log.splitlines() if line.startswith("CONFIG_MODE:")]
         self.assertTrue(all(mode in ("600", "unknown") for mode in modes), modes)
 
+    def test_the_tag_carries_all_four_parts_of_the_version(self) -> None:
+        (self.tmp / "app" / "version.properties").write_bytes(b"versionMajor=0\nversionMinor=8\nversionPatch=1\nversionBuild=5\n")
+        (self.tmp / "CHANGELOG.md").write_bytes(b"## [0.8.1.5]\n- x\n")
+        self.assertIn("releases/tags/v0.8.1.5", self._run())
+
     def test_no_fixed_scratch_path_is_used(self) -> None:
         script = (ROOT / "publish-github-release.sh").read_text(encoding="utf-8")
         code = "\n".join(line for line in script.splitlines() if not line.lstrip().startswith("#"))

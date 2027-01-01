@@ -15,6 +15,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
+/**
+ * What the live connection of the app last said about a stop restored after a restart, for the status the watch asks for. Null with no live connection:
+ * the server only says it over the socket.
+ */
+object StopStateHolder {
+    @Volatile
+    var restored: Boolean? = null
+}
+
 /** Where the notice goes (the Wear Data Layer in the app, a fake in the tests). */
 fun interface WatchStopRestoredSink {
     /** Returns true when at least one watch took the message. */

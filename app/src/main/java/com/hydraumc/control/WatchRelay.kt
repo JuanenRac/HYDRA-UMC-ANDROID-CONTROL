@@ -7,6 +7,7 @@ package com.hydraumc.control
 
 import com.hydraumc.control.contracts.RobotCommandContract
 import com.hydraumc.control.contracts.WatchAssistantReply
+import com.hydraumc.control.contracts.WatchPresenceStatus
 import com.hydraumc.control.contracts.WatchServerSecurityStatus
 import com.hydraumc.control.contracts.WatchSystemStatus
 import com.hydraumc.control.contracts.WatchVoiceTurn
@@ -26,7 +27,8 @@ interface WatchRelayBackend {
     suspend fun voiceTurn(turn: WatchVoiceTurn): WatchAssistantReply
     suspend fun systemStatus(): WatchSystemStatus
     suspend fun serverSecurity(): WatchServerSecurityStatus?
-    suspend fun presence(body: JSONObject)
+    /** True when the server counted the heartbeat; false when it set it aside as old. */
+    suspend fun presence(body: JSONObject): Boolean
     suspend fun voiceConfirm(confirm: WatchVoiceConfirm): WatchAssistantReply
 
     /** The four safety limits the watch shows, or null when the server cannot be read. */
@@ -79,7 +81,7 @@ class WatchRelayHandler(
             WatchRelayPaths.SERVER_SECURITY_REQUEST -> serverSecurity(sourceNodeId)
             WatchRelayPaths.SAFETY_LIMITS_REQUEST -> safetyLimits(sourceNodeId)
             WatchRelayPaths.SAFETY_LIMITS_CHANGE -> safetyLimitsChange(sourceNodeId, data)
-            WatchBridgePaths.PRESENCE -> presence(data)
+            WatchBridgePaths.PRESENCE -> presence(sourceNodeId, data)
             WatchBridgePaths.VOICE_CONFIRM -> voiceConfirm(sourceNodeId, data)
             else -> Unit
         }
@@ -157,17 +159,31 @@ class WatchRelayHandler(
         }
     }
 
-    private fun presence(data: ByteArray) {
+    private fun presenceStatus(nodeId: String, beat: WatchPresenceHeartbeat, result: String) =
+        reply(nodeId, WatchRelayPaths.PRESENCE_STATUS, WatchPresenceStatus(beat.sequence, result).toJson())
+
+    private fun presence(nodeId: String, data: ByteArray) {
         val beat = runCatching { WatchPresenceHeartbeat.fromJson(JSONObject(data.decodeToString())) }.getOrNull() ?: return
         requests.launch("presence") {
-            if (!flags.presenceRelay()) return@launch
+            // The watch is told what became of the beat: it must not read "sent to the phone" as "the plant knows".
+            if (!flags.presenceRelay()) {
+                presenceStatus(nodeId, beat, WatchPresenceStatus.REFUSED)
+                return@launch
+            }
             val missed = presenceTracker.onHeartbeat(beat)
-            if (presenceUnsupported) return@launch
+            if (presenceUnsupported) {
+                presenceStatus(nodeId, beat, WatchPresenceStatus.REFUSED)
+                return@launch
+            }
             try {
-                withTimeoutOrNull(RobotCommandContract.PRESENCE_RELAY_TIMEOUT_MS) { backend.presence(beat.toServerJson(missed)) }
+                val counted = withTimeoutOrNull(RobotCommandContract.PRESENCE_RELAY_TIMEOUT_MS) { backend.presence(beat.toServerJson(missed)) }
+                if (counted == true) presenceStatus(nodeId, beat, WatchPresenceStatus.CONFIRMED)
             } catch (e: HydraApiException) {
                 if (e.isNotFound) presenceUnsupported = true
                 onLog("presence relay refused: HTTP ${e.httpCode}")
+                // A refusal of the server; a timeout, a rate limit or a server error may pass and is left unconfirmed.
+                val code = e.httpCode
+                if (code != null && code in 400..499 && code != 408 && code != 429) presenceStatus(nodeId, beat, WatchPresenceStatus.REFUSED)
             } catch (e: Exception) {
                 e.rethrowIfCancelled()
                 onLog("presence relay failed")
@@ -199,13 +215,15 @@ class WatchRelayHandler(
 class ClientRelayBackend(
     /** Called with the name of the limit after the server accepted a change of the watch, for the line the phone keeps. */
     private val onSafetyLimitsChanged: (String) -> Unit = {},
+    /** Whether the server is stopped only because it restarted, as the live connection of the app last said; null when it does not know. */
+    private val stopRestored: () -> Boolean? = { null },
     private val client: suspend () -> HydraApiClient,
 ) : WatchRelayBackend {
     override suspend fun voiceTurn(turn: WatchVoiceTurn) = client().postWatchVoiceTurn(turn)
 
     override suspend fun systemStatus(): WatchSystemStatus {
         val api = client()
-        val reply = api.getWatchSystemStatus()
+        val reply = api.getWatchSystemStatus().copy(stopRestored = stopRestored())
         // The complication shows the robots running and the alarm; a failure of the settings only leaves them out.
         val plant = runCatching { HydraState(api.getSettings()) }.getOrNull() ?: return reply
         return reply.copy(robotsRunning = WatchPlantSummary.robotsRunning(plant), alarmActive = WatchPlantSummary.alarmActive(plant))
@@ -242,9 +260,7 @@ class ClientRelayBackend(
         }
     }
 
-    override suspend fun presence(body: JSONObject) {
-        client().postPresence(body)
-    }
+    override suspend fun presence(body: JSONObject): Boolean = !client().postPresence(body).optBoolean("stale", false)
 
     override suspend fun voiceConfirm(confirm: WatchVoiceConfirm) = client().postVoiceConfirm(confirm)
 }

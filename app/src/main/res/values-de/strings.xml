@@ -930,6 +930,9 @@
     <string name="error_play_while_running">Eine Bahn läuft oder ist pausiert: PLAY startet sie nicht neu</string>
     <string name="error_resume_too_soon">Die Pause wird noch ausgeführt: vor dem Fortsetzen kurz warten</string>
     <string name="error_stale_data">Alte Daten: keine Bewegung, bis die Verbindung wieder da ist</string>
+    <string name="error_stop_pending">Ein Stopp steht aus oder ist nicht bestätigt: nichts startet oder bewegt sich</string>
+    <string name="error_work_loading">Der Auftrag wird noch geladen: warten, bis der Server ihn annimmt</string>
+    <string name="error_global_stop_latched">Der Gesamtstopp ist aktiv: der Befehl %1$s wurde nicht ausgeführt. Ein Administrator muss ihn aufheben.</string>
     <string name="error_joint_outside_range">Diese Achse liegt außerhalb des Bereichs dieser App: zurück zur Mitte fahren</string>
     <string name="restart_from_first">Ab Punkt 1 starten</string>
     <string name="restart_from_first_title">Wieder ab Punkt 1 starten?</string>

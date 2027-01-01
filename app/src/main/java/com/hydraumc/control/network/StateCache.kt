@@ -16,6 +16,7 @@ import org.json.JSONObject
 private val Context.cacheDataStore by preferencesDataStore(name = "state_cache")
 private val KEY_LAST_STATE = stringPreferencesKey("last_known_state")
 private val KEY_SAVED_AT = longPreferencesKey("last_known_state_saved_at")
+private val KEY_SERVER = stringPreferencesKey("last_known_state_server")
 
 /**
  * Manages persistence of the last known HydraState for offline viewing.
@@ -30,11 +31,12 @@ class StateCache(private val context: Context) {
      * The camera credentials an administrator's tree carries are dropped
      * first - the cache has no use for them.
      */
-    suspend fun saveState(serializedState: String) {
+    suspend fun saveState(serializedState: String, serverId: String) {
         val sanitized = redactSecrets(serializedState)
         context.cacheDataStore.edit { prefs ->
             prefs[KEY_LAST_STATE] = sanitized
             prefs[KEY_SAVED_AT] = System.currentTimeMillis()
+            prefs[KEY_SERVER] = serverId
         }
     }
 
@@ -70,6 +72,7 @@ class StateCache(private val context: Context) {
         context.cacheDataStore.edit { prefs ->
             prefs.remove(KEY_LAST_STATE)
             prefs.remove(KEY_SAVED_AT)
+            prefs.remove(KEY_SERVER)
         }
     }
 
@@ -83,6 +86,9 @@ class StateCache(private val context: Context) {
             null
         }
     }
+
+    /** The server the cached state came from, or null when the copy does not say. */
+    suspend fun loadServerId(): String? = context.cacheDataStore.data.first()[KEY_SERVER]?.takeIf { it.isNotEmpty() }
 
     /** When the cached state was written (epoch milliseconds), or null if unknown. */
     suspend fun loadSavedAtMs(): Long? = context.cacheDataStore.data.first()[KEY_SAVED_AT]

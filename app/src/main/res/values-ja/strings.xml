@@ -930,6 +930,9 @@
     <string name="error_play_while_running">軌道は実行中か一時停止中です。PLAY では最初からやり直しません</string>
     <string name="error_resume_too_soon">一時停止を適用中です。再開する前に少し待ってください</string>
     <string name="error_stale_data">古いデータです。接続が戻るまで動作しません</string>
+    <string name="error_stop_pending">停止が保留中または未確認です。何も開始・移動しません</string>
+    <string name="error_work_loading">ジョブを読み込み中です。サーバーが受け付けるまでお待ちください</string>
+    <string name="error_global_stop_latched">全体停止が有効です。コマンド %1$s は適用されませんでした。管理者による解除が必要です。</string>
     <string name="error_joint_outside_range">この関節はアプリの可動範囲外です。中央の方へ戻してください</string>
     <string name="restart_from_first">ポイント1から開始</string>
     <string name="restart_from_first_title">ポイント1からやり直しますか？</string>

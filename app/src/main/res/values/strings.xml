@@ -930,6 +930,9 @@
     <string name="error_play_while_running">A trajectory is running or paused: PLAY does not start it again</string>
     <string name="error_resume_too_soon">The pause is still being applied: wait a moment before continuing</string>
     <string name="error_stale_data">Old data: no movement until the connection is back</string>
+    <string name="error_stop_pending">A stop of the plant is pending or not confirmed: nothing starts or moves</string>
+    <string name="error_work_loading">The work is still being loaded: wait for the server to accept it</string>
+    <string name="error_global_stop_latched">The global stop is on: the %1$s command was not applied. An administrator has to release it.</string>
     <string name="error_joint_outside_range">That joint is outside the range of this app: move it back towards the centre</string>
     <string name="restart_from_first">Start from point 1</string>
     <string name="restart_from_first_title">Start again from point 1?</string>

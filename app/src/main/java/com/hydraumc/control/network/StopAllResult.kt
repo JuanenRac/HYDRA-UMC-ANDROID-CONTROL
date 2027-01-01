@@ -78,3 +78,25 @@ sealed class StopAllStatus {
     /** Nothing confirmed the stop; stays on screen until a later stop succeeds. [reason] is the cause, when known. */
     data class NotConfirmed(val reason: String?) : StopAllStatus()
 }
+
+/** Nothing confirms that every robot stopped: no answer, or an answer in which some robot did not stop (or none was reached one by one). */
+val StopAllStatus?.isUnconfirmed: Boolean
+    get() {
+        val status = this
+        return status is StopAllStatus.NotConfirmed ||
+            (status is StopAllStatus.Done && (status.result.failedCount > 0 || (status.result.viaFallback && status.result.stoppedCount == 0)))
+    }
+
+/**
+ * Whether nothing may start or move [robotId] (null: a robot not yet known): a STOP is on the wire, it was not confirmed, or it answered that this
+ * robot did not stop.
+ */
+fun StopAllStatus?.holdsMovement(robotId: Int?): Boolean {
+    val status = this
+    return when (status) {
+        null -> false
+        is StopAllStatus.Sending, is StopAllStatus.NotConfirmed -> true
+        is StopAllStatus.Done -> isUnconfirmed &&
+            (robotId == null || status.result.failedRobots.isEmpty() || status.result.failedRobots.any { it.robotId == robotId })
+    }
+}

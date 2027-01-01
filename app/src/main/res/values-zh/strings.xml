@@ -930,6 +930,9 @@
     <string name="error_play_while_running">轨迹正在运行或已暂停：PLAY 不会从头开始</string>
     <string name="error_resume_too_soon">暂停仍在执行中：请稍等再继续</string>
     <string name="error_stale_data">数据已过期：恢复连接前不会移动</string>
+    <string name="error_stop_pending">停止指令待处理或未确认：不会启动或移动任何设备</string>
+    <string name="error_work_loading">作业仍在加载中：请等待服务器接受</string>
+    <string name="error_global_stop_latched">全局停止已启用：命令 %1$s 未被应用。需要管理员解除。</string>
     <string name="error_joint_outside_range">该关节超出本应用的范围：请向中心方向移回</string>
     <string name="restart_from_first">从第 1 点开始</string>
     <string name="restart_from_first_title">从第 1 点重新开始？</string>

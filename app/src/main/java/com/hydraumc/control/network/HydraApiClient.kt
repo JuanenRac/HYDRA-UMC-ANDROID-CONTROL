@@ -120,7 +120,10 @@ class HydraApiException(
     val isServerReadOnly: Boolean get() = serverCode == "server-read-only"
 
     /** 423 `robot-disabled`: the robot is in safe mode and refuses every command but STOP until an administrator enables it. */
-    val isRobotDisabled: Boolean get() = (httpCode == 423 && serverCode != "server-read-only") || serverCode == "robot-disabled"
+    val isRobotDisabled: Boolean get() = (httpCode == 423 && serverCode != "server-read-only" && !isGlobalStopLatched) || serverCode == "robot-disabled"
+
+    /** The global stop of the server is on: nothing moves until an administrator releases it. */
+    val isGlobalStopLatched: Boolean get() = serverCode == "global-stop-latched"
 
     /** The server is rate limiting this client (429). */
     val isRateLimited: Boolean get() = httpCode == 429

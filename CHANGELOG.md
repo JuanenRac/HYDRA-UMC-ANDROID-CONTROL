@@ -4,6 +4,23 @@
 
 ### Fixed
 
+- The watch is told whether the plant confirmed each presence heartbeat; a beat the phone or the server did not take is no longer silent.
+- A global STOP in which some robot did not stop is treated as not confirmed: the banner stays, the alert says so and nothing starts on that robot.
+- With a global STOP on the way or not confirmed, PLAY, resume and jog are not sent.
+- PLAY is not sent while the chosen work is still being loaded.
+- The STOP button of the selected robot is always available.
+- After going over to Bluetooth, STOP still reaches the server.
+- The stored copy of the robots is shown only for the server it came from, and signing out deletes it.
+- A late answer of the server left behind no longer changes the robots, the session or the jog arming of the current one.
+- A change made without connection, and its undoing, no longer gives old data the current time.
+- The "job completed" notice appears again when the end arrives as a change of one robot.
+- The watch receives the notice of a stop kept after a server restart, and the phone forgets it on changing server.
+- Raising a limit by adding a model to the safety limits asks for the reinforced confirmation.
+- A refusal because the global stop is on is said as such, not as "safe mode".
+- A first connection that fails offers to retry, and a start without network no longer turns the automatic sign-in off.
+- A STOP asked from the widget or the notification is not sent again when the screen is rebuilt.
+- The publishing scripts build the release tag with all four parts of the version.
+
 - The X, Y and Z jog of a Parol6 keeps the administrator's maximum step again: a step above it is not sent and the reason is shown.
 - **The version code guard no longer passes when it cannot read the version of the latest release:** a refused read or a release without a readable version is now a failure.
 
