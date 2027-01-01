@@ -166,7 +166,10 @@ android {
                 test.doFirst { uncaught.delete() }
                 test.addTestListener(object : org.gradle.api.tasks.testing.TestListener {
                     override fun beforeSuite(suite: org.gradle.api.tasks.testing.TestDescriptor) {}
-                    override fun beforeTest(testDescriptor: org.gradle.api.tasks.testing.TestDescriptor) {}
+                    // The last line of a run that never ends names the test that holds it.
+                    override fun beforeTest(testDescriptor: org.gradle.api.tasks.testing.TestDescriptor) {
+                        println("RUN ${testDescriptor.className?.substringAfterLast('.')}: ${testDescriptor.name}")
+                    }
                     override fun afterTest(testDescriptor: org.gradle.api.tasks.testing.TestDescriptor, result: org.gradle.api.tasks.testing.TestResult) {}
                     override fun afterSuite(suite: org.gradle.api.tasks.testing.TestDescriptor, result: org.gradle.api.tasks.testing.TestResult) {
                         if (suite.parent == null && uncaught.length() > 0) println("Exceptions that no coroutine handled:\n" + uncaught.readText().take(12000))

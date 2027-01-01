@@ -10,7 +10,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 private val Context.cacheDataStore by preferencesDataStore(name = "state_cache")
@@ -33,7 +35,7 @@ class StateCache(private val context: Context) {
      */
     suspend fun saveState(serializedState: String, serverId: String) {
         val sanitized = redactSecrets(serializedState)
-        context.cacheDataStore.edit { prefs ->
+        edit { prefs ->
             prefs[KEY_LAST_STATE] = sanitized
             prefs[KEY_SAVED_AT] = System.currentTimeMillis()
             prefs[KEY_SERVER] = serverId
@@ -69,11 +71,17 @@ class StateCache(private val context: Context) {
 
     /** Forgets the stored copy (the app changes server: one server's robots are never shown as another's). */
     suspend fun clear() {
-        context.cacheDataStore.edit { prefs ->
+        edit { prefs ->
             prefs.remove(KEY_LAST_STATE)
             prefs.remove(KEY_SAVED_AT)
             prefs.remove(KEY_SERVER)
         }
+    }
+
+    // DataStore runs a change in the context of its caller and one change at a time: made from the main thread, one that is not run (a screen that is
+    // going away) would hold back every later one.
+    private suspend fun edit(change: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
+        withContext(Dispatchers.IO) { context.cacheDataStore.edit { change(it) } }
     }
 
     /** Loads the last known state from disk. */

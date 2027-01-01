@@ -20,6 +20,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.json.JSONObject
@@ -48,7 +49,7 @@ class StopAndStaleGuardTest {
         MainDispatcherSwap.set()
         server = MockWebServer()
         server.start()
-        runBlocking { StateCache(application).clear() }
+        disk { StateCache(application).clear() }
     }
 
     @After
@@ -84,6 +85,9 @@ class StopAndStaleGuardTest {
     }
 
     private fun text(id: Int) = application.getString(id)
+
+    /** Work on the stored copy, bounded: a store that never answers fails the test instead of holding the whole run. */
+    private fun <T> disk(block: suspend () -> T): T = runBlocking { withTimeout(10_000) { block() } }
 
     @Test
     fun `nothing starts while a STOP is not confirmed`() {
@@ -170,7 +174,7 @@ class StopAndStaleGuardTest {
     @Test
     fun `the stored copy is shown only for its own server and is cleared on leaving it`() {
         val here = RobotViewModel(application, EmptyAuthStore).currentServerId
-        runBlocking { StateCache(application).saveState(tree().toJson().toString(), here) }
+        disk { StateCache(application).saveState(tree().toJson().toString(), here) }
 
         val model = RobotViewModel(application, EmptyAuthStore)
         waitUntil { model.robots.value.isNotEmpty() }
@@ -181,7 +185,7 @@ class StopAndStaleGuardTest {
 
     @Test
     fun `the copy of another server is not shown`() {
-        runBlocking { StateCache(application).saveState(tree().toJson().toString(), "elsewhere:3000") }
+        disk { StateCache(application).saveState(tree().toJson().toString(), "elsewhere:3000") }
 
         val model = RobotViewModel(application, EmptyAuthStore)
         waitUntil { model.authCheckComplete.value }
@@ -193,11 +197,11 @@ class StopAndStaleGuardTest {
     @Test
     fun `signing out forgets the stored copy`() {
         val model = viewModel()
-        runBlocking { StateCache(application).saveState(tree().toJson().toString(), "a:1") }
+        disk { StateCache(application).saveState(tree().toJson().toString(), "a:1") }
 
         model.logout()
 
-        waitUntil { runBlocking { StateCache(application).loadState() } == null }
+        waitUntil { disk { StateCache(application).loadState() } == null }
     }
 
     @Test
