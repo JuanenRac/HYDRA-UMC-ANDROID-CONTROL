@@ -108,8 +108,10 @@ if %ERRORLEVEL% equ 0 (
     echo  1. Your phone is connected via cable.
     echo  2. Developer options are enabled.
     echo  3. USB debugging is enabled and authorized.
+    set "HYDRA_UMC_INSTALL_FAILED=1"
 )
 
 echo Built v%HYDRA_UMC_VERSION_BUILT%. Building never changes the version; to raise it run: python tools\hydra_project_tool.py bump
 echo.
 %KEEP_OPEN%
+if defined HYDRA_UMC_INSTALL_FAILED exit /b 1

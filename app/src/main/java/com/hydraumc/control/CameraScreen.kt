@@ -120,19 +120,22 @@ fun CameraScreen(viewModel: RobotViewModel) {
             contentAlignment = Alignment.Center
         ) {
             if (cameraEnabled) {
+                var signal by remember(streamUrl) { mutableStateOf<CameraSignal>(CameraSignal.Waiting) }
                 MjpegPlayer(
                     url = streamUrl,
                     authToken = viewModel.authTokenState.value,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier.fillMaxSize(),
+                    onSignal = { signal = it },
                 )
+                val name = selectedRobot?.name ?: stringResource(R.string.robot_camera_fallback_name, selectedCameraId)
                 Text(
-                    text = stringResource(
-                        R.string.camera_live_label,
-                        selectedRobot?.name
-                            ?: stringResource(R.string.robot_camera_fallback_name, selectedCameraId),
-                    ),
+                    text = when (val now = signal) {
+                        CameraSignal.Live -> stringResource(R.string.camera_live_label, name)
+                        CameraSignal.Waiting -> stringResource(R.string.camera_waiting_label, name)
+                        is CameraSignal.Lost -> stringResource(R.string.camera_lost_label, name, now.ageSeconds.toInt())
+                    },
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.Green.copy(alpha = 0.7f),
+                    color = if (signal == CameraSignal.Live) Color.Green.copy(alpha = 0.7f) else Color(0xFFFFB300),
                     modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
                 )
             } else {

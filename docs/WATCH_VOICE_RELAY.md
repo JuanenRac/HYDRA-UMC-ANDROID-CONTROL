@@ -98,3 +98,17 @@ not paused) and `alarmActive` (a robot that is online in safe mode) for the comp
 `stopRestored`; the server only says it over that connection, so with the app closed the field is absent.
 
 A server that lacks `POST /api/operator/presence` or `POST /api/voice/confirm` answers with an error and the watch is told so.
+
+## Switches of the watch app, set from the phone
+
+Behind a switch that is off until turned on (Settings, with the other switches of the watch). When the person presses Send, the phone sends
+`/hydra-umc/watch-settings/v1` to every connected watch:
+
+```json
+{"type": "watch_settings", "protocolVersion": 1, "alerts": true, "presence": false, "confirm": true, "tile": true}
+```
+
+A change of the alerts being turned off, of presence or of the confirmation of spoken orders is asked for again before it goes. The watch keeps
+the values over its settings file, unless that file says `settings.accept_from_phone = false`. Turning presence on only offers the button: the
+operator still starts it on the watch. Nothing is queued when no watch is connected, and nothing was tried on a real watch.
+

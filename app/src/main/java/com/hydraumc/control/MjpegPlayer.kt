@@ -37,8 +37,16 @@ import kotlin.coroutines.coroutineContext
  * Reads bytes from an OkHttp stream and decodes JPEGs in a background thread.
  */
 @Composable
-fun MjpegPlayer(url: String, modifier: Modifier = Modifier, authToken: String? = null) {
-    var bitmap by remember { mutableStateOf<Bitmap?>(null) }
+fun MjpegPlayer(url: String, modifier: Modifier = Modifier, authToken: String? = null, onSignal: (CameraSignal) -> Unit = {}) {
+    // Keyed by the address: the picture of one camera is never left under the name of another.
+    var bitmap by remember(url) { mutableStateOf<Bitmap?>(null) }
+    var lastFrameAtMs by remember(url) { mutableStateOf<Long?>(null) }
+    LaunchedEffect(url) {
+        while (true) {
+            onSignal(CameraSignal.of(lastFrameAtMs, android.os.SystemClock.elapsedRealtime()))
+            delay(CameraSignal.CHECK_MS)
+        }
+    }
     // The shared client identifies this app to the server (X-Hydra-Client) and,
     // unlike a bare OkHttpClient, gets a read timeout that is long enough for a
     // live stream but finite, so a stalled connection is noticed and retried.
@@ -105,6 +113,7 @@ fun MjpegPlayer(url: String, modifier: Modifier = Modifier, authToken: String? =
                                 is MjpegFrameResult.Frame -> {
                                     gotFrame = true
                                     bitmap = result.bitmap
+                                    lastFrameAtMs = android.os.SystemClock.elapsedRealtime()
                                 }
                                 // One undecodable frame (truncated read, a
                                 // corrupt JPEG) is told apart from the stream

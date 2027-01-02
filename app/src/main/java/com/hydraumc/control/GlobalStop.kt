@@ -24,10 +24,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +42,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -135,9 +142,12 @@ fun StopAllBanner(viewModel: RobotViewModel, modifier: Modifier = Modifier) {
         }
     }
     val dismissible = status is StopAllStatus.Done && !status.isUnconfirmed
+    // A STOP that did not go through is read out at once by a screen reader; the other states when it is free.
+    val urgent = status is StopAllStatus.NotConfirmed || (status is StopAllStatus.Done && !status.result.isClean)
     Column(
         modifier = modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) { liveRegion = if (urgent) LiveRegionMode.Assertive else LiveRegionMode.Polite }
             .background(color)
             .let { if (dismissible) it.clickable { viewModel.dismissStopAllStatus() } else it }
             .padding(horizontal = 16.dp, vertical = 6.dp),
@@ -155,17 +165,41 @@ fun StopAllBanner(viewModel: RobotViewModel, modifier: Modifier = Modifier) {
     }
 }
 
-/** The notice that the server is stopped only because it restarted while stopped: an administrator has to release it. */
+/**
+ * The global stop that holds the server: on (or on again after a restart) until an administrator releases it. The release is offered
+ * here only to an administrator who turned that option on, and always asks first.
+ */
 @Composable
 fun StopRestoredBanner(viewModel: RobotViewModel, modifier: Modifier = Modifier) {
-    if (!viewModel.serverStoppedAfterRestart.value) return
-    Text(
-        stringResource(R.string.stop_restored_after_restart),
-        color = Color.White,
-        style = MaterialTheme.typography.labelLarge,
-        fontWeight = FontWeight.Bold,
-        modifier = modifier.fillMaxWidth().background(WarnAmber).padding(horizontal = 16.dp, vertical = 6.dp),
-    )
+    val restored = viewModel.serverStoppedAfterRestart.value
+    if (!restored && !viewModel.globalStopOn.value) return
+    var asking by remember { mutableStateOf(false) }
+    Column(modifier = modifier.fillMaxWidth().background(WarnAmber).padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Text(
+            stringResource(if (restored) R.string.stop_restored_after_restart else R.string.global_stop_on),
+            color = Color.White,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+        if (viewModel.releaseStopEnabled.value && viewModel.isAdmin()) {
+            TextButton(onClick = { asking = true }) { Text(stringResource(R.string.global_stop_release_button), color = Color.White) }
+        }
+    }
+    if (asking) {
+        StopAlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.global_stop_release_title)) },
+            text = { Text(stringResource(R.string.global_stop_release_message)) },
+            confirmButton = {
+                Button(onClick = {
+                    asking = false
+                    viewModel.releaseGlobalStop()
+                }) { Text(stringResource(R.string.global_stop_release_button)) }
+            },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel_button)) } },
+        )
+    }
 }
 
 @Composable

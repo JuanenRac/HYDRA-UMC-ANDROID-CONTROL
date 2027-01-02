@@ -216,14 +216,14 @@ class ClientRelayBackend(
     /** Called with the name of the limit after the server accepted a change of the watch, for the line the phone keeps. */
     private val onSafetyLimitsChanged: (String) -> Unit = {},
     /** Whether the server is stopped only because it restarted, as the live connection of the app last said; null when it does not know. */
-    private val stopRestored: () -> Boolean? = { null },
+    private val stopRestored: suspend (HydraApiClient) -> Boolean? = { null },
     private val client: suspend () -> HydraApiClient,
 ) : WatchRelayBackend {
     override suspend fun voiceTurn(turn: WatchVoiceTurn) = client().postWatchVoiceTurn(turn)
 
     override suspend fun systemStatus(): WatchSystemStatus {
         val api = client()
-        val reply = api.getWatchSystemStatus().copy(stopRestored = stopRestored())
+        val reply = api.getWatchSystemStatus().copy(stopRestored = stopRestored(api))
         // The complication shows the robots running and the alarm; a failure of the settings only leaves them out.
         val plant = runCatching { HydraState(api.getSettings()) }.getOrNull() ?: return reply
         return reply.copy(robotsRunning = WatchPlantSummary.robotsRunning(plant), alarmActive = WatchPlantSummary.alarmActive(plant))

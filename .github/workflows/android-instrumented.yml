@@ -3,7 +3,7 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-# Runs once a week, by hand, and on a pull request to main that changes the app, its build files or this check (never on a push, so a push to main
+# Runs by hand and on a pull request to main that changes the app, its build files or this check (never on a push, so a push to main
 # cannot turn red because of an emulator). A newer run of the same pull request cancels the older one.
 # The emulator is started by reactivecircus/android-emulator-runner, pinned by commit hash (it is on the allowed actions of the repository).
 #

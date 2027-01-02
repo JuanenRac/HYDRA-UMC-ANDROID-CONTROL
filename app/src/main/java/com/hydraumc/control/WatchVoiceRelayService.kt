@@ -47,6 +47,8 @@ object WatchRelayPaths {
     const val PRESENCE_STATUS = "/hydra-umc/presence-status/v1"
     /** Watch -> phone: asks for the four safety limits the watch shows (the answer comes on [SAFETY_LIMITS]). */
     const val SAFETY_LIMITS_REQUEST = "/hydra-umc/safety-limits-request/v1"
+    /** Phone -> watch: the switches of the watch app, sent when the person presses the button. */
+    const val WATCH_SETTINGS = "/hydra-umc/watch-settings/v1"
     /** Watch -> phone: one of the four limits set to a value; the phone applies it only when it does not lower a protection. */
     const val SAFETY_LIMITS_CHANGE = "/hydra-umc/safety-limits-change/v1"
     /** Phone -> watch: the four limits, with what became of a change when there was one. */
@@ -66,7 +68,10 @@ class WatchVoiceRelayService : WearableListenerService() {
     private val handler: WatchRelayHandler by lazy {
         WatchRelayHandler(
             requests = requests,
-            backend = ClientRelayBackend(onSafetyLimitsChanged = { field -> com.hydraumc.control.NoticeLog(applicationContext).add(com.hydraumc.control.NoticeKind.SAFETY_LIMITS_CHANGED, "watch: $field") }, stopRestored = { StopStateHolder.restored }) { authenticatedClient() },
+            backend = ClientRelayBackend(onSafetyLimitsChanged = { field -> com.hydraumc.control.NoticeLog(applicationContext).add(com.hydraumc.control.NoticeKind.SAFETY_LIMITS_CHANGED, applicationContext.getString(R.string.notice_from_watch, field)) }, stopRestored = { api ->
+                // With the app closed there is no live connection: the server is asked once, only while the watch alerts are on.
+                StopStateHolder.restored ?: if (ConnectionPrefs(applicationContext).loadFlag(ConnectionPrefs.Flags.WATCH_ALERTS, RobotCommandContract.WATCH_ALERTS_ENABLED_BY_DEFAULT)) StopStateProbe.restored(api) else null
+            }) { authenticatedClient() },
             sender = MessageSender { nodeId, path, payload ->
                 Wearable.getMessageClient(this)
                     .sendMessage(nodeId, path, payload)
@@ -124,6 +129,12 @@ class WatchVoiceRelayService : WearableListenerService() {
         // "Listen only" is a switch of the view model: with the app closed it is read from storage here, so the relay never writes what the person made read-only (it is only ever turned on from here).
         val listenPrefs = ConnectionPrefs(applicationContext)
         if (com.hydraumc.control.network.ListenOnly.effective(listenPrefs.loadListenOnly(), listenPrefs.loadListenOnlyServers(), com.hydraumc.control.network.ListenOnly.serverKey(connection.first, port))) com.hydraumc.control.network.ListenOnly.enabled = true
-        return HydraApiClient(connection.first, port).also { it.authToken = token }
+        val client = HydraApiClient(connection.first, port).also { it.authToken = token }
+        // With the app closed nobody else renews an expired session.
+        if (com.hydraumc.control.network.SessionExpiry.expired(token)) {
+            client.refreshToken = store.loadAuth().refreshToken.ifEmpty { null }
+            com.hydraumc.control.network.SessionRenewer(store, onToken = {}, log = { Log.w(TAG, it) }).renew(client)
+        }
+        return client
     }
 }

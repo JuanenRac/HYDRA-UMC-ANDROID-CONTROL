@@ -25,6 +25,7 @@
   },
   "errorCodes": ["connection_unavailable", "offline"],
   "valid": [
+    {"type": "watch_settings", "protocolVersion": 1, "alerts": true, "presence": false, "confirm": true, "tile": true},
     {"type": "voice_turn", "requestId": "watch-voice-001", "transcript": "What is the status of robot 3?", "locale": "en-US"},
     {"type": "voice_turn", "requestId": "a", "transcript": "x", "locale": "es"},
     {"type": "assistant_reply", "requestId": "watch-voice-001", "text": "Robot 3 is online and idle.", "level": "NOMINAL", "speak": true, "requiresConfirmation": false},
@@ -48,6 +49,7 @@
     {"type": "safety_limits_change", "protocolVersion": 1, "requestId": "a", "field": "motionMaxPreset", "value": "medium"}
   ],
   "invalid": [
+    {"why": "a watch setting missing", "type": "watch_settings", "protocolVersion": 1, "alerts": true, "presence": false, "confirm": true},
     {"why": "request id with a space", "type": "voice_turn", "requestId": "a b", "transcript": "hello", "locale": "en"},
     {"why": "request id over 64 characters", "type": "voice_turn", "requestId": {"repeat": "a", "count": 65}, "transcript": "hello", "locale": "en"},
     {"why": "blank transcript", "type": "voice_turn", "requestId": "r1", "transcript": "   ", "locale": "en"},

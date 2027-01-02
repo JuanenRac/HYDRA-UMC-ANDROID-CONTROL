@@ -16,7 +16,7 @@ and Android's package installer asks for the final consent.
 Create a non-draft, non-prerelease GitHub Release with a stable semantic tag:
 
 ```text
-vMAJOR.MINOR.PATCH
+vMAJOR.MINOR.PATCH[.BUILD]
 ```
 
 Attach the signed release APK using this exact filename:

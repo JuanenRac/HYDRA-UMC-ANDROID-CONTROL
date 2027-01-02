@@ -614,6 +614,18 @@ class HydraApiClient(
         StopAllResult.fromJson(executeExpectingJson(request, urgentClient()))
     }
 
+    /** Takes the global stop off (administrators only). It moves no robot. */
+    suspend fun postStopRelease() {
+        withContext(Dispatchers.IO) {
+            val request = Request.Builder()
+                .url("$baseUrl/api/stop-all/release")
+                .header("Authorization", "Bearer ${authToken ?: ""}")
+                .post("".toRequestBody(JSON_MEDIA_TYPE))
+                .build()
+            executeExpectingJson(request, client)
+        }
+    }
+
     private fun urgentClient(): OkHttpClient = client.newBuilder()
         .connectTimeout(2, TimeUnit.SECONDS)
         .readTimeout(2, TimeUnit.SECONDS)

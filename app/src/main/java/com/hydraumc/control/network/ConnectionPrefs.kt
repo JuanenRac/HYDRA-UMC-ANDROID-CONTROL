@@ -135,6 +135,8 @@ class ConnectionPrefs(private val context: Context) {
         const val LINK_INDICATOR = "link_indicator"
         const val FILTER_OBSCURED_TOUCHES = "filter_obscured_touches"
         const val PAIRING = "pairing_links"
+        const val RELEASE_GLOBAL_STOP = "release_global_stop"
+        const val AUTO_RETRY_CONNECT = "auto_retry_connect"
         const val WATCH_ALERTS = "watch_alerts"
         const val WATCH_RELEASE_NOTICE = "watch_release_notice"
         const val PRESENCE_RELAY = "presence_relay"

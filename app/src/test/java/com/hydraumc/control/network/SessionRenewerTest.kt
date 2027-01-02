@@ -49,6 +49,16 @@ class SessionRenewerTest {
         SessionRenewer(store, { tokens += it }, { logs += it })
 
     @Test
+    fun theStoredRefreshTokenWinsOverTheOneTheClientWasBuiltWith() = runBlocking {
+        // The app may have rotated it since: the old one would be refused.
+        val store = Store(profile(refresh = "rotated-by-the-app"))
+        var used = ""
+        val client = Client(refreshToken = "old", onRefresh = { used = it; ok("new-token") })
+        assertTrue(renewer(store).renew(client))
+        assertEquals("rotated-by-the-app", used)
+    }
+
+    @Test
     fun theRefreshTokenRenewsWithoutThePassword() = runBlocking {
         val store = Store(profile(refresh = "stored-refresh"))
         val tokens = mutableListOf<String>()

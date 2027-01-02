@@ -144,6 +144,8 @@ class RobotViewModelHomeResetTest {
 
         viewModel.homeReset()
         waitForRefusal(viewModel)
+        // The two values are written from another thread, one after the other.
+        waitUntil { !viewModel.homeResetServerSupports.value }
 
         assertFalse(viewModel.homeResetServerSupports.value)
         assertEquals(HomeReset.Block.NOT_SUPPORTED, viewModel.homeResetBlock(1))

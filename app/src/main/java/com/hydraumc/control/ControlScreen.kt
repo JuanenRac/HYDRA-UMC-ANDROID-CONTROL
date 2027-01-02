@@ -197,7 +197,7 @@ fun ControlScreen(viewModel: RobotViewModel, onOpenThreeD: (() -> Unit)? = null)
                         )
                         val isConnected = connectionState == WsStatus.CONNECTED
                         Text(
-                            text = connectionState.label().uppercase(),
+                            text = (if (viewModel.bluetoothSession.value && isConnected) stringResource(R.string.status_bluetooth_read_only) else connectionState.label()).uppercase(),
                             style = MaterialTheme.typography.labelSmall,
                             color = if (isConnected) Color(0xFF10B981) else Color(0xFFF43F5E),
                             fontWeight = FontWeight.Black

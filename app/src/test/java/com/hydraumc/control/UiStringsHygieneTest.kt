@@ -30,6 +30,14 @@ class UiStringsHygieneTest {
     }
 
     @Test
+    fun noMessageForTheOperatorIsWrittenInTheCode() {
+        // What reaches the screen as an error comes from the resources, so it is in the language of the phone.
+        val assigned = Regex("""\b(lastError|lastNotice)(\.value)?\s*=\s*"[A-Za-z]""")
+        val offenders = kotlinSources().filter { assigned.containsMatchIn(it.readText()) }.map { it.name }
+        assertTrue("English text shown as it is in: $offenders", offenders.isEmpty())
+    }
+
+    @Test
     fun everyStringIsUsed() {
         val used = buildString {
             kotlinSources().forEach { append(it.readText()) }

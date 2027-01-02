@@ -17,6 +17,8 @@ object StopStateNotice {
      * false for a complete one that says anything else, and null for a message that is not a `stop-state` one (so the notice
      * stays as it was).
      */
+    fun globalStopOn(message: JSONObject): Boolean? = restoredAfterRestart(message)?.let { message.optJSONObject("state")?.optString("software") == "stopped" }
+
     fun restoredAfterRestart(message: JSONObject): Boolean? {
         if (message.optString("type") != "stop-state") return null
         val state = message.optJSONObject("state") ?: return null
