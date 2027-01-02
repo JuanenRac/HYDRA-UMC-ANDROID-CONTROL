@@ -53,6 +53,8 @@ private fun typeRes(type: String): Int? = when (type) {
     "jog-arm" -> R.string.audit_type_jog_arm
     "safety-limits" -> R.string.audit_type_safety_limits
     "stop-all" -> R.string.audit_type_stop_all
+    "stop-all-release" -> R.string.audit_type_stop_release
+    "robot-command" -> R.string.audit_type_robot_command
     else -> null
 }
 

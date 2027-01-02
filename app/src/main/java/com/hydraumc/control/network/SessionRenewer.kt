@@ -6,6 +6,8 @@
 package com.hydraumc.control.network
 
 import com.hydraumc.common.optStr
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 /** What the renewal needs from the REST client (the client in the app, a fake in the tests). */
@@ -59,16 +61,22 @@ class SessionRenewer(
 ) {
     private var savedCredentialsRefused = false
 
+    private companion object {
+        /** One renewal at a time in the whole app, whoever asks. */
+        val lock = Mutex()
+    }
+
     fun forgetRefusal() {
         savedCredentialsRefused = false
     }
 
     /** True when a new token was stored in [client]; false is the caller's cue to send the person back to the sign-in. */
-    suspend fun renew(client: SessionEndpoint): Boolean {
-        return try {
-            if (!allowed()) { log("Stored session belongs to another server: not used"); return false }
+    suspend fun renew(client: SessionEndpoint): Boolean = lock.withLock {
+        try {
+            if (!allowed()) { log("Stored session belongs to another server: not used"); return@withLock false }
             val profile = store.loadAuth()
-            val refresh = client.refreshToken ?: profile.refreshToken.ifEmpty { null }
+            // The stored one is the newest: the app and the watch relay both renew, and a refresh token works once.
+            val refresh = profile.refreshToken.ifEmpty { null } ?: client.refreshToken
             var response: JSONObject? = null
             if (refresh != null) {
                 response = try {
@@ -78,7 +86,7 @@ class SessionRenewer(
                 }
             }
             if (response == null) {
-                if (savedCredentialsRefused || !profile.rememberMe || profile.username.isBlank() || profile.password.isBlank()) return false
+                if (savedCredentialsRefused || !profile.rememberMe || profile.username.isBlank() || profile.password.isBlank()) return@withLock false
                 val login = try {
                     client.login(profile.username, profile.password)
                 } catch (e: Exception) {
@@ -86,11 +94,11 @@ class SessionRenewer(
                     if ((e as? HydraApiException)?.httpCode != null) savedCredentialsRefused = true
                     throw e
                 }
-                if (!login.optBoolean("success")) { savedCredentialsRefused = true; return false }
+                if (!login.optBoolean("success")) { savedCredentialsRefused = true; return@withLock false }
                 response = login
             }
             val token = response.optStr("token")
-            if (token.isEmpty()) return false
+            if (token.isEmpty()) return@withLock false
             client.authToken = token
             client.refreshToken = response.optStr("refreshToken").ifEmpty { null }
             onToken(token)

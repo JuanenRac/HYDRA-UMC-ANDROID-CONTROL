@@ -45,7 +45,7 @@ cd "$(dirname "$0")" || { pause_before_exit; exit 1; }
 
 # The Gradle project lives at the repo root
 if [ ! -f "./gradlew" ]; then
-    echo "âŒ Error: ./gradlew not found in $(pwd)."
+    echo "Error: ./gradlew not found in $(pwd)."
     echo "Please ensure the Gradle wrapper files are present in the repository."
     pause_before_exit
     exit 1
@@ -53,7 +53,7 @@ fi
 
 # Early Android SDK check
 if [ ! -f "./local.properties" ] && [ -z "$ANDROID_HOME" ] && [ -z "$ANDROID_SDK_ROOT" ]; then
-    echo "âš ï¸  Attention: local.properties not found and environment variables not set."
+    echo "Attention: local.properties not found and environment variables not set."
     echo "   Gradle will likely fail as it won't know where the Android SDK is."
     echo "   Tip: Open this project once in Android Studio to generate local.properties."
     echo ""
@@ -61,13 +61,13 @@ fi
 
 # AGP 9.3.1 needs JDK 21+
 if java -version 2>&1 | grep -qE '1\.[5-8]\.| (1[0-9]|20)\.'; then
-    echo "âš ï¸  Attention: The active JDK appears to be older than JDK 21."
+    echo "Attention: The active JDK appears to be older than JDK 21."
     echo "   AGP 9.3.1 requires JDK 21 or higher to run Gradle."
     echo "   Please install JDK 21+ or use the one bundled with Android Studio."
     echo ""
 fi
 
-echo "[1/3] ðŸ› ï¸  Building application (APK Debug)..."
+echo "[1/3] Building application (APK Debug)..."
 chmod +x gradlew
 # -PhydraUmcReadOnly=true / HYDRA_UMC_CI=1: Gradle only reads
 # version.properties and never writes it (the same flag build-test.sh uses
@@ -75,16 +75,16 @@ chmod +x gradlew
 HYDRA_UMC_CI=1 ./gradlew assembleDebug -PhydraUmcReadOnly=true
 
 if [ $? -ne 0 ]; then
-    echo "âŒ Error: APK build failed. Please check the logs above."
+    echo "Error: APK build failed. Please check the logs above."
     pause_before_exit
     exit 1
 fi
-echo "âœ… APK generated successfully."
+echo "APK generated successfully."
 echo ""
 
-echo "[2/3] ðŸ“± Searching for connected devices via USB/WiFi..."
+echo "[2/3] Searching for connected devices via USB/WiFi..."
 if ! command -v adb &> /dev/null; then
-    echo "âš ï¸  Attention: 'adb' command not found."
+    echo "Attention: 'adb' command not found."
     echo "The APK was generated at: app/build/outputs/apk/debug/app-debug.apk"
     echo "Install Android Platform Tools or transfer the APK manually."
     pause_before_exit
@@ -94,22 +94,24 @@ fi
 adb devices
 echo ""
 
-echo "[3/3] ðŸš€ Installing HYDRA-UMC on the device..."
+echo "[3/3] Installing HYDRA-UMC on the device..."
 adb install -r -d app/build/outputs/apk/debug/app-debug.apk
 
 if [ $? -eq 0 ]; then
     echo ""
-    echo "âœ¨ SUCCESS! The application was installed correctly on your device."
+    echo "SUCCESS! The application was installed correctly on your device."
     echo "You can now open HYDRA-UMC Control on your phone."
 else
     echo ""
-    echo "âŒ Error during installation."
+    echo "Error during installation."
     echo "Make sure:"
     echo " 1. Your phone is connected via cable."
     echo " 2. Developer options are enabled."
     echo " 3. USB debugging is enabled and authorized."
+    install_failed=1
 fi
 
 printf '%s\n' "Built v${HYDRA_UMC_VERSION_BUILT:-unknown}. Building never changes the version; to raise it run: python tools/hydra_project_tool.py bump"
 
 pause_before_exit
+if [ -n "${install_failed:-}" ]; then exit 1; fi

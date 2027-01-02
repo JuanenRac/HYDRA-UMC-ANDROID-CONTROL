@@ -36,10 +36,10 @@ import kotlinx.coroutines.launch
 
 /** A switch with its label and a line of explanation. */
 @Composable
-private fun SwitchRow(checked: Boolean, onChange: (Boolean) -> Unit, label: String, hint: String) {
+private fun SwitchRow(checked: Boolean, onChange: (Boolean) -> Unit, label: String, hint: String, enabled: Boolean = true) {
     Spacer(modifier = Modifier.height(8.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
         Spacer(modifier = Modifier.width(8.dp))
         Text(label, color = Color.White, style = MaterialTheme.typography.bodyMedium)
     }
@@ -54,7 +54,12 @@ private fun SwitchRow(checked: Boolean, onChange: (Boolean) -> Unit, label: Stri
 fun LinkAndWatchSettings(viewModel: RobotViewModel) {
     val controller = viewModel.deadMan
     Column(modifier = Modifier.fillMaxWidth()) {
-        SwitchRow(controller.enabled.value, viewModel::setDeadManEnabled, stringResource(R.string.dead_man_switch_label), stringResource(R.string.dead_man_switch_hint))
+        // Offered only when the server declares it; a switch left on before stays here so it can be turned off.
+        val jogOffered = viewModel.continuousJogDeclared.value || controller.enabled.value
+        SwitchRow(controller.enabled.value, viewModel::setDeadManEnabled, stringResource(R.string.dead_man_switch_label),
+            stringResource(if (viewModel.continuousJogDeclared.value) R.string.dead_man_switch_hint else R.string.dead_man_not_offered), enabled = jogOffered)
+        SwitchRow(viewModel.autoRetryConnect.value, viewModel::setAutoRetryConnect, stringResource(R.string.auto_retry_switch_label), stringResource(R.string.auto_retry_switch_hint))
+        SwitchRow(viewModel.releaseStopEnabled.value, viewModel::setReleaseStopEnabled, stringResource(R.string.release_stop_switch_label), stringResource(R.string.release_stop_switch_hint))
         SwitchRow(controller.blockOnBadLink.value, viewModel::setLinkBlockOnBadLink, stringResource(R.string.link_block_switch_label), stringResource(R.string.link_block_switch_hint))
         SwitchRow(controller.indicator.value, viewModel::setLinkIndicator, stringResource(R.string.link_indicator_switch_label), stringResource(R.string.link_indicator_switch_hint))
         SwitchRow(viewModel.filterObscuredTouches.value, viewModel::setFilterObscuredTouches, stringResource(R.string.obscured_touch_switch_label), stringResource(R.string.obscured_touch_switch_hint))
@@ -62,6 +67,7 @@ fun LinkAndWatchSettings(viewModel: RobotViewModel) {
         SwitchRow(viewModel.watchReleaseNoticeEnabled.value, viewModel::setWatchReleaseNoticeEnabled, stringResource(R.string.watch_release_notice_switch_label), stringResource(R.string.watch_release_notice_switch_hint))
         SwitchRow(viewModel.presenceRelayEnabled.value, viewModel::setPresenceRelayEnabled, stringResource(R.string.presence_relay_switch_label), stringResource(R.string.presence_relay_switch_hint))
         SwitchRow(viewModel.voiceConfirmRelayEnabled.value, viewModel::setVoiceConfirmRelayEnabled, stringResource(R.string.voice_confirm_switch_label), stringResource(R.string.voice_confirm_switch_hint))
+        WatchSettingsSection(viewModel)
         PairingSection(viewModel)
     }
 }

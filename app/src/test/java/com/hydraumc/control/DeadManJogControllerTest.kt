@@ -114,6 +114,21 @@ class DeadManJogControllerTest {
     }
 
     @Test
+    fun aSecondPressBeforeTheFirstStartIsAnsweredLeavesNoSecondMovement() = runTest {
+        val f = Fixture(this)
+        f.controller.enabled.value = true
+        f.controller.press(1, "robot", "x", 1)
+        f.controller.release(1)
+        f.controller.press(1, "robot", "y", 1)
+        runCurrent()
+        advanceTimeBy(50)
+        runCurrent()
+        assertEquals(1, f.server.count(RobotCommandContract.JOG_START))
+        assertEquals(1, f.server.count(RobotCommandContract.JOG_STOP))
+        assertTrue(f.controller.held.value.isEmpty())
+    }
+
+    @Test
     fun aSecondPressOfAHeldRobotIsRefused() = runTest {
         val f = Fixture(this)
         f.controller.enabled.value = true

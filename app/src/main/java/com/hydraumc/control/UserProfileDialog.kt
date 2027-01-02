@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -134,6 +136,10 @@ fun UserProfileDialog(viewModel: RobotViewModel, onDismiss: () -> Unit) {
 
                     Spacer(modifier = Modifier.height(24.dp))
                     
+                    // The three buttons only show an icon: a screen reader needs their names.
+                    val closeName = stringResource(R.string.close_button)
+                    val signOutName = stringResource(R.string.common_sign_out)
+                    val saveName = stringResource(R.string.common_save)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceEvenly,
@@ -144,7 +150,7 @@ fun UserProfileDialog(viewModel: RobotViewModel, onDismiss: () -> Unit) {
                             icon = Icons.Default.Close,
                             onClick = onDismiss,
                             backgroundColor = Color.Gray,
-                            modifier = Modifier.size(56.dp),
+                            modifier = Modifier.size(56.dp).semantics { contentDescription = closeName },
                         )
                         HydraButton(
                             text = "",
@@ -154,7 +160,7 @@ fun UserProfileDialog(viewModel: RobotViewModel, onDismiss: () -> Unit) {
                                 onDismiss()
                             },
                             backgroundColor = Color(0xFFD32F2F),
-                            modifier = Modifier.size(56.dp),
+                            modifier = Modifier.size(56.dp).semantics { contentDescription = signOutName },
                         )
                         HydraButton(
                             text = "",
@@ -163,7 +169,7 @@ fun UserProfileDialog(viewModel: RobotViewModel, onDismiss: () -> Unit) {
                                 viewModel.saveUserProfile(username, password, email, biometricEnabled, biometricEnabled && strongBiometric && hasStrongBiometric)
                                 onDismiss()
                             },
-                            modifier = Modifier.size(56.dp),
+                            modifier = Modifier.size(56.dp).semantics { contentDescription = saveName },
                         )
                     }
                 }

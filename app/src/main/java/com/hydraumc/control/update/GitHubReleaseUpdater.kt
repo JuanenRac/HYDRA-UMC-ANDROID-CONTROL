@@ -17,6 +17,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.hydraumc.control.BuildConfig
+import com.hydraumc.control.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -47,16 +48,16 @@ class GitHubReleaseUpdater(private val context: Context) {
                 .build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    return@withContext UpdateCheckResult.Failed("GitHub returned HTTP ${response.code}.")
+                    return@withContext UpdateCheckResult.Failed(context.getString(R.string.update_error_http, response.code))
                 }
                 val payload = response.body?.string()
-                    ?: return@withContext UpdateCheckResult.Failed("GitHub returned an empty release response.")
+                    ?: return@withContext UpdateCheckResult.Failed(context.getString(R.string.update_error_empty_release))
                 ControlRelease.parseLatestStable(payload, BuildConfig.VERSION_NAME)
             }
         } catch (error: IOException) {
-            UpdateCheckResult.Failed("Unable to check GitHub Releases: ${error.message ?: "network error"}")
+            UpdateCheckResult.Failed(context.getString(R.string.update_error_check, error.message.orEmpty()))
         } catch (error: Exception) {
-            UpdateCheckResult.Failed("Invalid GitHub release metadata: ${error.message ?: "unknown error"}")
+            UpdateCheckResult.Failed(context.getString(R.string.update_error_metadata, error.message.orEmpty()))
         }
     }
 
@@ -69,10 +70,10 @@ class GitHubReleaseUpdater(private val context: Context) {
                     .build()
                 client.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) {
-                        return@withContext UpdateDownloadResult.Failed("APK download returned HTTP ${response.code}.")
+                        return@withContext UpdateDownloadResult.Failed(context.getString(R.string.update_error_download_http, response.code))
                     }
                     val body = response.body
-                        ?: return@withContext UpdateDownloadResult.Failed("APK download was empty.")
+                        ?: return@withContext UpdateDownloadResult.Failed(context.getString(R.string.update_error_download_empty))
                     val updateDirectory = File(context.cacheDir, UPDATE_DIRECTORY).apply { mkdirs() }
                     val partial = File(updateDirectory, "$APK_FILE_NAME.part")
                     val apk = File(updateDirectory, APK_FILE_NAME)
@@ -100,36 +101,36 @@ class GitHubReleaseUpdater(private val context: Context) {
                     if (expectedLength >= 0 && downloaded != expectedLength) {
                         partial.delete()
                         return@withContext UpdateDownloadResult.Failed(
-                            "APK download was incomplete: expected $expectedLength bytes, received $downloaded.",
+                            context.getString(R.string.update_error_incomplete, expectedLength, downloaded),
                         )
                     }
                     val actual = digest.digest().joinToString("") { "%02x".format(it) }
                     if (!ReleaseMetadataParser.digestMatches(update.sha256, actual)) {
                         partial.delete()
-                        return@withContext UpdateDownloadResult.Failed("Downloaded APK does not match the SHA-256 published by the release.")
+                        return@withContext UpdateDownloadResult.Failed(context.getString(R.string.update_error_checksum))
                     }
                     if (!partial.renameTo(apk)) {
-                        return@withContext UpdateDownloadResult.Failed("Could not finalise the downloaded APK.")
+                        return@withContext UpdateDownloadResult.Failed(context.getString(R.string.update_error_finalise))
                     }
                     val packageInfo = packageArchiveInfo(apk)
                         ?: run {
                             apk.delete()
-                            return@withContext UpdateDownloadResult.Failed("Downloaded file is not a valid Android package.")
+                            return@withContext UpdateDownloadResult.Failed(context.getString(R.string.update_error_not_package))
                         }
                     if (packageInfo.packageName != context.packageName) {
                         apk.delete()
-                        return@withContext UpdateDownloadResult.Failed("Downloaded APK has an unexpected package name.")
+                        return@withContext UpdateDownloadResult.Failed(context.getString(R.string.update_error_package_name))
                     }
                     if (packageVersionCode(packageInfo) <= installedVersionCode()) {
                         apk.delete()
-                        return@withContext UpdateDownloadResult.Failed("Downloaded APK is not newer than the installed application.")
+                        return@withContext UpdateDownloadResult.Failed(context.getString(R.string.update_error_not_newer))
                     }
                     UpdateDownloadResult.ReadyToInstall(apk)
                 }
             } catch (error: IOException) {
-                UpdateDownloadResult.Failed("Unable to download the APK: ${error.message ?: "network error"}")
+                UpdateDownloadResult.Failed(context.getString(R.string.update_error_download, error.message.orEmpty()))
             } catch (error: Exception) {
-                UpdateDownloadResult.Failed("Unable to validate the APK: ${error.message ?: "unknown error"}")
+                UpdateDownloadResult.Failed(context.getString(R.string.update_error_validate, error.message.orEmpty()))
             }
         }
 

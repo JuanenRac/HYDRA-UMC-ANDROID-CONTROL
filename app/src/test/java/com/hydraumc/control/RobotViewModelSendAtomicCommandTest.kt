@@ -220,12 +220,7 @@ class RobotViewModelSendAtomicCommandTest {
         return viewModel
     }
 
-    // C08 (item #14 de la lista de pendientes): "cancelar una orden de
-    // robot en curso" - hasta ahora sendCommand("stop") solo tenia
-    // cobertura real partiendo de un robot YA idle (las pruebas de arriba
-    // arrancan con isPlaying=false); ningun test partia de un robot
-    // realmente EN VUELO y cancelaba esa orden real, el escenario real que
-    // "un pedido en curso" describe.
+    // A movement that waits behind another is dropped by a STOP, and the screen goes back to what the robot really is.
     @Test
     fun `stop cancels an in-flight order optimistically on both the target robot and its combinedWith sibling`() {
         server.enqueue(MockResponse().setResponseCode(200).setBody("{}"))

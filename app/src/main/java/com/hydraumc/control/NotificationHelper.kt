@@ -85,14 +85,14 @@ object NotificationHelper {
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
             // Mission Alerts Channel
-            val missionChannel = NotificationChannel(CHANNEL_ID, "Mission Alerts", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Notifications for robot job status and hardware alerts"
+            val missionChannel = NotificationChannel(CHANNEL_ID, context.getString(R.string.channel_mission_name), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = context.getString(R.string.channel_mission_description)
             }
             notificationManager.createNotificationChannel(missionChannel)
 
             // Safety Channel (Persistent E-STOP)
-            val safetyChannel = NotificationChannel(ESTOP_CHANNEL_ID, "Safety Controls", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Always-on safety controls for quick E-STOP access"
+            val safetyChannel = NotificationChannel(ESTOP_CHANNEL_ID, context.getString(R.string.channel_safety_name), NotificationManager.IMPORTANCE_LOW).apply {
+                description = context.getString(R.string.channel_safety_description)
                 setShowBadge(false)
             }
             notificationManager.createNotificationChannel(safetyChannel)

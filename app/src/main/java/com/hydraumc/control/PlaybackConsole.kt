@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -187,7 +188,8 @@ fun PlaybackConsole(viewModel: RobotViewModel, selectedRobot: RobotState?) {
                     reservation,
                 )
                 val combined = if (movingNames.size > 1) "\n" + stringResource(R.string.combined_moves, movingNames.joinToString(", ")) else ""
-                Text(message + combined)
+                val work = viewModel.state.robotById(selectedRobot.id)?.raw?.optString("selectedWorkFile", "").orEmpty()
+                Text(message + combined + if (work.isEmpty()) "" else "\n" + stringResource(R.string.play_confirm_work, work))
             },
             confirmButton = {
                 Button(onClick = {
@@ -299,7 +301,9 @@ fun PlaybackConsole(viewModel: RobotViewModel, selectedRobot: RobotState?) {
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Default.Stop, contentDescription = stopDescription, tint = Color.White)
+                val stopping = selectedRobot.id in viewModel.stopPending.value
+                if (stopping) CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp, modifier = Modifier.size(46.dp))
+                Icon(Icons.Default.Stop, contentDescription = if (stopping) stringResource(R.string.stop_robot_stopping) else stopDescription, tint = Color.White)
             }
         }
     }

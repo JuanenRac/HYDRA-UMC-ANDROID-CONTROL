@@ -215,7 +215,7 @@ data class ChainCheck(
 
 object AuditRecord {
     /** The types of line the server writes (the filter of the screen). */
-    val TYPES: List<String> = listOf("claim", "force-claim", "release", "force-release", "jog-arm", "safety-limits", "stop-all")
+    val TYPES: List<String> = listOf("claim", "force-claim", "release", "force-release", "jog-arm", "safety-limits", "stop-all", "stop-all-release", "robot-command")
 
     /** The sizes of the window of lines the screen offers (the server gives 1 to 1000). */
     val LIMITS: List<Int> = listOf(50, 100, 250, 1000)

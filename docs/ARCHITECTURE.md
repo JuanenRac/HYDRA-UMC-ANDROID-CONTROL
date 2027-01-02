@@ -42,11 +42,11 @@ no code shared between the three clients.
 
 - **Command pipeline** (`RobotCommandRepository.kt`, `StopAllRunner.kt`, `RobotCommandContract.kt`): the view model decides what a button means and shows the result; everything between that and the server answering lives in the repository, which has no Android class. It keeps the revision (If-Match) of each robot, retries a stop when nobody answers, plays a `table` move as jogs on a server that predates it, counts the jogs on the wire, debounces a continuous command under its own name and measures each answer. The global STOP has its own runner. The command names and limits are generated from `docs/robot_command_contract.json`, the file HYDRA-UMC-IOS-CONTROL also keeps.
 
-## 3. Bluetooth transport (implemented, tested against a simulated GATT, not usable end-to-end yet)
+## 3. Bluetooth transport (implemented, tested against a simulated GATT, not tried against a real peripheral)
 
 The contract (service and characteristic UUIDs, message framing, connection sequence, permissions) is in
-[`BLE_CONTRACT.md`](BLE_CONTRACT.md). No HYDRA-UMC device implements the peripheral side yet, so this
-transport cannot talk to a robot today.
+[`BLE_CONTRACT.md`](BLE_CONTRACT.md). HYDRA-UMC-SERVER implements the peripheral side (off by default); this
+transport has not been tried against it on a phone, and a Bluetooth session is read only.
 
 - `BleContract.kt`: UUIDs, `BleFraming` (messages cut into frames that fit the MTU) and `BleReassembler`,
   the error kinds (`BleErrorKind`, turned into text in the phone's language by `BleErrorText.kt`) and
@@ -180,13 +180,12 @@ app/src/main/java/com/hydraumc/control/
 
 ## 6. Build tooling
 
-The project targets **Android 17 (API 37 compile) / Android 15 (API 35 target)** - `targetSdk` intentionally trails `compileSdk`
-per its own comment ("for stable runtime behavior"); confirm with the owner if that should change. It builds with
-**Gradle 9.8.2** and **JDK/toolchain 21** (`sourceCompatibility`/`targetCompatibility` = `VERSION_21`,
+The project targets **Android 17 (API 37 compile and target)**. It builds with
+**Gradle 9.9.2** and **JDK/toolchain 21** (`sourceCompatibility`/`targetCompatibility` = `VERSION_21`,
 `gradle-daemon-jvm.properties` toolchainVersion = 21 - this is now actually applied, not just claimed).
 
 - **Build scripts**: `build-android.bat/sh`, localized in English, with pre-flight environment checks.
-- **Key dependencies**: `OkHttp 4.10`, `DataStore Preferences 1.1.7`, `Biometric 1.2.0-alpha05`, `Media 1.7.0`,
+- **Key dependencies**: `OkHttp 5.5.1`, `DataStore Preferences 1.3.0`, `Biometric 1.4.0-rc01`, `Media 1.8.0`,
   `androidx.security.crypto`, `Glance AppWidget 1.1.1` (home-screen widget), `Navigation Compose`,
   `kotlinx.coroutines`.
 - **Tests**: JUnit + Robolectric + Roborazzi dependencies are declared; the default Android Studio template package
@@ -195,8 +194,7 @@ per its own comment ("for stable runtime behavior"); confirm with the owner if t
   `TopBarLayoutTest.kt`, `MjpegStreamParserTest.kt`, `GitHubReleaseUpdaterTest.kt`,
   `ReleaseMetadataParserTest.kt`, `SemanticVersionTest.kt`, `RobotViewModelSendAtomicCommandTest.kt`,
   `RobotViewModelSendVoiceTurnTest.kt`, `BoundedRequestScopeTest.kt`, and `WatchCompanionProtocolTest.kt`, `JoystickHoldTest.kt`, `HydraApiClientErrorsTest.kt` and `RobotViewModelCommandErrorsTest.kt`
-  (90 `@Test` methods total across those files plus the `com.example` template, all passing via
-  `./gradlew testDebugUnitTest`).
+  (the whole suite runs with `./gradlew testDebugUnitTest`).
 
 ## 7. Relationship to the rest of the ecosystem
 

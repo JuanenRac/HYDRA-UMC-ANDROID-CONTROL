@@ -78,6 +78,9 @@ class DeadManJogController(
 
     private var probe: Job? = null
 
+    // Robots whose start is still on the wire: a second press waits for the answer, or it would leave the first session running.
+    private val starting = HashSet<Int>()
+
     private fun linkBlocks(): Boolean = blockOnBadLink.value && link.blocksJog()
 
     private fun publish() {
@@ -96,6 +99,7 @@ class DeadManJogController(
             say(blockText(block))
             return
         }
+        if (!starting.add(robotId)) return
         held.value = held.value + robotId
         val signed = (if (direction < 0) -1 else 1) * velocity.value.toDouble()
         scope.launch {
@@ -116,6 +120,8 @@ class DeadManJogController(
                 held.value = held.value - robotId
                 if (e is HydraApiException && isUnknownCommand(e)) serverSupports.value = false
                 say(errorText(e))
+            } finally {
+                starting.remove(robotId)
             }
         }
     }

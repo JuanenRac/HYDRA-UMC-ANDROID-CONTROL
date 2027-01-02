@@ -52,7 +52,13 @@ import androidx.compose.ui.zIndex
 fun ThreeDScreen(viewModel: RobotViewModel) {
     val ip = viewModel.ipAddress.value
     val port = viewModel.port.value
-    val selectedId = viewModel.selectedRobotId.value ?: 1
+    // No robot chosen, nothing opened: the page is a control surface and must not pick one by itself.
+    val selectedId = viewModel.selectedRobotId.value ?: run {
+        Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+            Text(stringResource(R.string.viewport_no_robot), color = Color.White)
+        }
+        return
+    }
     val robots = viewModel.robots.value
     val selectedRobot = robots.find { it.id == selectedId }
 
@@ -179,6 +185,11 @@ fun ThreeDScreen(viewModel: RobotViewModel) {
     // whatever LayoutParams end up governing it.
     var webViewSize by remember { mutableStateOf(IntSize.Zero) }
 
+    // Why the viewport is empty, said on the screen and not only in the log.
+    var loadError by remember { mutableStateOf<String?>(null) }
+    val pageFailed = stringResource(R.string.viewport_load_failed)
+    val certificateRefused = stringResource(R.string.viewport_certificate_refused)
+
     Box(modifier = Modifier.fillMaxSize()) {
         key(refreshKey) {
             AndroidView(
@@ -279,17 +290,31 @@ fun ThreeDScreen(viewModel: RobotViewModel) {
                             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
                                 !ViewerUrl.staysOnServer(request.url.toString(), ip)
 
+                            // Only the certificate the person pinned for this server is accepted; every other problem stays refused.
+                            @android.annotation.SuppressLint("WebViewClientOnReceivedSslError")
+                            override fun onReceivedSslError(view: WebView, handler: android.webkit.SslErrorHandler, error: android.net.http.SslError) {
+                                val pinned = com.hydraumc.control.network.TlsSettingsStore.current.pinnedFingerprint
+                                if (ViewerUrl.staysOnServer(error.url, ip) && ViewerCertificate.matches(ViewerCertificate.of(error.certificate), pinned)) {
+                                    handler.proceed()
+                                } else {
+                                    handler.cancel()
+                                    loadError = certificateRefused
+                                }
+                            }
+
                             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                                 super.onReceivedError(view, request, error)
                                 if (request.isForMainFrame) {
                                     Log.e("ThreeDScreen", "Main frame load failed for ${request.url.toString().substringBefore('#')}: ${error.description}")
+                                    loadError = "$pageFailed (${error.description})"
                                 }
                             }
 
                             override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
                                 super.onReceivedHttpError(view, request, errorResponse)
                                 if (request.isForMainFrame) {
-                                    Log.e("ThreeDScreen", "Main frame HTTP ${errorResponse.statusCode} for ${request.url}")
+                                    Log.e("ThreeDScreen", "Main frame HTTP ${errorResponse.statusCode} for ${request.url.toString().substringBefore('#')}")
+                                    loadError = "$pageFailed (HTTP ${errorResponse.statusCode})"
                                 }
                             }
                         }
@@ -339,6 +364,7 @@ fun ThreeDScreen(viewModel: RobotViewModel) {
                 // happens then rather than being scheduled separately.
                 update = { webView ->
                     if (loadedUrl != url && webViewSize.height > 0 && webViewSize.width > 0) {
+                        loadError = null
                         webView.loadUrl(url)
                         loadedUrl = url
                     }
@@ -358,6 +384,14 @@ fun ThreeDScreen(viewModel: RobotViewModel) {
             )
         }
         
+        loadError?.let {
+            Text(
+                it,
+                color = Color.White,
+                modifier = Modifier.align(Alignment.Center).background(Color.Black.copy(alpha = 0.8f), RoundedCornerShape(8.dp)).padding(12.dp),
+            )
+        }
+
         // Control Bar Overlay
         Row(
             modifier = Modifier

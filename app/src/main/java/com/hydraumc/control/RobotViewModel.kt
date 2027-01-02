@@ -65,6 +65,7 @@ import com.hydraumc.control.network.StopAllResult
 import com.hydraumc.control.network.StopAllRobot
 import com.hydraumc.control.network.StopAllRunner
 import com.hydraumc.control.network.StopAllStatus
+import com.hydraumc.control.network.WS_UNAUTHORIZED_MESSAGE
 import com.hydraumc.control.network.holdsMovement
 import com.hydraumc.control.network.isUnconfirmed
 import com.hydraumc.control.network.StopAllTexts
@@ -475,6 +476,26 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     val lastError = mutableStateOf<String?>(null)
     /** What the global STOP is doing or did; null before the first one. */
     val stopAllStatus = mutableStateOf<StopAllStatus?>(null)
+
+    /** Robots whose own STOP is on the way: the button says "stopping" until the server answers. */
+    val stopPending = mutableStateOf<Set<Int>>(emptySet())
+
+    /** The server said its global stop is on (in a `stop-state` message, or by refusing a command). */
+    val globalStopOn = mutableStateOf(false)
+
+    /** Offers an administrator the release of the global stop from this phone. Off until the person turns it on: releasing takes a protection away. */
+    val releaseStopEnabled = mutableStateOf(false)
+
+    /** A failed first connection is tried again by itself, further apart each time. */
+    val autoRetryConnect = mutableStateOf(true)
+    private var connectRetryJob: kotlinx.coroutines.Job? = null
+    private var connectRetries = 0
+
+    /** The live link is Bluetooth: it only reads, so the screen must not call it "connected". */
+    val bluetoothSession = mutableStateOf(false)
+
+    /** The server declared (in its identity answer) that it accepts a continuous jog. */
+    val continuousJogDeclared = mutableStateOf(false)
     val lastBtError = mutableStateOf<String?>(null)
 
     val discoveredServers = mutableStateOf<List<ServerInfo>>(emptyList())
@@ -601,6 +622,9 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
      * (a held jog, a waiting command, a renewal) goes anywhere else. Does nothing when [next] is the same server.
      */
     internal fun leaveServer(next: String) {
+        connectRetryJob?.cancel()
+        commands.cancelAllPending()
+        continuousJogDeclared.value = false
         val last = lastServerId ?: return
         if (last == next) return
         deadMan.interrupt() // its stop goes to the server the jog started on
@@ -804,6 +828,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         client = { apiClient },
         reportError = { lastError.value = it },
         log = { logTelemetry(it) },
+        notConnectedText = { getApplication<Application>().getString(R.string.error_voice_not_connected) },
+        failedText = { getApplication<Application>().getString(R.string.error_voice_failed, it) },
     )
     val latestVoiceAssistantReply get() = voice.latestReply
     val voiceAssistantBusy get() = voice.busy
@@ -894,6 +920,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             loadSwitchUnlessTouched(ConnectionPrefs.Flags.LINK_BLOCK_JOG, prefs.loadFlag(ConnectionPrefs.Flags.LINK_BLOCK_JOG, RobotCommandContract.LINK_HEALTH_BLOCK_JOG_ON_BAD_LINK_DEFAULT)) { deadMan.blockOnBadLink.value = it }
             loadSwitchUnlessTouched(ConnectionPrefs.Flags.LINK_INDICATOR, prefs.loadFlag(ConnectionPrefs.Flags.LINK_INDICATOR, RobotCommandContract.LINK_HEALTH_INDICATOR_ENABLED_BY_DEFAULT)) { deadMan.indicator.value = it }
             loadSwitchUnlessTouched(ConnectionPrefs.Flags.FILTER_OBSCURED_TOUCHES, prefs.loadFlag(ConnectionPrefs.Flags.FILTER_OBSCURED_TOUCHES, ObscuredTouchPolicy.ENABLED_BY_DEFAULT)) { filterObscuredTouches.value = it }
+            loadSwitchUnlessTouched(ConnectionPrefs.Flags.RELEASE_GLOBAL_STOP, prefs.loadFlag(ConnectionPrefs.Flags.RELEASE_GLOBAL_STOP, false)) { releaseStopEnabled.value = it }
+            loadSwitchUnlessTouched(ConnectionPrefs.Flags.AUTO_RETRY_CONNECT, prefs.loadFlag(ConnectionPrefs.Flags.AUTO_RETRY_CONNECT, true)) { autoRetryConnect.value = it }
             loadSwitchUnlessTouched(ConnectionPrefs.Flags.PAIRING, prefs.loadFlag(ConnectionPrefs.Flags.PAIRING, RobotCommandContract.PAIRING_ENABLED_BY_DEFAULT)) { pairingEnabled.value = it }
             loadSwitchUnlessTouched(ConnectionPrefs.Flags.WATCH_ALERTS, prefs.loadFlag(ConnectionPrefs.Flags.WATCH_ALERTS, RobotCommandContract.WATCH_ALERTS_ENABLED_BY_DEFAULT)) { watchAlertsEnabled.value = it }
             val releaseNoticeSaved = prefs.loadFlag(ConnectionPrefs.Flags.WATCH_RELEASE_NOTICE, RobotCommandContract.WATCH_ALERTS_RELEASE_NOTICE_ENABLED_BY_DEFAULT)
@@ -1063,7 +1091,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                     logTelemetry("Login successful")
                     connect() // Proceed to full sync
                 }
-                SignInResult.Rejected -> lastError.value = "Login failed: Server rejected credentials"
+                SignInResult.Rejected -> lastError.value = getApplication<Application>().getString(R.string.error_login_rejected)
                 SignInResult.NeedsCode -> {
                     loginNeedsCode.value = true
                     lastError.value = getApplication<Application>().getString(R.string.login_code_needed)
@@ -1126,6 +1154,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     fun refreshWatchSystemStatus() = voice.refreshWatchSystemStatus()
 
     fun logout() {
+        connectRetryJob?.cancel()
+        commands.cancelAllPending()
         totp.clear()
         loginNeedsCode.value = false
         isLoggedIn.value = false
@@ -1221,7 +1251,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             logTelemetry("The session was rejected again right after being renewed: back to the sign-in")
             isLoggedIn.value = false
             connectionState.value = WsStatus.DISCONNECTED
-            lastError.value = "The server keeps rejecting the session right after renewing it. Sign in again; if it repeats, check the server."
+            lastError.value = getApplication<Application>().getString(R.string.error_session_rejected_again)
             liveSocket.close()
             push.signedOut(null, activeSessionServer)
             return
@@ -1329,7 +1359,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
      *   session never forces a real logout - only the specific case this
      *   was reported for does.
      */
-    fun connect(onInitialConnectSucceeded: (() -> Unit)? = null, onInitialConnectFailed: (() -> Unit)? = null) {
+    fun connect(onInitialConnectSucceeded: (() -> Unit)? = null, onInitialConnectFailed: (() -> Unit)? = null, automatic: Boolean = false) {
         val host = ipAddress.value.trim()
         val portValue = port.value.trim()
         if (host.isEmpty() || portValue.isEmpty()) {
@@ -1346,6 +1376,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         val moving = lastServerId != null && lastServerId != here
         val wasSignedIn = isLoggedIn.value
         leaveServer(here)
+        if (!automatic) connectRetries = 0
+        bluetoothSession.value = false
         // A kept server is checked with its own TLS settings, never with those of the one before.
         savedServers.value.firstOrNull { it.id == here }?.let { applyTlsSettings(it.tls) }
 
@@ -1392,6 +1424,9 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 override fun onInfo(info: JSONObject) {
                     val server = ServerInfo.fromHydraInfo(host, portInt, info)
                     activeServer.value = server
+                    continuousJogDeclared.value = info.optJSONArray("capabilities")?.let { list ->
+                        (0 until list.length()).any { list.optString(it) == "continuousJog" }
+                    } == true
                     refreshListenOnly()
                     logTelemetry("Server verified: ${server.displayName}")
                     if (discoveredServers.value.none { (it.host == host) && (it.port == portInt) }) {
@@ -1422,7 +1457,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                     // No socket is opened after a failed sync, so nothing else would leave "connecting".
                     connectionState.value = WsStatus.DISCONNECTED
                     // Only a refused session ends the automatic sign-in; a start with no network does not.
-                    if (error.isSessionProblem) onInitialConnectFailed?.invoke()
+                    if (error.isSessionProblem) onInitialConnectFailed?.invoke() else scheduleConnectRetry(here, onInitialConnectSucceeded, onInitialConnectFailed)
                 }
 
                 // No socket against a server the REST sync could not reach: it would only retry forever in the
@@ -1518,7 +1553,11 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         }
 
         override fun onError(message: String) {
-            lastError.value = message
+            // The socket's own words are for the log; the screen says it in the language of the phone.
+            logTelemetry(message)
+            lastError.value = getApplication<Application>().getString(
+                if (message == WS_UNAUTHORIZED_MESSAGE) R.string.error_session_expired else R.string.error_live_connection_lost,
+            )
         }
     }
 
@@ -1594,8 +1633,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                     noticeLog.add(com.hydraumc.control.NoticeKind.JOB_DONE, robot.name)
                     if (notificationsEnabled.value) NotificationHelper.sendAlert(
                         getApplication(),
-                        "Robot ${robot.name}",
-                        "Job sequence completed successfully.",
+                        getApplication<Application>().getString(R.string.job_done_title, robot.name),
+                        getApplication<Application>().getString(R.string.job_done_text),
                     )
                 }
             }
@@ -1810,7 +1849,8 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             applyState(state, changedRobotIds = edits.ids, provisional = true)
         }
 
-        val isJog = CommandPreflight.isMotion(command)
+        // HOME/RESET counts too: until it is answered the joints on screen are the ones before it, and a jog would start from them.
+        val isJog = CommandPreflight.isMotion(command) || command == RobotCommandContract.RESET
         val generation = serverGeneration
         // The app moved to another server meanwhile: the answer changes nothing here; a stop that failed is still said, with its server.
         fun answeredAfterMove(failed: Boolean) {
@@ -1819,6 +1859,17 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
             }
         }
         if (command == RobotCommandContract.TRAJECTORY) trajectoryPending.add(robotId)
+        if (command == RobotCommandContract.STOP) stopPending.value = stopPending.value + robotId
+        val finished: () -> Unit = {
+            if (command == RobotCommandContract.STOP) stopPending.value = stopPending.value - robotId
+            onFinished()
+        }
+        // Sent and not answered: it may have been applied, so it is not called a failure and the robot is read again.
+        fun saidUnanswered(e: Throwable): Boolean {
+            if (command == RobotCommandContract.STOP || !SendOutcome.mayHaveArrived(e)) return false
+            lastError.value = getApplication<Application>().getString(R.string.error_command_unanswered, command)
+            return true
+        }
         val send: () -> Unit = {
             if (isJog) commands.jogStarted(robotId)
             val skipsLine = CommandPreflight.interruptsHeldJog(command)
@@ -1828,7 +1879,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                 onDropped = {
                     viewModelScope.launch {
                         if (command == RobotCommandContract.TRAJECTORY) trajectoryPending.remove(robotId)
-                        onFinished()
+                        finished()
                         rollback()
                         if (isJog) commands.jogEnded(robotId)
                     }
@@ -1860,8 +1911,11 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                         answeredAfterMove(failed = true)
                         return@submit
                     }
-                    lastError.value = CommandErrorText.describe(getApplication(), command, e)
+                    val unanswered = saidUnanswered(e)
+                    if (!unanswered) lastError.value = CommandErrorText.describe(getApplication(), command, e)
+                    if (e.isGlobalStopLatched) globalStopOn.value = true
                     val failure = CommandSender.classify(command, e)
+                    if (unanswered) refreshRobot(robotId)
                     // The robot changed since this app read it: read it again so the screen shows what it is now.
                     if (failure.refreshRobot) refreshRobot(robotId)
                     // An older server does not have `reset`: remember it, so the button explains instead of sending again.
@@ -1900,20 +1954,24 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                         answeredAfterMove(failed = true)
                         return@submit
                     }
-                    lastError.value = getApplication<Application>().getString(
-                        if (command == "stop") R.string.error_stop_not_confirmed else R.string.error_command_failed,
-                        command,
-                    )
+                    val unanswered = saidUnanswered(e)
+                    if (!unanswered) {
+                        lastError.value = getApplication<Application>().getString(
+                            if (command == "stop") R.string.error_stop_not_confirmed else R.string.error_command_failed,
+                            command,
+                        )
+                    }
                     rollback()
+                    if (unanswered) refreshRobot(robotId)
                 } finally {
                     if (command == RobotCommandContract.TRAJECTORY) trajectoryPending.remove(robotId)
-                    onFinished()
+                    finished()
                     if (isJog) commands.jogEnded(robotId)
                 }
             }
         }
 
-        commands.debounce(viewModelScope, command, debounceMs, send)
+        commands.debounce(viewModelScope, "$robotId:$command", debounceMs, send)
     }
 
     /** The id of the controller that holds [robotId] in the settings tree, or null. */
@@ -2048,6 +2106,66 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     fun setFilterObscuredTouches(on: Boolean) {
         touchSwitch(ConnectionPrefs.Flags.FILTER_OBSCURED_TOUCHES) { filterObscuredTouches.value = on }
         saveInOrder { prefs.saveFlag(ConnectionPrefs.Flags.FILTER_OBSCURED_TOUCHES, on) }
+    }
+
+    fun setReleaseStopEnabled(on: Boolean) {
+        touchSwitch(ConnectionPrefs.Flags.RELEASE_GLOBAL_STOP) { releaseStopEnabled.value = on }
+        saveInOrder { prefs.saveFlag(ConnectionPrefs.Flags.RELEASE_GLOBAL_STOP, on) }
+    }
+
+    fun setAutoRetryConnect(on: Boolean) {
+        touchSwitch(ConnectionPrefs.Flags.AUTO_RETRY_CONNECT) { autoRetryConnect.value = on }
+        if (!on) connectRetryJob?.cancel()
+        saveInOrder { prefs.saveFlag(ConnectionPrefs.Flags.AUTO_RETRY_CONNECT, on) }
+    }
+
+    /**
+     * Releases the global stop of the server (`POST /api/stop-all/release`). Only for an administrator who turned the option on; the
+     * screen asks first. The release moves no robot.
+     */
+    fun releaseGlobalStop() {
+        if (!releaseStopEnabled.value || !isAdmin()) return
+        val app = getApplication<Application>()
+        if (listenOnly.value) {
+            lastError.value = app.getString(R.string.error_listen_only)
+            return
+        }
+        val client = apiClient ?: run {
+            lastError.value = app.getString(R.string.error_not_connected)
+            return
+        }
+        viewModelScope.launch {
+            try {
+                client.postStopRelease()
+                if (stale(client)) return@launch
+                globalStopOn.value = false
+                serverStoppedAfterRestart.value = false
+                if (stopAllStatus.value is StopAllStatus.Done) stopAllStatus.value = null
+                lastError.value = null
+            } catch (e: HydraApiException) {
+                if (stale(client)) return@launch
+                lastError.value = app.getString(if (e.isSessionProblem) R.string.error_session_expired else R.string.global_stop_release_failed)
+                if (e.isSessionProblem) renewSessionOrLogout()
+            } catch (e: Exception) {
+                lastError.value = app.getString(R.string.global_stop_release_failed)
+            }
+        }
+    }
+
+    /** Waits, further apart each time, and connects again to [here] while it is still the server asked for and nothing else connected. */
+    private fun scheduleConnectRetry(here: String, succeeded: (() -> Unit)?, failed: (() -> Unit)?) {
+        connectRetryJob?.cancel()
+        if (!autoRetryConnect.value) return
+        connectRetryJob = viewModelScope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(ConnectRetryPolicy.delayMs(connectRetries++))
+                val asked = port.value.trim().toIntOrNull()?.let { SessionBinding.id(ipAddress.value.trim(), it) }
+                if (asked != here || connectionState.value != WsStatus.DISCONNECTED || bluetoothSession.value) return@launch
+                // With the app in the background nothing is sent: it waits for the next turn.
+                if (isAppInForeground) break
+            }
+            connect(succeeded, failed, automatic = true)
+        }
     }
 
     fun setLinkIndicator(on: Boolean) {
@@ -2223,6 +2341,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     /** A `stop-state` of the server: the line of the phone, the status the watch asks for and the notice to the watch. */
     internal fun onStopStateMessage(message: JSONObject) {
         val restored = com.hydraumc.control.model.StopStateNotice.restoredAfterRestart(message) ?: return
+        globalStopOn.value = com.hydraumc.control.model.StopStateNotice.globalStopOn(message) == true
         serverStoppedAfterRestart.value = restored
         com.hydraumc.control.StopStateHolder.restored = restored
         passStopRestoredToWatch(restored)
@@ -2231,6 +2350,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     /** The connection or the server is gone: what it said about its stop no longer holds. */
     private fun forgetStopRestored() {
         serverStoppedAfterRestart.value = false
+        globalStopOn.value = false
         com.hydraumc.control.StopStateHolder.restored = null
         if (stopRestoredWatchPolicy.toldRestored) passStopRestoredToWatch(false)
     }
@@ -2354,10 +2474,10 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
                         if (block != WorkFiles.Block.NONE) {
                             lastError.value = workBlockText(block)
                         } else {
+                            lastError.value = null
                             sendAtomicCommand(RobotCommandContract.TRAJECTORY, WorkFiles.trajectoryParams(loaded.points, file), explicitRobotId = robotId) { r ->
                                 r.raw.put("selectedWorkFile", file)
                             }
-                            lastError.value = null
                         }
                     }
                 }
@@ -3026,6 +3146,9 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     /** Leaves the live connection for Bluetooth, keeping the client so that STOP still reaches the server. */
     internal fun releaseServerForBluetooth() {
         connection.cancelConnect()
+        connectRetryJob?.cancel()
+        commands.cancelAllPending()
+        bluetoothSession.value = true
         val kept = apiClient ?: stopOnlyClient
         stopOnlyClient = kept
         liveSocket.close()
@@ -3054,7 +3177,10 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
         }
     }
 
-    fun disconnectBle() = ble.close()
+    fun disconnectBle() {
+        ble.close()
+        bluetoothSession.value = false
+    }
 
     private fun portValue(): Int = port.value.toIntOrNull() ?: 3000
 

@@ -48,10 +48,13 @@ object ObscuredTouchPolicy {
     /** Marks the composable as a STOP button for [dropsOutsideStop]. */
     fun Modifier.stopTouchZone(): Modifier = composed {
         val key = remember { Any() }
+        val view = androidx.compose.ui.platform.LocalView.current
         DisposableEffect(key) { onDispose { clearStopZone(key) } }
         onGloballyPositioned {
             val b = it.boundsInWindow()
-            setStopZone(key, RectF(b.left, b.top, b.right, b.bottom))
+            // A touch comes in screen coordinates; a window in split screen does not start at the corner.
+            val origin = IntArray(2).also { place -> view.rootView.getLocationOnScreen(place) }
+            setStopZone(key, RectF(b.left + origin[0], b.top + origin[1], b.right + origin[0], b.bottom + origin[1]))
         }
     }
 

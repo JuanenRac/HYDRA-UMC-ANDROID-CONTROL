@@ -148,3 +148,77 @@ Every file of the repository with a line on what it does: the annotated tree tha
 ├── README_spa.md / README_ita.md / README_fra.md / README_deu.md / README_zho.md / README_jpn.md / README_por.md   # Translations
 └── LICENSE                       # GPL-3.0-or-later
 ```
+
+## Further source files
+
+Under `app/src/main/java/com/hydraumc/`.
+
+| File | What it does |
+| --- | --- |
+| `common/JsonText.kt` | Reads a text field the way the UI means it |
+| `common/ReleaseMetadataParser.kt` | A stable GitHub release and its explicitly named installable APK asset |
+| `control/AdminReadings.kt` | How many lines of the history of sign-ins the screen asks for |
+| `control/AutoConnectPolicy.kt` | Which discovered server the app connects to by itself |
+| `control/BleManager.kt` | One Bluetooth link to a controller: it opens and closes, nothing more |
+| `control/BlockText.kt` | The sentences for why the work files, HOME/RESET or the watch alerts say what they say, in the language of the phone |
+| `control/CameraSignal.kt` | Whether the camera picture on screen is live |
+| `control/CanOtaProgressCard.kt` | Card with the live progress of a CAN flash cycle |
+| `control/CommandPreflight.kt` | The checks that run before a robot command changes anything on screen: which robots it reaches and whether a movement is above the limit the server holds |
+| `control/CommandSender.kt` | What the app does after the server refuses a robot command, told apart from the sending itself so it can be tested without a phone: which of the screen's memories change and whether the session or the robot must be read again |
+| `control/ConnectRetryPolicy.kt` | How far apart a failed first connection is tried again |
+| `control/ConnectionLabel.kt` | The localized text of a connection state; the state itself is what the code compares, never this text |
+| `control/ConnectionManager.kt` | What the first synchronisation of a connection reads from the server (the REST client in the app, a fake in the tests) |
+| `control/ConnectionsDialog.kt` | who connects to the server |
+| `control/DeadManText.kt` | The sentences of the continuous jog (why it does not start, why it ended), in the language of the phone |
+| `control/DisplayReuse.kt` | Reuse of already converted display rows |
+| `control/FirebasePush.kt` | Push messages through Firebase Cloud Messaging |
+| `control/HomeResetControl.kt` | HOME/RESET button and its confirmation in two steps |
+| `control/HydraPushService.kt` | Receives the push messages of the server |
+| `control/JogArming.kt` | The end of each robot's jog arming as this phone shows it (robot id to a moment on the phone clock) |
+| `control/JogPlan.kt` | What a jog of the arm has to send, worked out from the joints it has now |
+| `control/LiveSocket.kt` | The part of a socket the owner needs: open it and close it (the real one in the app, a fake in the tests) |
+| `control/MjpegReconnectPolicy.kt` | How long the camera player waits before it opens a stream again |
+| `control/ObscuredTouchPolicy.kt` | Protection against a touch given to a button that another app hides (clickjacking) |
+| `control/OptimisticEdits.kt` | The change a command made on screen before the server answered, kept so that a failed send can undo exactly that change |
+| `control/PairingText.kt` | Which text tells the person why a pairing link was refused |
+| `control/PushRegistration.kt` | Registering this phone for the push messages of a server |
+| `control/PushSwitchController.kt` | The switch of the push messages of the server |
+| `control/SafetyLimitsSection.kt` | safety limits of the server (administrators only) |
+| `control/SendOutcome.kt` | Whether a command that failed may have reached the server |
+| `control/ServerOptionsSection.kt` | access options of the server (administrators only) |
+| `control/SharedServices.kt` | What the screens, the watch relay and the other entry points of the app share for the whole life of the process, built once: the stored login (opening the encrypted store is a keystore round-trip that can take seconds, so the entry points share one instead of each opening its own) and the per-robot queue of writes (so two entry points never send to the same robot in parallel) |
+| `control/StopStateProbe.kt` | One reading of the stop state, with the app closed |
+| `control/StopWindows.kt` | the global STOP inside dialogs and menus |
+| `control/StrongBiometricVault.kt` | The saved password locked in an RSA key of the Android Keystore that needs a strong biometric for every use |
+| `control/ViewerCertificate.kt` | The certificate the 3D view may accept |
+| `control/VoiceManager.kt` | The voice assistant of the app, away from the view model: a recognised (or typed) transcript goes through the authenticated server boundary (POST /api/voice/turn, tagged as this phone's own traffic with postVoiceTurn(), not postWatchVoiceTurn(): the two must stay independent) |
+| `control/WatchAppUpdate.kt` | The update of the watch app, which the phone fetches from the server of the cell |
+| `control/WatchCanOtaPush.kt` | Passes the live progress of a flash cycle to the paired watch |
+| `control/WatchRelay.kt` | Sends one message to a node of the Wearable Data Layer |
+| `control/WatchReleaseNoticePush.kt` | Tells the paired watch that a newer release exists |
+| `control/WatchSafetyLimits.kt` | The four limits the watch can read and change |
+| `control/WatchServerSecurity.kt` | the security status of the server for the watch |
+| `control/WatchSettingsPush.kt` | Sends the switches of the watch app to the paired watch |
+| `control/WatchSettingsSection.kt` | The switches of the watch app, set from the phone |
+| `control/WatchStopRestoredPush.kt` | Tells the paired watch that the server is stopped only because it restarted |
+| `control/WorkFileFlow.kt` | What the work-file screens do with a failed read of the server, told apart from the reading so it is tested without a phone |
+| `control/model/CanOtaProgress.kt` | Live progress of a CAN flash cycle |
+| `control/model/StopStateNotice.kt` | The stop state pushed by the server |
+| `control/network/AuthManager.kt` | What signing in and out need from the REST client (the client in the app, a fake in the tests) |
+| `control/network/CommandSequence.kt` | The number this phone puts on its motion commands (`seq`) |
+| `control/network/ConnectionHistory.kt` | who connects to the server (list of clients and history of sign-ins) |
+| `control/network/DiscoveryPermissions.kt` | The runtime permissions the discovery of servers, Bluetooth LE scanning and notifications need, for an API level |
+| `control/network/ListenOnly.kt` | Listen only: the app shows the robots and their data but sends no robot command |
+| `control/network/MotionPresets.kt` | The client side of the motion request of version 2.0 (POST /api/robot/{id}/motion) |
+| `control/network/OkHttpHydraTransport.kt` | the transport that carries the requests of the typed server client over the HTTP client of the app |
+| `control/network/RecentSignIn.kt` | the recent sign-in asked before the firmware flash switch |
+| `control/network/RobotCommandQueue.kt` | One queue per robot for the writes the app sends: the writes of a robot go out one after the other, in the order they were made (two taps never overtake each other on the wire), and the writes of different robots never wait for each other |
+| `control/network/SafetyLimitsAdmin.kt` | the safety limits of the server an administrator can read and change |
+| `control/network/ServerSecurityOptions.kt` | the access options of the server an administrator can change |
+| `control/network/SessionExpiry.kt` | Whether a token has expired |
+| `control/network/SessionRenewer.kt` | What the renewal needs from the REST client (the client in the app, a fake in the tests) |
+| `control/update/AndroidApkInspector.kt` | Reads the package, version and signing certificate of an APK and of this app |
+| `control/update/DeviceApkDownload.kt` | Downloads an app from the server of the cell and checks it before anything uses it |
+| `control/update/DeviceUpdate.kt` | Updates handed out by the HYDRA-UMC device: what is accepted |
+| `control/update/DeviceUpdateFlow.kt` | The update offered by the server of the cell: what the screen shows |
+| `control/widget/GlobalStopTileService.kt` | Quick Settings tile for the global stop |

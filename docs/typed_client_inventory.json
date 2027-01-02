@@ -20,6 +20,7 @@
     "/api/watch/release-notice"
   ],
   "by_hand": {
+    "/api/stop-all/release": "the release of the global stop is written like the stop itself: by hand, with its own result handling",
     "/api/robot/{p}/motion": "carried out like a robot command: the same headers, timeouts and error rules as /command, which is written by hand too",
     "/api/app-updates/{p}/apk": "the answer is the bytes of an APK, written to a file as it arrives while its SHA-256 is computed; the typed client returns it whole in memory",
     "/api/admin/safety-limits": "the request carries the motion section of version 2.0, which the typed body of the client does not have, and the answer is read as text like the one of GET",

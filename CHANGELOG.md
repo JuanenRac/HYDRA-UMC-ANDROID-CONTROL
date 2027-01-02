@@ -2,6 +2,32 @@
 
 ## [Unreleased]
 
+### Added
+
+- An administrator can release the global stop from the app, with a switch that is off by default and a confirmation; the app says when the stop is on.
+- A connection that fails is tried again on its own, further apart each time, up to once a minute (a switch, on by default).
+- The switches of the watch app can be set from the phone: a panel that is off by default, nothing changes until Send is pressed, and what protects is asked for again.
+
+### Fixed
+
+- A command whose answer was lost is reported as unknown ("check the robot before repeating it") instead of failed.
+- No jog is sent while a HOME/RESET of the robot is unanswered.
+- A second press of a hold-to-move button while the first start is on its way no longer leaves the first movement running.
+- A robot that is being stopped shows it; the PLAY question names the loaded work.
+- A Bluetooth session is shown as read only, and the Bluetooth switch is now a button to turn it on and one to disconnect.
+- The camera no longer says LIVE over a frozen picture or shows the previous robot's picture.
+- The 3D view says why it is empty, accepts the pinned certificate and does not open a robot nobody chose.
+- With the app closed, the watch relay renews an expired session and asks the server whether the stop was restored after a restart.
+- A speed change of one robot is no longer lost when another's follows it, and nothing waiting goes out after signing out.
+- Choosing a work that cannot be sent keeps its explanation on the screen.
+- English text left on translated screens, notification channels, the voice assistant and the updater now follow the language of the phone.
+- The audit record names and filters the release of the global stop and the robot commands.
+- The STOP state is announced to screen readers; the profile buttons have names.
+- The filter of covered touches measures the stop buttons in screen coordinates, so it works in split screen.
+- The install scripts fail when the installation fails.
+- The source map, the build tooling notes and the release tag format in the documentation are up to date.
+
+
 ### Fixed
 
 - The watch is told whether the plant confirmed each presence heartbeat; a beat the phone or the server did not take is no longer silent.

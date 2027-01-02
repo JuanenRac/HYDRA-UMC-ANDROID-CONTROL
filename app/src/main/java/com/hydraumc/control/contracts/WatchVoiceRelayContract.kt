@@ -341,3 +341,26 @@ data class WatchReleaseNotice(
         }
     }
 }
+
+/**
+ * The four switches of the watch app, sent only when the person presses the button. Same rules as the watch applies when it
+ * receives it (docs/watch_relay_contract.json, "watch_settings"). The defaults are those of the settings file of the watch.
+ */
+data class WatchAppSettings(
+    val alerts: Boolean = true,
+    val presence: Boolean = false,
+    val confirm: Boolean = false,
+    val tile: Boolean = true,
+) {
+    fun toJson(): JSONObject = JSONObject()
+        .put("type", "watch_settings")
+        .put("protocolVersion", PROTOCOL_VERSION)
+        .put("alerts", alerts)
+        .put("presence", presence)
+        .put("confirm", confirm)
+        .put("tile", tile)
+
+    companion object {
+        const val PROTOCOL_VERSION = 1
+    }
+}

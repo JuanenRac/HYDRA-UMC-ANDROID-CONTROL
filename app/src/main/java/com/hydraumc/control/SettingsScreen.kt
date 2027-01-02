@@ -555,12 +555,14 @@ private fun BluetoothSettings(viewModel: RobotViewModel, onEnableBluetooth: () -
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.tab_bluetooth), style = MaterialTheme.typography.titleLarge)
-            Switch(
-                checked = isBtEnabled,
-                onCheckedChange = { 
-                    if (it) onEnableBluetooth() else viewModel.disconnectBle()
+            // The app cannot turn the radio off: it can only end its own session, or ask to turn Bluetooth on.
+            if (!isBtEnabled) {
+                Button(onClick = onEnableBluetooth) { Text(stringResource(R.string.bluetooth_turn_on)) }
+            } else {
+                OutlinedButton(onClick = { viewModel.disconnectBle() }, enabled = viewModel.bluetoothSession.value) {
+                    Text(stringResource(R.string.bluetooth_disconnect))
                 }
-            )
+            }
         }
         
         Spacer(modifier = Modifier.height(16.dp))

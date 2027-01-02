@@ -52,7 +52,10 @@ fun DashboardScreen(viewModel: RobotViewModel, onOpenControl: () -> Unit = {}, o
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ScreenTitle(Icons.Filled.Home, stringResource(R.string.dashboard_title), subtitle)
-        StatusCard(state)
+        StatusCard(state, viewModel.bluetoothSession.value)
+        if (viewModel.bluetoothSession.value && connected) {
+            Text(stringResource(R.string.status_bluetooth_read_only), style = MaterialTheme.typography.labelLarge, color = HydraColors.Amber)
+        }
 
         if (state == HomeState.NotConnected) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -122,7 +125,7 @@ fun DashboardScreen(viewModel: RobotViewModel, onOpenControl: () -> Unit = {}, o
 }
 
 @Composable
-private fun StatusCard(state: HomeState) {
+private fun StatusCard(state: HomeState, bluetooth: Boolean = false) {
     val icon: ImageVector
     val tint: Color
     val title: String
@@ -130,7 +133,7 @@ private fun StatusCard(state: HomeState) {
     when (state) {
         HomeState.Connecting -> { icon = Icons.Filled.Sync; tint = HydraColors.Amber; title = stringResource(R.string.common_connecting); hint = null }
         HomeState.NotConnected -> { icon = Icons.Filled.CloudOff; tint = HydraColors.Amber; title = stringResource(R.string.status_disconnected); hint = null }
-        HomeState.NoRobots -> { icon = Icons.Filled.Info; tint = HydraColors.Accent; title = stringResource(R.string.status_connected); hint = null }
+        HomeState.NoRobots -> { icon = Icons.Filled.Info; tint = HydraColors.Accent; title = stringResource(if (bluetooth) R.string.status_bluetooth_read_only else R.string.status_connected); hint = null }
         is HomeState.SafeMode -> {
             icon = Icons.Filled.Warning; tint = HydraColors.Alert
             title = stringResource(R.string.home_safe_mode, state.count); hint = stringResource(R.string.home_safe_mode_hint)

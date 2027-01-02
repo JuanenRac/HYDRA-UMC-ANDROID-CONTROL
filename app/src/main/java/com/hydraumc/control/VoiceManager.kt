@@ -25,6 +25,8 @@ class VoiceManager(
     private val client: () -> HydraApiClient?,
     private val reportError: (String) -> Unit,
     private val log: (String) -> Unit,
+    private val notConnectedText: () -> String,
+    private val failedText: (String) -> String,
 ) {
     val latestReply = mutableStateOf<WatchAssistantReply?>(null)
     val busy = mutableStateOf(false)
@@ -32,7 +34,7 @@ class VoiceManager(
 
     fun sendTurn(transcript: String) {
         val api = client() ?: run {
-            reportError("Connect to HYDRA-UMC-SERVER before using the voice assistant.")
+            reportError(notConnectedText())
             return
         }
         val requestId = "android-${System.currentTimeMillis()}"
@@ -44,7 +46,7 @@ class VoiceManager(
                 latestReply.value = reply
                 log("Voice assistant reply received: ${reply.level}; confirmation=${reply.requiresConfirmation}")
             } catch (error: Exception) {
-                reportError("Voice assistant request failed: ${error.message}")
+                reportError(failedText(error.message.orEmpty()))
                 log("Voice assistant request failed")
             } finally {
                 busy.value = false
