@@ -1200,22 +1200,7 @@ class RobotViewModel @JvmOverloads constructor(application: Application, authSto
     // fresh manual attempt would, and this correctly falls through to the
     // existing forced-logout path in setupWebSocket()'s own onError.
     //
-    // Honesty note: no automated test exercises this function's own real
-    // recovery path end-to-end. AuthPrefs.kt's EncryptedSharedPreferences
-    // needs a real AndroidKeyStore, unavailable under Robolectric's JVM
-    // ("AndroidKeyStore not found" - confirmed by actually running a
-    // MockWebServer-backed attempt at this test) - the same real
-    // constraint every OTHER test in this package already works around by
-    // never calling login()/touching authPrefs at all (they inject
-    // viewModel.apiClient directly instead, bypassing this entire code
-    // path). What IS verified: the fail-safe this function's own try/catch
-    // guarantees - a failure for ANY reason (including authPrefs.loadAuth()
-    // itself throwing, reproduced live in that same abandoned test)
-    // degrades to today's real forced logout rather than a silently dead,
-    // unrecoverable app - see the try/catch's own placement comment below.
-    // Verifying the actual happy path needs either a real device/emulator
-    // (a real AndroidKeyStore) or introducing dependency injection for
-    // AuthPrefs across this ViewModel - out of scope for this change.
+    // A failure for any reason (a stored login that cannot be read included) ends in the forced logout the caller already has.
     private suspend fun attemptSilentRelogin(): Boolean {
         // The whole body sits in a try on purpose: authPrefs.loadAuth() touches
         // EncryptedSharedPreferences/AndroidKeyStore and can genuinely throw on

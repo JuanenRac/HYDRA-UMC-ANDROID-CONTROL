@@ -177,6 +177,11 @@ class LinkRulesTest {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
                     webSocket.send("""{"type":"stop-state","schema":2,"state":{"software":"stopped","restoredAfterRestart":true}}""")
                 }
+
+                // answered, or the server could not shut down at the end of the test
+                override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
+                    webSocket.close(code, null)
+                }
             }),
         )
         val restored = runBlocking { StopStateProbe.restored(HydraApiClient("127.0.0.1", server.port)) }
